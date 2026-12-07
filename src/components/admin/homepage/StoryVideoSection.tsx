@@ -7,9 +7,10 @@ import AdminImageDropzone from "../ui/AdminImageDropzone";
 import AdminAddButton from "../ui/AdminAddButton";
 import { generateId } from "../ui/generateId";
 import { useMediaUpload } from "../ui/useMediaUpload";
+import { MAX_HOME_VIDEOS } from "@/components/VideoLayout";
 import type { StoryVideo } from "./data";
 
-const MAX_VIDEOS = 3;
+const MAX_VIDEOS = MAX_HOME_VIDEOS;
 
 function VideoSourceToggle({
   sourceType,

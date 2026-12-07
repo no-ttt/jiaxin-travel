@@ -151,13 +151,23 @@ export default function HighlightsSection({
           const cardNumber = String(index + 1).padStart(2, "0");
 
           const isDragOver = dragOverId === card._id && draggingId !== card._id;
-          const dragHandlers = {
+          // Only the ⋮⋮ handle starts a drag (so text in the card can be selected); the whole card
+          // is the drop target and the drag preview.
+          const handleDragProps = {
             draggable: true,
-            onDragStart: () => setDraggingId(card._id),
+            onDragStart: (e: React.DragEvent<HTMLElement>) => {
+              const cardEl = e.currentTarget.closest<HTMLElement>("[data-drag-card]");
+              if (cardEl) e.dataTransfer.setDragImage(cardEl, 24, 24);
+              e.dataTransfer.effectAllowed = "move";
+              setDraggingId(card._id);
+            },
             onDragEnd: () => {
               setDraggingId(null);
               setDragOverId(null);
             },
+          };
+          const dragHandlers = {
+            "data-drag-card": true,
             onDragOver: (e: React.DragEvent) => {
               e.preventDefault();
               if (draggingId && draggingId !== card._id) setDragOverId(card._id);
@@ -184,7 +194,13 @@ export default function HighlightsSection({
                   onDoubleClick={() => toggleExpand(card._id)}
                   className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2.5"
                 >
-                  <span className="cursor-grab text-lg leading-none text-[#535F71]">⋮⋮</span>
+                  <span
+                    {...handleDragProps}
+                    aria-label="拖曳排序"
+                    className="cursor-grab text-lg leading-none text-[#535F71] active:cursor-grabbing"
+                  >
+                    ⋮⋮
+                  </span>
                   <span className="text-sm font-bold leading-[1.45em] text-[#090909]">特色卡面 {cardNumber}</span>
                   <span className="truncate text-[13px] leading-[1.45em] text-[#090909]">{card.title || "（未命名）"}</span>
                   <span className="shrink-0 rounded-[14px] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium leading-[1.45em] text-[#535F71]">
@@ -215,7 +231,13 @@ export default function HighlightsSection({
                   onDoubleClick={() => toggleExpand(card._id)}
                   className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2.5"
                 >
-                  <span className="cursor-grab text-lg leading-none text-[#535F71]">⋮⋮</span>
+                  <span
+                    {...handleDragProps}
+                    aria-label="拖曳排序"
+                    className="cursor-grab text-lg leading-none text-[#535F71] active:cursor-grabbing"
+                  >
+                    ⋮⋮
+                  </span>
                   <span className="text-[15px] font-bold leading-[1.45em] text-[#090909]">
                     特色卡面 {cardNumber}
                   </span>

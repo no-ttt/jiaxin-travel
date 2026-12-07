@@ -17,8 +17,8 @@ export const SUBMENU_NOTES: Record<string, { enabled: string; disabled: string }
     disabled: "如需改用子選單，開啟後地區子分類請於下方「國外團體地區子分類名稱」區塊編輯。",
   },
   premium: {
-    enabled: "已啟用，子分類請於下方「精緻璽品子分類名稱」區塊設定。",
-    disabled: "如需改用子選單，開啟後內容請於下方「精緻璽品子分類名稱」區塊設定。",
+    enabled: "已啟用，子分類請於下方「嘉新主推子分類名稱」區塊設定。",
+    disabled: "如需改用子選單，開啟後內容請於下方「嘉新主推子分類名稱」區塊設定。",
   },
   theme_travel: {
     enabled: "已啟用，子類別請於下方「主題旅遊子類別名稱」區塊編輯。",
@@ -60,7 +60,7 @@ export type ThemeDraft = {
   collectionId: number | null;
 };
 
-/** 精緻璽品子分類; `id` is null until saved, `key` is the React key. */
+/** 嘉新主推子分類; `id` is null until saved, `key` is the React key. */
 export type PremiumSubcategoryDraft = {
   key: string;
   id: number | null;

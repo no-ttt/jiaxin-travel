@@ -92,7 +92,7 @@ export function parseSearchParams(params: URLSearchParams): SearchUrlState {
 /**
  * Turns the free-text fields into API params. The API keyword is a single substring match
  * (multi-word strings match nothing), so a destination that names a region becomes
- * `region_ids`, a keyword that names a 精緻璽品 subcategory becomes `premium_subcategory_ids`
+ * `region_ids`, a keyword that names a 嘉新主推 subcategory becomes `premium_subcategory_ids`
  * (the API keyword doesn't search subcategory names), and only one text value is sent as `keyword`.
  */
 export function toApiParams(

@@ -33,7 +33,7 @@ export type Theme = {
   collection_id: number;
 };
 
-/** GET /admin/taxonomy/premium-subcategories row (精緻璽品子分類); create/update take ThemeIn. */
+/** GET /admin/taxonomy/premium-subcategories row (嘉新主推子分類); create/update take ThemeIn. */
 export type PremiumSubcategory = {
   id: number;
   name: string;
@@ -52,7 +52,7 @@ export type NavCategory = {
   id: number;
   key: string;
   display_name: string;
-  /** Whether this category can open a submenu at all (國外團體／精緻璽品／主題旅遊). */
+  /** Whether this category can open a submenu at all (國外團體／嘉新主推／主題旅遊). */
   submenu_available: boolean;
   submenu_enabled: boolean;
   redirect_url: string | null;

@@ -19,7 +19,7 @@ export default function GuaranteedHero({ collection }: { collection?: PublicColl
         </h1>
         <p className="text-[15px] leading-[1.75] text-[#535F71] sm:text-base">{subtitle}</p>
         {tag && (
-          <div className="flex h-[34px] w-fit items-center justify-center rounded-full bg-[#ECF1FA] px-4">
+          <div className="flex min-h-[34px] w-fit max-w-full items-center justify-center rounded-full bg-[#ECF1FA] px-4 py-1">
             <span className="text-[13px] font-medium text-[#002366]">{tag}</span>
           </div>
         )}

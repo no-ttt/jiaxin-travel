@@ -130,8 +130,8 @@ function VideoCard({
       </div>
 
       <div
-        className={`absolute left-4 text-white sm:left-6 ${
-          isFeatured ? "bottom-6 sm:left-9 sm:bottom-9" : "bottom-4"
+        className={`absolute right-4 text-white ${
+          isFeatured ? "bottom-6 left-6 sm:bottom-9 sm:left-9" : "bottom-4 left-4"
         }`}
       >
         <h3
@@ -146,8 +146,11 @@ function VideoCard({
   );
 }
 
+/** 首頁「旅程影像」最多放兩支影片（設計稿 2 Videos：兩張並排、同尺寸）。 */
+export const MAX_HOME_VIDEOS = 2;
+
 export default function VideoLayout({ videos }: { videos: VideoItem[] }) {
-  const count = Math.min(videos.length, 3);
+  const count = Math.min(videos.length, MAX_HOME_VIDEOS);
 
   if (count === 0) {
     return (
@@ -165,32 +168,13 @@ export default function VideoLayout({ videos }: { videos: VideoItem[] }) {
     );
   }
 
-  if (count === 2) {
-    return (
-      <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
-        <div className="relative aspect-video flex-1">
-          <VideoCard video={videos[0]} variant="featured" />
-        </div>
-        <div className="relative aspect-video flex-1">
-          <VideoCard video={videos[1]} />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:gap-4">
-      <div className="relative aspect-video sm:aspect-auto sm:flex-[2]">
-        <VideoCard video={videos[0]} variant="featured" />
-      </div>
-      <div className="flex flex-row gap-4 sm:flex-1 sm:flex-col">
-        <div className="relative aspect-video flex-1">
-          <VideoCard video={videos[1]} />
+    <div className="flex flex-col gap-4 sm:flex-row">
+      {videos.slice(0, MAX_HOME_VIDEOS).map((video) => (
+        <div key={video.id} className="relative aspect-video flex-1">
+          <VideoCard video={video} />
         </div>
-        <div className="relative aspect-video flex-1">
-          <VideoCard video={videos[2]} />
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

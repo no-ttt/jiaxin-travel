@@ -11,6 +11,7 @@ import { tripsApi } from "@/lib/api/endpoints/trips";
 import { JOURNEYS_KEY } from "@/lib/api/hooks/useJourneys";
 import {
   HOMEPAGE_FEATURED_KEYS,
+  featuredTripIds,
   type ContractPage,
   type FooterDoc,
   type FraudNoticePage,
@@ -72,6 +73,9 @@ function toTripCard(trip: TripDetail): HomepageTripCard {
   };
 }
 
+/** Same order as the live homepage (the backend sends 嘉新主推 first in featured_sections). */
+const HOMEPAGE_SECTION_ORDER = ["premium", "guaranteed", "theme"] as const;
+
 function toHomepage(doc: HomepageDoc, media: MediaOf, trips: Map<string, TripDetail>): Homepage {
   return {
     banners: doc.banners.map((banner) => ({
@@ -89,11 +93,11 @@ function toHomepage(doc: HomepageDoc, media: MediaOf, trips: Map<string, TripDet
       thumb: media(video.thumb_media_id),
     })),
     quick_keywords: doc.quick_keywords,
-    featured_sections: HOMEPAGE_FEATURED_KEYS.filter((key) => doc.featured[key]?.visible).map((key) => ({
+    featured_sections: HOMEPAGE_SECTION_ORDER.filter((key) => doc.featured[key]?.visible).map((key) => ({
       key,
       eyebrow_en: doc.featured[key].eyebrow_en,
       title: doc.featured[key].title,
-      trips: doc.featured[key].trip_ids.flatMap((id) => {
+      trips: featuredTripIds(doc.featured[key]).flatMap((id) => {
         const trip = trips.get(id);
         return trip ? [toTripCard(trip)] : [];
       }),
@@ -120,7 +124,7 @@ function HomepagePreview({ doc }: { doc: HomepageDoc }) {
     ...doc.brand_features.map((f) => f.icon_media_id),
     ...doc.testimonials.map((t) => t.photo_media_id),
   ]);
-  const tripIds = [...new Set(HOMEPAGE_FEATURED_KEYS.flatMap((key) => doc.featured[key]?.trip_ids ?? []))];
+  const tripIds = [...new Set(HOMEPAGE_FEATURED_KEYS.flatMap((key) => featuredTripIds(doc.featured[key])))];
   const tripResults = useQueries({
     queries: tripIds.map((id) => ({ queryKey: ["trips", id], queryFn: () => tripsApi.get(id) })),
   });

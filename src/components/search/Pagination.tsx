@@ -1,5 +1,7 @@
 "use client";
 
+import { getPageItems } from "@/lib/pagination";
+
 export default function Pagination({
   page,
   pageCount,
@@ -23,15 +25,24 @@ export default function Pagination({
       >
         ‹
       </button>
-      {Array.from({ length: pageCount }).map((_, i) => {
-        const num = i + 1;
+      {getPageItems(page, pageCount).map((num) => {
+        if (typeof num !== "number") {
+          return (
+            <span
+              key={num}
+              className="flex h-9 w-9 items-center justify-center text-sm text-[#535F71]"
+            >
+              …
+            </span>
+          );
+        }
         const isActive = num === page;
         return (
           <button
             key={num}
             type="button"
             onClick={() => setPage(num)}
-            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-[9px] border text-sm ${
+            className={`flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-[9px] border px-2 text-sm ${
               isActive
                 ? "border-[#0053E0] bg-[#0053E0] text-white"
                 : "border-[#C3C6D6] bg-white text-[#535F71]"

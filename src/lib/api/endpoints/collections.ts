@@ -34,6 +34,11 @@ function toCollectionTrip(raw: Raw): CollectionTrip {
   };
 }
 
+/** Rows of a trip-search response (主題集合頁、首頁精選三區 share the same format). */
+export function toPickerTrips(raw: unknown): CollectionTrip[] {
+  return tripRows(raw).map(toCollectionTrip).filter((trip) => trip.id);
+}
+
 function tripRows(raw: unknown): Raw[] {
   if (Array.isArray(raw)) return raw as Raw[];
   if (typeof raw === "object" && raw !== null) {
@@ -84,9 +89,7 @@ export const collectionsApi = {
 
   /** 以團號或團名搜尋可加入的行程（僅已上架）。 */
   searchTripsForCollection: (collectionId: number, q: string) =>
-    apiFetch<unknown>(`/admin/collections/${collectionId}/trip-search${buildQuery({ q })}`).then((res) =>
-      tripRows(res).map(toCollectionTrip).filter((trip) => trip.id),
-    ),
+    apiFetch<unknown>(`/admin/collections/${collectionId}/trip-search${buildQuery({ q })}`).then(toPickerTrips),
 
   addTrip: (collectionId: number, payload: AddTripIn) =>
     apiFetch<unknown>(`/admin/collections/${collectionId}/items`, {

@@ -75,7 +75,7 @@ export function toTripDetail(api: PublicTripDetail): TripDetail {
     highlightsHtml: api.highlights_html ?? "",
     startDate: slashDate(api.departure_date),
     deposit: api.deposit_per_person != null ? api.deposit_per_person.toLocaleString() : "—",
-    guaranteedDeparture: api.status === "保證出團",
+    status: api.status?.trim() || null,
     price: api.price_from != null ? api.price_from.toLocaleString() : "—",
     currency: api.currency,
     flights: toFlights(api),

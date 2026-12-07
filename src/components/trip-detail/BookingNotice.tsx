@@ -25,9 +25,11 @@ export default function BookingNotice({ trip }: { trip: TripDetail }) {
 function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]> }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const active = tabs[activeIndex] ?? tabs[0];
+  // Printing: long notice text starts on a fresh page so its heading isn't stranded at a page bottom.
+  const hasContent = tabs.some((tab) => tab.cards.length > 0);
 
   return (
-    <section id="notice" className="scroll-mt-28 pt-10">
+    <section id="notice" className={`scroll-mt-28 pt-10 ${hasContent ? "print:break-before-page" : ""}`}>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-6">
         <h2 className="whitespace-nowrap font-serif text-2xl font-bold text-[#090909]">訂購須知</h2>
         <div className="flex flex-wrap items-center gap-1">
@@ -36,7 +38,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
               key={`${tab.title}-${index}`}
               type="button"
               onClick={() => setActiveIndex(index)}
-              className={`flex h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 text-sm transition ${
+              className={`flex min-h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 py-2 text-center text-sm transition ${
                 index === activeIndex
                   ? "bg-[#ECF1FA] font-bold text-[#0053E0]"
                   : "font-medium text-[#535F71] hover:bg-slate-50"
@@ -82,7 +84,7 @@ function MockBookingNotice({ trip }: { trip: TripDetail }) {
   const [activeTab, setActiveTab] = useState<Tab>("行前必讀");
 
   return (
-    <section id="notice" className="scroll-mt-28 pt-10">
+    <section id="notice" className="scroll-mt-28 pt-10 print:break-before-page">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-6">
         <h2 className="whitespace-nowrap font-serif text-2xl font-bold text-[#090909]">訂購須知</h2>
         <div className="flex flex-wrap items-center gap-1">
@@ -91,7 +93,7 @@ function MockBookingNotice({ trip }: { trip: TripDetail }) {
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`flex h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 text-sm transition ${
+              className={`flex min-h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 py-2 text-center text-sm transition ${
                 activeTab === tab
                   ? "bg-[#ECF1FA] font-bold text-[#0053E0]"
                   : "font-medium text-[#535F71] hover:bg-slate-50"

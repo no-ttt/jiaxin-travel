@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function FloatingActions() {
   return (
-    <div className="fixed bottom-6 right-4 z-40 sm:bottom-8 sm:right-8">
+    <div className="fixed bottom-6 right-4 z-40 sm:bottom-8 sm:right-8 print:hidden">
       <button
         type="button"
         aria-label="回到頂部"

@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ApiError } from "@/lib/api/client";
 
 /** Site-wide 後台 content kept in the browser cache (see SITE_CONTENT_STALE_TIME in useCms). */
 const SITE_CONTENT_KEYS = ["homepage", "navigation", "footer", "purchase-flow"];
@@ -37,7 +38,11 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 30_000,
-            retry: 1,
+            // A 4xx answer won't change on retry (401 is already refreshed inside apiFetch). Network
+            // errors and 5xx are usually momentary (dev proxy hiccup, backend restarting), so retry
+            // them a few times (1s, 2s, 4s) before the page shows「資料載入失敗」.
+            retry: (failureCount, error) =>
+              error instanceof ApiError && error.status < 500 ? false : failureCount < 3,
           },
         },
       }),

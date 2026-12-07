@@ -4,10 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useFooter, usePurchaseFlow } from "@/lib/api/hooks/useCms";
 
-/** Design order: LINE, Facebook, Instagram (footer-social-1/2/3 are drawn in that order). */
+/**
+ * Design order (Footer 設計稿): LINE, TikTok, YouTube, Instagram. Facebook isn't in the design;
+ * it stays after LINE and only shows when the admin fills it in.
+ */
 const SOCIAL_LINK_DEFS = [
   { id: "line", icon: "/images/footer-social-1.svg", label: "LINE" },
   { id: "facebook", icon: "/images/footer-social-2.svg", label: "Facebook" },
+  { id: "tiktok", icon: "/images/footer-social-tiktok.svg", label: "TikTok" },
+  { id: "youtube", icon: "/images/footer-social-youtube.svg", label: "YouTube" },
   { id: "instagram", icon: "/images/footer-social-3.svg", label: "Instagram" },
 ] as const;
 
@@ -65,6 +70,8 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
     facebook: footer.facebook_url,
     instagram: footer.instagram_url,
     line: footer.line_url,
+    youtube: footer.youtube_url,
+    tiktok: footer.tiktok_url,
   };
   const activeSocialLinks = SOCIAL_LINK_DEFS.filter((social) => socialUrls[social.id]);
 
@@ -75,7 +82,7 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
   ];
 
   return (
-    <footer className={`flex flex-col items-center gap-3 border-t px-4 py-8 sm:px-8 lg:px-[120px] ${c.footer}`}>
+    <footer className={`flex break-inside-avoid flex-col items-center gap-3 border-t px-4 py-8 sm:px-8 lg:px-[120px] ${c.footer}`}>
       <div className="flex w-full max-w-[1200px] flex-col gap-10 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           {logoUrl && (
@@ -97,7 +104,7 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
 
         <div className="flex flex-col items-center gap-8 pt-4">
           {activeSocialLinks.length > 0 && (
-            <div className="flex items-center gap-10">
+            <div className="flex items-center gap-6">
               {activeSocialLinks.map((social) => (
                 <a
                   key={social.id}

@@ -4,7 +4,7 @@ import type { CategoriesDraft, CategoryDraft } from "./data";
 
 /**
  * One API request produced by diffing the draft against the last server copy. After a save the
- * page reloads and shows the server copy, so nothing is reapplied. A region / 精緻璽品子分類 removal
+ * page reloads and shows the server copy, so nothing is reapplied. A region / 嘉新主推子分類 removal
  * carries its kind, id and label: the API may refuse it (still tagged on trips), shown in the
  * "無法刪除" dialog. A create/rename carries `named`: the API refuses a name another row already has
  * (409), shown in the "名稱已存在" dialog.
@@ -73,7 +73,7 @@ export function buildSaveOps(base: CategoriesDraft, draft: CategoriesDraft): Sav
     if (sub.id == null) {
       ops.push({
         run: () => taxonomyApi.createPremiumSubcategory(payload),
-        named: { label: `精緻璽品子分類「${payload.name}」` },
+        named: { label: `嘉新主推子分類「${payload.name}」` },
       });
       continue;
     }
@@ -82,7 +82,7 @@ export function buildSaveOps(base: CategoriesDraft, draft: CategoriesDraft): Sav
     if (original && (changed(sub.name, original.name) || original.visible !== sub.visible)) {
       ops.push({
         run: () => taxonomyApi.updatePremiumSubcategory(id, payload),
-        named: { label: `精緻璽品子分類「${original.name}」` },
+        named: { label: `嘉新主推子分類「${original.name}」` },
       });
     }
   }
@@ -91,7 +91,7 @@ export function buildSaveOps(base: CategoriesDraft, draft: CategoriesDraft): Sav
     if (id != null && !draft.premiumSubcategories.some((s) => s.id === id)) {
       ops.push({
         run: () => taxonomyApi.deletePremiumSubcategory(id),
-        removed: { kind: "premium", id, label: `精緻璽品子分類「${original.name}」` },
+        removed: { kind: "premium", id, label: `嘉新主推子分類「${original.name}」` },
       });
     }
   }

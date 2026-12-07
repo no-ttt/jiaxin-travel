@@ -28,6 +28,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), sans-serif;
+  /* Admin-entered text can hold long unbroken strings (URLs, pasted English, &nbsp; runs):
+     let them wrap instead of pushing cards and the page wider. CJK text is unaffected. */
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -91,4 +94,21 @@ body {
 .trip-highlights a {
   color: #0053e0;
   text-decoration: underline;
+}
+
+/* 列印／下載 PDF：用 1280px 寬的頁面（A4 比例）讓版面維持電腦版，背景色照常印出。
+   Floating controls, page-break rules etc. are set per component with Tailwind's print: variant. */
+@page {
+  size: 1280px 1810px;
+  margin: 0;
+}
+@media print {
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Next.js dev overlay badge (development only). */
+  nextjs-portal {
+    display: none !important;
+  }
 }

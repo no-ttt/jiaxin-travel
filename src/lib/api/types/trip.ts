@@ -253,7 +253,7 @@ export type PublicTripSearchParams = Partial<{
   keyword: string;
   region_ids: number[];
   theme_ids: number[];
-  /** 精緻璽品子分類 ids (navigation.premium_subcategories). */
+  /** 嘉新主推子分類 ids (navigation.premium_subcategories). */
   premium_subcategory_ids: number[];
   zone: TripZone;
   /** "1-5" | "6-10" | "11-15" | "15+" */

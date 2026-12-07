@@ -1,5 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { tripsApi } from "../endpoints/trips";
+import type { CollectionTrip } from "../types/collection";
 import type {
   BatchAction,
   PublicTripSearchParams,
@@ -11,11 +12,37 @@ import type {
 const tripsKey = (filters: TripListFilters = {}) => ["trips", filters] as const;
 const tripKey = (tripId: string) => ["trips", tripId] as const;
 
-export function useTripList(filters: TripListFilters = {}) {
+export function useTripList(filters: TripListFilters = {}, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: tripsKey(filters),
     queryFn: () => tripsApi.list(filters),
+    enabled,
   });
+}
+
+/**
+ * Name, code, price and thumbnail for a list of trip ids (one cached GET /admin/trips/{id} each),
+ * in the same order. A trip that hasn't loaded yet — or no longer exists — is null.
+ */
+export function useTripCards(tripIds: string[]): (CollectionTrip | null)[] {
+  return useQueries({
+    queries: tripIds.map((id) => ({
+      queryKey: tripKey(id),
+      queryFn: () => tripsApi.get(id),
+      staleTime: 60_000,
+    })),
+  }).map(({ data }) =>
+    data
+      ? {
+          id: data.id,
+          trip_code: data.trip_code,
+          product_name: data.cover.product_name,
+          price_from: data.basic.price_from,
+          currency: data.basic.currency,
+          thumbnail: data.cover.cover_media?.variants.thumb ?? data.cover.cover_media?.url ?? null,
+        }
+      : null,
+  );
 }
 
 export function useTrip(tripId: string) {

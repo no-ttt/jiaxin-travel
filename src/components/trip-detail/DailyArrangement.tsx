@@ -76,7 +76,7 @@ function DayCard({ day }: { day: DayPlan }) {
   const hotels = day.hotelOptions.filter((hotel) => hotel.trim());
 
   return (
-    <div id={`day-${day.day}`} className="flex scroll-mt-28 flex-col items-stretch bg-white">
+    <div id={`day-${day.day}`} className="flex break-inside-avoid scroll-mt-28 flex-col items-stretch bg-white">
       <div className="flex flex-col gap-3 rounded-[20px] bg-[#ECF1FA] p-5 sm:flex-row">
         <div className="flex h-24 w-24 shrink-0 flex-col items-stretch justify-center rounded-2xl border-[1.5px] border-[rgba(0,83,224,0.1)] bg-[rgba(0,83,224,0.1)] text-center font-['TASA_Orbiter'] font-semibold text-[#002366]">
           <span className="h-6 text-lg leading-6">{day.date}</span>
@@ -155,61 +155,65 @@ export default function DailyArrangement({ days }: { days: DayPlan[] }) {
 
   return (
     <section id="daily" className="flex scroll-mt-28 flex-col gap-[18px] pb-11 pt-10">
-      <div className="flex flex-col gap-2 px-2.5">
-        <h2 className="font-serif text-2xl font-bold leading-[1.35] text-[#090909]">每日安排</h2>
+      {/* Kept together when printing, so the heading never ends a page without DAY 1. */}
+      <div className="flex break-inside-avoid flex-col gap-[18px]">
+        <div className="flex flex-col gap-2 px-2.5">
+          <h2 className="font-serif text-2xl font-bold leading-[1.35] text-[#090909]">每日安排</h2>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-5">
-            {LEGEND.map((legend) => (
-              <span key={legend.type} className="flex items-center gap-1.5">
-                <Image src={legend.icon} alt="" width={18} height={18} />
-                <span className="text-xs font-medium text-[#535F71]">{legend.label}</span>
-              </span>
-            ))}
-          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-5">
+              {LEGEND.map((legend) => (
+                <span key={legend.type} className="flex items-center gap-1.5">
+                  <Image src={legend.icon} alt="" width={18} height={18} />
+                  <span className="text-xs font-medium text-[#535F71]">{legend.label}</span>
+                </span>
+              ))}
+            </div>
 
-          <div className="flex items-center gap-1.5">
-            {days.map((day) => (
+            <div className="flex items-center gap-1.5">
+              {days.map((day) => (
+                <button
+                  key={day.day}
+                  type="button"
+                  onClick={() => scrollToDay(day.day)}
+                  aria-label={`前往 DAY ${day.day}`}
+                  className="flex h-[30px] w-9 cursor-pointer items-center justify-center rounded-[15px] border border-[#E0E3E8] bg-[#FAFAFA] font-['TASA_Orbiter'] text-[13px] font-semibold leading-[1.4] text-[#535F71] transition hover:border-[#0053E0] hover:text-[#0053E0]"
+                >
+                  {day.day}
+                </button>
+              ))}
               <button
-                key={day.day}
                 type="button"
-                onClick={() => scrollToDay(day.day)}
-                aria-label={`前往 DAY ${day.day}`}
-                className="flex h-[30px] w-9 cursor-pointer items-center justify-center rounded-[15px] border border-[#E0E3E8] bg-[#FAFAFA] font-['TASA_Orbiter'] text-[13px] font-semibold leading-[1.4] text-[#535F71] transition hover:border-[#0053E0] hover:text-[#0053E0]"
+                onClick={() => setShowAllStops((v) => !v)}
+                className="flex h-9 w-[118px] cursor-pointer items-center justify-center rounded-xl border border-[#0053E0] text-[13px] font-medium text-[#0053E0] transition hover:bg-[#ECF1FA]"
               >
-                {day.day}
+                全部景點介紹
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setShowAllStops((v) => !v)}
-              className="flex h-9 w-[118px] cursor-pointer items-center justify-center rounded-xl border border-[#0053E0] text-[13px] font-medium text-[#0053E0] transition hover:bg-[#ECF1FA]"
-            >
-              全部景點介紹
-            </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {showAllStops && (
-        <div className="mx-2.5 flex flex-col gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[18px] py-3">
-          {days.map((day) => (
-            <p key={day.day} className="text-[13px] leading-relaxed text-[#535F71]">
-              <span className="font-medium text-[#0053E0]">DAY {day.day}：</span>
-              {day.stops.map((s) => s.name).join("、")}
-            </p>
-          ))}
+        {showAllStops && (
+          <div className="mx-2.5 flex flex-col gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[18px] py-3">
+            {days.map((day) => (
+              <p key={day.day} className="text-[13px] leading-relaxed text-[#535F71]">
+                <span className="font-medium text-[#0053E0]">DAY {day.day}：</span>
+                {day.stops.map((s) => s.name).join("、")}
+              </p>
+            ))}
+          </div>
+        )}
+
+        <div className="flex h-[46px] items-center rounded-[10px] bg-[#FAFAFA] px-[18px]">
+          <p className="text-[13px] leading-[1.5] text-[#535F71]">
+            此處行程順序為理想安排；若遇當地交通、天候或特殊狀況，將以行程順暢與安全為原則彈性調整。
+          </p>
         </div>
-      )}
 
-      <div className="flex h-[46px] items-center rounded-[10px] bg-[#FAFAFA] px-[18px]">
-        <p className="text-[13px] leading-[1.5] text-[#535F71]">
-          此處行程順序為理想安排；若遇當地交通、天候或特殊狀況，將以行程順暢與安全為原則彈性調整。
-        </p>
+        {/* Design: day cards sit directly in the section, 18px apart (no outer frame). */}
+        {days[0] && <DayCard day={days[0]} />}
       </div>
-
-      {/* Design: day cards sit directly in the section, 18px apart (no outer frame). */}
-      {days.map((day) => (
+      {days.slice(1).map((day) => (
         <DayCard key={day.day} day={day} />
       ))}
     </section>

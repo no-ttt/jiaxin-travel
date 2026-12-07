@@ -15,6 +15,8 @@ export type ContactInfo = {
   lineUrl: string;
   facebookUrl: string;
   instagramUrl: string;
+  youtubeUrl: string;
+  tiktokUrl: string;
 };
 
 export type FooterLink = {
@@ -49,6 +51,8 @@ export function toEditableFooter(doc: FooterDoc): EditableFooter {
       lineUrl: doc.line_url ?? "",
       facebookUrl: doc.facebook_url ?? "",
       instagramUrl: doc.instagram_url ?? "",
+      youtubeUrl: doc.youtube_url ?? "",
+      tiktokUrl: doc.tiktok_url ?? "",
     },
     copyrightInfo: {
       copyrightText: doc.copyright,
@@ -75,6 +79,8 @@ export function fromEditableFooter(draft: EditableFooter, base: FooterDoc): Foot
     line_url: urlOrNull(contactInfo.lineUrl),
     facebook_url: urlOrNull(contactInfo.facebookUrl),
     instagram_url: urlOrNull(contactInfo.instagramUrl),
+    youtube_url: urlOrNull(contactInfo.youtubeUrl),
+    tiktok_url: urlOrNull(contactInfo.tiktokUrl),
     copyright: copyrightInfo.copyrightText,
     links: copyrightInfo.links.map((link) => {
       const { id, ...rest } = link;

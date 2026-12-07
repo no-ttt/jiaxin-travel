@@ -21,6 +21,7 @@ import {
   toTripRow,
   type FilterGroupKey,
 } from "./data";
+import { getPageItems } from "@/lib/pagination";
 
 const EMPTY_FILTERS: Record<FilterGroupKey, string[]> = {
   region: [],
@@ -589,22 +590,30 @@ export default function TripsTable() {
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] border border-[#E0E3E8] bg-white text-[#535F71] hover:border-[#0053E0] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E0E3E8]"
           >
-            ‹
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden>
+              <path d="M4.97274 1.17002L2.14432 3.99844L4.97261 6.82689" stroke="#002366" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
-          {Array.from({ length: pageCount }, (_, i) => i + 1).map((pageNum) => (
-            <button
-              key={pageNum}
-              type="button"
-              onClick={() => setPage(pageNum)}
-              className={`flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] text-xs font-bold leading-[1.45em] ${
-                pageNum === currentPage
-                  ? "bg-[#0053E0] text-white"
-                  : "border border-[#E0E3E8] bg-white text-[#002366] hover:border-[#0053E0]"
-              }`}
-            >
-              {pageNum}
-            </button>
-          ))}
+          {getPageItems(currentPage, pageCount).map((pageNum) =>
+            typeof pageNum !== "number" ? (
+              <span key={pageNum} className="flex h-[30px] w-[30px] items-center justify-center text-xs font-bold text-[#535F71]">
+                …
+              </span>
+            ) : (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => setPage(pageNum)}
+                className={`flex h-[30px] min-w-[30px] cursor-pointer items-center justify-center rounded-[7px] px-1.5 text-xs font-bold leading-[1.45em] ${
+                  pageNum === currentPage
+                    ? "bg-[#0053E0] text-white"
+                    : "border border-[#E0E3E8] bg-white text-[#002366] hover:border-[#0053E0]"
+                }`}
+              >
+                {pageNum}
+              </button>
+            ),
+          )}
           <button
             type="button"
             aria-label="下一頁"
@@ -612,7 +621,9 @@ export default function TripsTable() {
             onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
             className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] border border-[#E0E3E8] bg-white text-[#535F71] hover:border-[#0053E0] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E0E3E8]"
           >
-            ›
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden>
+              <path d="M3.02726 1.17002L5.85568 3.99844L3.02739 6.82689" stroke="#002366" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </div>
       </div>

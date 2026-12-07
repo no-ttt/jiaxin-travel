@@ -37,7 +37,7 @@ export default function Header({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 flex items-center justify-between gap-4 bg-white px-4 py-3 shadow-[4px_4px_12px_0px_rgba(0,0,0,0.15)] sm:gap-8 sm:px-8"
+      className="sticky top-0 z-50 flex print:static print:shadow-none items-center justify-between gap-4 bg-white px-4 py-3 shadow-[4px_4px_12px_0px_rgba(0,0,0,0.15)] sm:gap-8 sm:px-8"
     >
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button

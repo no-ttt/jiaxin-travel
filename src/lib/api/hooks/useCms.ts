@@ -44,6 +44,17 @@ export function usePurchaseFlow() {
   });
 }
 
+/** 首頁嘉新主推「新增行程」：只列有勾嘉新主推的行程。 */
+export function useHomepagePremiumTripSearch(q: string, enabled: boolean) {
+  const query = q.trim();
+  return useQuery({
+    queryKey: ["cms", "homepage", "trip-search", "premium", query],
+    queryFn: () => cmsApi.searchHomepageTrips("premium", query),
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
 export function useCmsDocument<T = Record<string, unknown>>(key: string) {
   return useQuery({
     queryKey: ["cms", key],

@@ -14,7 +14,7 @@ import {
 } from "./data";
 
 /**
- * 精緻璽品子分類 (/admin/taxonomy/premium-subcategories), saved with the page's「儲存變更」.
+ * 嘉新主推子分類 (/admin/taxonomy/premium-subcategories), saved with the page's「儲存變更」.
  * 版面比照「主題旅遊子類別名稱」（ThemeSubcategoriesSection）。Removing a saved row deletes it on
  * save; the API refuses while trips are still tagged with it (shown in the page's「無法刪除」dialog).
  */
@@ -24,7 +24,7 @@ export default function LuxurySubcategoriesSection({
   submenuEnabled,
 }: {
   value: PremiumSubcategoryDraft[];
-  /** 「精緻璽品」子選單開關 (in 側欄分類 above); the off-state note only shows while it is off. */
+  /** 「嘉新主推」子選單開關 (in 側欄分類 above); the off-state note only shows while it is off. */
   submenuEnabled: boolean;
   onChange: (
     updater: (prev: PremiumSubcategoryDraft[]) => PremiumSubcategoryDraft[],
@@ -54,11 +54,11 @@ export default function LuxurySubcategoriesSection({
 
   return (
     <AdminSectionCard
-      title="精緻璽品子分類名稱"
+      title="嘉新主推子分類名稱"
       description={
         isEmpty
-          ? "管理側邊欄「精緻璽品」分類子選單開啟後顯示的子分類名稱；目前尚未設定任何子分類。"
-          : "管理側邊欄「精緻璽品」分類子選單開啟後顯示的子分類名稱。"
+          ? "管理側邊欄「嘉新主推」分類子選單開啟後顯示的子分類名稱；目前尚未設定任何子分類。"
+          : "管理側邊欄「嘉新主推」分類子選單開啟後顯示的子分類名稱。"
       }
       headerAction={
         <button
@@ -81,7 +81,7 @@ export default function LuxurySubcategoriesSection({
               尚未設定子分類內容
             </span>
             <span className="text-xs text-[#0053E0]">
-              ＋ 新增子分類，開始建立「精緻璽品」的子分類選單
+              ＋ 新增子分類，開始建立「嘉新主推」的子分類選單
             </span>
           </button>
         </>
@@ -174,7 +174,7 @@ export default function LuxurySubcategoriesSection({
       )}
       {!collapsed && !submenuEnabled && (
         <AdminInfoNote icon={false}>
-          此區塊會在上方「精緻璽品」的子選單開關開啟後於前台生效；目前開關為關閉狀態，此處僅預覽日後新增子分類的位置。
+          此區塊會在上方「嘉新主推」的子選單開關開啟後於前台生效；目前開關為關閉狀態，此處僅預覽日後新增子分類的位置。
         </AdminInfoNote>
       )}
     </AdminSectionCard>

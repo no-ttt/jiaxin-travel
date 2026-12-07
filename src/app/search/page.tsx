@@ -36,7 +36,7 @@ const SORT_TO_API: Record<SortOption, string> = {
 const ZONE_LABELS: Record<string, string> = {
   overseas_group: "國外團體",
   theme_travel: "主題旅遊",
-  premium: "精緻璽品",
+  premium: "嘉新主推",
   meian: "美安專區",
 };
 
@@ -128,11 +128,17 @@ function SearchPageContent() {
   };
 
   const handleSearch = () => {
+    // A search from the bar is a new search: drop the category the visitor arrived with (選單的
+    // 嘉新主推／海外團體／主題). The page has no control showing or removing it, so keeping it would
+    // silently narrow the results (e.g. 嘉新主推 + 日本 → 0 筆 with nothing on screen saying why).
     updateUrl({
       destination: query.destination,
       keyword: query.keyword,
       dateFrom: query.startDate,
       dateTo: query.endDate,
+      zone: "",
+      themeId: null,
+      premiumSubcategoryId: null,
       page: 1,
     });
   };

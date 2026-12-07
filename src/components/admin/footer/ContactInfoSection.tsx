@@ -15,7 +15,7 @@ export default function ContactInfoSection({
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-bold leading-[1.5em] text-[#090909]">聯絡資訊與社群連結</h2>
         <p className="text-[13px] font-medium leading-[1.5em] text-[#535F71]">
-          設定頁尾顯示的聯絡電話、地址、Email，以及 LINE／Facebook／Instagram 社群連結網址。
+          設定頁尾顯示的聯絡電話、地址、Email，以及 LINE／Facebook／Instagram／YouTube／TikTok 社群連結網址（留空則不顯示該圖示）。
         </p>
       </div>
 
@@ -39,10 +39,23 @@ export default function ContactInfoSection({
         />
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <AdminTextInput
+          label="Instagram 連結"
+          value={info.instagramUrl}
+          onChange={(v) => onChange({ instagramUrl: v })}
+        />
+        <AdminTextInput
+          label="YouTube 頻道連結"
+          value={info.youtubeUrl}
+          onChange={(v) => onChange({ youtubeUrl: v })}
+        />
+      </div>
+
       <AdminTextInput
-        label="Instagram 連結"
-        value={info.instagramUrl}
-        onChange={(v) => onChange({ instagramUrl: v })}
+        label="TikTok 連結"
+        value={info.tiktokUrl}
+        onChange={(v) => onChange({ tiktokUrl: v })}
       />
     </section>
   );

@@ -8,7 +8,7 @@ export default function ServiceCta() {
   const telHref = footer?.phone ? `tel:${footer.phone.replace(/[^\d+]/g, "")}` : undefined;
 
   return (
-    <div className="flex flex-col items-start justify-between gap-6 rounded-[20px] border border-[#E0E3E8] bg-gradient-to-r from-[#EDF5FF] to-[#FBF9F2] px-6 py-6 sm:flex-row sm:items-center sm:px-9 sm:py-6">
+    <div className="flex break-inside-avoid flex-col items-start justify-between gap-6 rounded-[20px] border border-[#E0E3E8] bg-gradient-to-r from-[#EDF5FF] to-[#FBF9F2] px-6 py-6 sm:flex-row sm:items-center sm:px-9 sm:py-6">
       <div className="flex max-w-[652px] flex-col gap-2">
         <span className="text-[11px] font-semibold tracking-[0.1364em] text-[#0053E0]">SERVICE FIRST</span>
         <h2 className="font-serif text-xl font-bold text-[#090909] sm:text-2xl">

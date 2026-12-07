@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 type IconProps = { className?: string };
 
 function FlightIcon({ className }: IconProps) {
@@ -116,6 +118,30 @@ function TopIcon({ className }: IconProps) {
   );
 }
 
+/** Images below the fold are lazy-loaded; switch them to eager so they're fetched before printing. */
+function loadAllImages(): HTMLImageElement[] {
+  const images = Array.from(document.images);
+  images.forEach((img) => {
+    if (img.loading === "lazy") img.loading = "eager";
+  });
+  return images;
+}
+
+/** 列印 PDF: wait (up to 10s) until every photo has loaded, so none comes out blank. */
+async function printWithAllImages() {
+  const pending = loadAllImages()
+    .filter((img) => !img.complete)
+    .map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        }),
+    );
+  await Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, 10_000))]);
+  window.print();
+}
+
 const ANCHORS = [
   { id: "flights", label: "航班資訊", Icon: FlightIcon },
   { id: "highlights", label: "行程特色", Icon: HighlightsIcon },
@@ -156,6 +182,12 @@ function AnchorButton({
 }
 
 export default function StickySideAnchor() {
+  // Ctrl/⌘+P skips the button: at least start loading the lazy photos (the browser won't wait for them).
+  useEffect(() => {
+    window.addEventListener("beforeprint", loadAllImages);
+    return () => window.removeEventListener("beforeprint", loadAllImages);
+  }, []);
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -176,7 +208,7 @@ export default function StickySideAnchor() {
   };
 
   return (
-    <div className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col rounded-l-[18px] border border-r-0 border-[#E0E3E8] bg-[#FAFAFA] shadow-[0px_10px_28px_0px_rgba(5,20,41,0.08)] lg:flex">
+    <div className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 print:!hidden flex-col rounded-l-[18px] border border-r-0 border-[#E0E3E8] bg-[#FAFAFA] shadow-[0px_10px_28px_0px_rgba(5,20,41,0.08)] lg:flex">
       {ANCHORS.map((anchor, index) => (
         <AnchorButton
           key={anchor.id}
@@ -187,7 +219,7 @@ export default function StickySideAnchor() {
         />
       ))}
       <AnchorButton Icon={ShareIcon} label="分享行程" onClick={handleShare} />
-      <AnchorButton Icon={PrintIcon} label="列印 PDF" onClick={() => window.print()} />
+      <AnchorButton Icon={PrintIcon} label="列印 PDF" onClick={printWithAllImages} />
       <AnchorButton
         Icon={TopIcon}
         label="TOP"

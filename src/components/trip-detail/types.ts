@@ -60,7 +60,8 @@ export type TripDetail = {
   tags: string[];
   startDate: string;
   deposit: string;
-  guaranteedDeparture: boolean;
+  /** 行程狀態 set in the admin (保證出團、即將額滿、開放候補…); null when none. */
+  status: string | null;
   highlights: string[];
   /** 特色景點 as formatted editor HTML; when empty the plain `highlights` list is shown. */
   highlightsHtml?: string;

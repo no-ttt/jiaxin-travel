@@ -34,7 +34,7 @@ export default function SidebarCategoriesSection({
   return (
     <AdminSectionCard
       title="側邊欄大分類名稱"
-      description={`管理首頁側邊欄由上到下的 ${categories.length} 個大分類顯示名稱。其中「國外團體」「主題旅遊」「精緻璽品」可開關子選單——開啟時子分類請於對應區塊編輯，關閉時導向所設定的頁面網址；其餘 ${fixedCategories.length} 個分類固定為導向頁面網址，無子選單。`}
+      description={`管理首頁側邊欄由上到下的 ${categories.length} 個大分類顯示名稱。其中「國外團體」「主題旅遊」「嘉新主推」可開關子選單——開啟時子分類請於對應區塊編輯，關閉時導向所設定的頁面網址；其餘 ${fixedCategories.length} 個分類固定為導向頁面網址，無子選單。`}
     >
       <p className="text-[13px] leading-[1.5em] text-[#535F71]">
         以下 {categories.length} 個欄位由上到下對應首頁側邊欄的大分類；每個分類的圖示與排序暫不開放後台調整，僅可編輯顯示名稱。
@@ -114,7 +114,7 @@ export default function SidebarCategoriesSection({
       </div>
 
       <AdminInfoNote>
-        以上為側邊欄全部 {categories.length} 個大分類；圖示與排序暫不開放後台調整。僅「國外團體」「主題旅遊」「精緻璽品」3
+        以上為側邊欄全部 {categories.length} 個大分類；圖示與排序暫不開放後台調整。僅「國外團體」「主題旅遊」「嘉新主推」3
         項具備子選單開關，其餘 {fixedCategories.length} 項（客製包團、美安專區、機票、簽證、旅客服務、旅程分享）恆為導向頁面網址，網址可填站內頁面路徑，也可填外部網站連結。
       </AdminInfoNote>
     </AdminSectionCard>

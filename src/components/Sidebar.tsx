@@ -118,7 +118,7 @@ export default function Sidebar({
   };
 
   // Spans from under the header to the bottom of the viewport on every screen size.
-  const navClassName = `fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] ${
+  const navClassName = `print:hidden fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] ${
     isOpen ? "translate-x-0" : "-translate-x-full"
   }`;
   // Scrolls when the categories outgrow the viewport.

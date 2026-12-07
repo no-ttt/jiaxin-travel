@@ -28,7 +28,7 @@ type SearchTab = {
 
 const TABS: SearchTab[] = [
   { id: "group", label: "國外團體", kind: "search" },
-  { id: "boutique", label: "精緻璽品", kind: "search" },
+  { id: "boutique", label: "嘉新主推", kind: "search" },
   { id: "theme", label: "主題旅遊", kind: "search" },
   { id: "custom", label: "客製包團", kind: "service" },
   { id: "flight", label: "機票", kind: "service" },
@@ -76,7 +76,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
   const [activeTabId, setActiveTabId] = useState(TABS[0].id);
   const [pendingTabId, setPendingTabId] = useState<string | null>(null);
 
-  // Every tab always shows, as in the design (精緻璽品 included, whatever its submenu toggle).
+  // Every tab always shows, as in the design (嘉新主推 included, whatever its submenu toggle).
   const tabs = TABS;
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
@@ -261,7 +261,7 @@ function SearchPanel({
   const handleSearch = () =>
     onSearch({
       destination,
-      // 精緻璽品 has a fixed (disabled) keyword; 主題旅遊 picks a theme instead of typing.
+      // 嘉新主推 has a fixed (disabled) keyword; 主題旅遊 picks a theme instead of typing.
       keyword: keywordVariant === "group" ? keyword : "",
       themeId: keywordVariant === "theme" ? themeId : null,
       dateFrom,
@@ -286,7 +286,7 @@ function SearchPanel({
             {keywordVariant === "theme" ? (
               <ThemeDropdownField value={themeId} onChange={setThemeId} />
             ) : keywordVariant === "boutique" ? (
-              <SearchField label="關鍵字" placeholder="精緻璽品" disabled />
+              <SearchField label="關鍵字" placeholder="嘉新主推" disabled />
             ) : (
               <SearchField
                 label="關鍵字"

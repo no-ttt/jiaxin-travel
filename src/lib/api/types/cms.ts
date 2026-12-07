@@ -42,8 +42,32 @@ export type HomepageDocFeatured = {
   eyebrow_en: string;
   visible: boolean;
   trip_ids: string[];
-  /** Not edited in the admin UI; round-tripped unchanged. */
-  items: unknown[];
+  /** The picked trips (`trip_ids`) with their details; read-only, filled by GET. */
+  items: HomepageDocFeaturedItem[];
+  /**
+   * 嘉新主推 only: `true` while nothing is picked (or every pick can no longer show), so the homepage
+   * shows every trip ticked「嘉新主推」instead — those are `auto_items` (empty when `false`).
+   */
+  auto?: boolean;
+  auto_items?: HomepageDocFeaturedItem[];
+};
+
+/** Trip ids a featured section shows on the homepage: the picks, or 嘉新主推's automatic list when none are picked. */
+export function featuredTripIds(section: HomepageDocFeatured | undefined): string[] {
+  if (!section) return [];
+  if (section.auto && section.trip_ids.length === 0) {
+    return (section.auto_items ?? []).map((item) => item.trip_id);
+  }
+  return section.trip_ids;
+}
+
+export type HomepageDocFeaturedItem = {
+  trip_id: string;
+  trip_code: string;
+  product_name: string;
+  price_from: number | null;
+  publish_status: string;
+  departure_date: string | null;
 };
 
 export type HomepageDocBrandFeature = {
@@ -161,7 +185,7 @@ export type NavTheme = {
   collection_id: number;
 };
 
-/** 精緻璽品子分類 (visible ones only); links to /search?zone=premium&premium_subcategory_id=. */
+/** 嘉新主推子分類 (visible ones only); links to /search?zone=premium&premium_subcategory_id=. */
 export type NavPremiumSubcategory = {
   id: number;
   name: string;
@@ -191,6 +215,9 @@ export type FooterDoc = {
   line_url: string | null;
   facebook_url: string | null;
   instagram_url: string | null;
+  /** Saved docs from before these two fields existed don't have them yet (treated as empty). */
+  youtube_url?: string | null;
+  tiktok_url?: string | null;
   copyright: string;
   links: FooterLink[];
 };
@@ -205,6 +232,9 @@ export type Footer = {
   legal_info: string;
   facebook_url: string | null;
   instagram_url: string | null;
+  /** Always present in GET /public/footer ("" when not set). */
+  youtube_url: string | null;
+  tiktok_url: string | null;
   brand_name_en: string;
   brand_name_zh: string;
   /** Resolved from the doc's `logo_media_id` (confirmed: a full media object, not a URL). */

@@ -57,7 +57,7 @@ export default function ServiceTable({ columns, rows }: ServiceTableProps) {
 
       <div className="hidden w-full overflow-x-auto rounded-[18px] border border-[#E0E3E8] bg-white md:block">
         <div className="min-w-[880px]">
-          <div className="flex h-[54px] items-center bg-[#ECF1FA] text-[13px] font-medium text-[#090909]">
+          <div className="flex min-h-[54px] items-center bg-[#ECF1FA] py-2 text-[13px] font-medium text-[#090909]">
             <div className="min-w-[160px] flex-[2] px-[18px]">{itemLabel}</div>
             <div className="w-[150px] shrink-0 px-[18px] text-center">{validityLabel}</div>
             <div className="w-[190px] shrink-0 px-[18px] text-center">{durationLabel}</div>
@@ -68,7 +68,7 @@ export default function ServiceTable({ columns, rows }: ServiceTableProps) {
           {rows.map((row) => (
             <div
               key={row.id}
-              className="flex h-16 items-center border-t border-[#E0E3E8] text-sm text-[#535F71]"
+              className="flex min-h-16 items-center border-t py-3 border-[#E0E3E8] text-sm text-[#535F71]"
             >
               <div className="min-w-[160px] flex-[2] px-[18px] text-[#090909]">{row.item}</div>
               <div className="w-[150px] shrink-0 px-[18px] text-center">{row.validity}</div>

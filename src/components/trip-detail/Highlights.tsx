@@ -4,7 +4,7 @@ import { colorListMarkers } from "@/lib/listMarkerColor";
 
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-7 rounded-[18px] border border-[#E0E3E8] bg-white px-6 py-6 shadow-[0px_10px_28px_0px_rgba(5,20,41,0.06)] sm:px-10">
+    <div className="flex break-inside-avoid flex-col gap-7 rounded-[18px] border border-[#E0E3E8] bg-white px-6 py-6 shadow-[0px_10px_28px_0px_rgba(5,20,41,0.06)] sm:px-10">
       {children}
     </div>
   );
@@ -14,8 +14,8 @@ function SectionHeader({ title }: { title: string }) {
   return (
     <div className="flex items-center gap-2.5">
       <span className="h-3 w-3 shrink-0 rounded-sm bg-[#0053E0]" />
-      <h3 className="whitespace-nowrap text-base font-medium text-[#002366]">{title}</h3>
-      <span className="h-px flex-1 bg-[#E0E3E8]" />
+      <h3 className="min-w-0 text-base font-medium text-[#002366] [overflow-wrap:anywhere]">{title}</h3>
+      <span className="h-px min-w-8 flex-1 bg-[#E0E3E8]" />
     </div>
   );
 }
@@ -66,9 +66,13 @@ function SpecCard({ specs, galleryImages }: { specs: SpecItem[]; galleryImages: 
 export default function Highlights({ trip }: { trip: TripDetail }) {
   return (
     <section id="highlights" className="flex scroll-mt-28 flex-col gap-5 py-10">
-      <h2 className="font-serif text-2xl font-bold text-[#090909]">行程特色</h2>
+      {/* Heading and first card stay on one printed page. */}
+      <div className="flex break-inside-avoid flex-col gap-5">
+        <h2 className="font-serif text-2xl font-bold text-[#090909]">行程特色</h2>
+        {trip.featureBlocks[0] && <FeatureCard block={trip.featureBlocks[0]} />}
+      </div>
 
-      {trip.featureBlocks.map((block) => (
+      {trip.featureBlocks.slice(1).map((block) => (
         <FeatureCard key={block.id} block={block} />
       ))}
 

@@ -108,7 +108,12 @@ export default function HomeView({
           <>
             <Banner slides={banners} />
             <section className="mx-4 my-12 flex flex-col gap-20 sm:mx-8 lg:mx-[120px]">
-              <VideoLayout videos={videos} />
+              <div className="flex flex-col gap-4">
+                <span className="text-[13px] font-medium leading-[1.45] tracking-[0.0923em] text-[#0053E0]">
+                  TRAVEL STORIES / 旅程影像
+                </span>
+                <VideoLayout videos={videos} />
+              </div>
               <PopularSearch keywords={homepage.quick_keywords} />
               {homepage.featured_sections.map((section) => (
                 <TourCarousel

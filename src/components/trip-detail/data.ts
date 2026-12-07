@@ -10,7 +10,7 @@ export const NORDIC_TRIP: TripDetail = {
   tags: ["含稅", "含導覽耳機", "無自費", "贈多項好禮", "含上網卡"],
   startDate: "2026/06/20",
   deposit: "50,000",
-  guaranteedDeparture: true,
+  status: "保證出團",
   highlights: [
     "峽灣雙遊船+波羅的海遊輪+卑爾根纜車",
     "挪威雙峽灣:松恩峽灣+蓋倫格峽灣",

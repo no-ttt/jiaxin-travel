@@ -155,12 +155,7 @@ export default function PurchaseNoticeSection({
             return (
               <div
                 key={tab._id}
-                draggable
-                onDragStart={() => setDraggingId(tab._id)}
-                onDragEnd={() => {
-                  setDraggingId(null);
-                  setDragOverId(null);
-                }}
+                data-drag-tab
                 onDragOver={(e) => {
                   e.preventDefault();
                   if (draggingId && draggingId !== tab._id) setDragOverId(tab._id);
@@ -176,12 +171,29 @@ export default function PurchaseNoticeSection({
                   isActive ? "border-[#0053E0] bg-[#ECF1FA]" : isDragOver ? "border-[#0053E0] bg-white" : "border-[#E0E3E8] bg-white"
                 } ${draggingId === tab._id ? "opacity-50" : ""}`}
               >
+                {/* Only the ⋮⋮ handle starts a drag; the whole tab is the drop target and the drag preview. */}
+                <span
+                  draggable
+                  onDragStart={(e) => {
+                    const tabEl = e.currentTarget.closest<HTMLElement>("[data-drag-tab]");
+                    if (tabEl) e.dataTransfer.setDragImage(tabEl, 16, 16);
+                    e.dataTransfer.effectAllowed = "move";
+                    setDraggingId(tab._id);
+                  }}
+                  onDragEnd={() => {
+                    setDraggingId(null);
+                    setDragOverId(null);
+                  }}
+                  aria-label="拖曳排序"
+                  className="cursor-grab select-none pl-1.5 text-lg leading-none text-[#535F71] active:cursor-grabbing"
+                >
+                  ⋮⋮
+                </span>
                 <button
                   type="button"
                   onClick={() => setActiveTabId(tab._id)}
-                  className="flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[7px] px-1.5 text-left"
+                  className="-ml-1.5 flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[7px] pl-2 pr-1.5 text-left"
                 >
-                  <span className="cursor-grab text-lg leading-none text-[#535F71]">⋮⋮</span>
                   <span
                     className={`text-[13px] font-bold leading-[1.45em] ${
                       isActive ? "text-[#0053E0]" : "text-[#090909]"

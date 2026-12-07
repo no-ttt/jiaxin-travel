@@ -39,7 +39,7 @@ export default function TripRow({
   onRemove: () => void;
   isDragging: boolean;
   isDragOver: boolean;
-  onDragStart: (e: DragEvent<HTMLDivElement>) => void;
+  onDragStart: (e: DragEvent<HTMLElement>) => void;
   onDragOver: (e: DragEvent<HTMLDivElement>) => void;
   onDragLeave: () => void;
   onDrop: (e: DragEvent<HTMLDivElement>) => void;
@@ -47,17 +47,26 @@ export default function TripRow({
 }) {
   return (
     <div
-      draggable
-      onDragStart={onDragStart}
+      data-drag-row
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      onDragEnd={onDragEnd}
       className={`flex w-full items-center gap-4 rounded-xl border bg-white p-3 transition ${
         isDragOver ? "border-[#0053E0] bg-[#ECF1FA]" : "border-[#E0E3E8]"
       } ${isDragging ? "opacity-40" : ""}`}
     >
-      <span className="shrink-0 cursor-grab select-none text-base leading-[1.45em] text-[#535F71] active:cursor-grabbing" aria-hidden>
+      {/* Only the ⠿ handle starts a drag; the whole row is the drop target and the drag preview. */}
+      <span
+        draggable
+        onDragStart={(e) => {
+          const row = e.currentTarget.closest<HTMLElement>("[data-drag-row]");
+          if (row) e.dataTransfer.setDragImage(row, 16, 16);
+          onDragStart(e);
+        }}
+        onDragEnd={onDragEnd}
+        aria-label="拖曳排序"
+        className="shrink-0 cursor-grab select-none text-base leading-[1.45em] text-[#535F71] active:cursor-grabbing"
+      >
         ⠿
       </span>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#002366] text-[13px] font-bold leading-[1.45em] text-white">

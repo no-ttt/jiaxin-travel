@@ -28,7 +28,7 @@ const LISTING_LABELS: Record<PublishStatus, string> = {
 const ZONES: { label: string; key: "in_overseas_group" | "in_theme_travel" | "in_premium" | "in_meian" }[] = [
   { label: "國外團體", key: "in_overseas_group" },
   { label: "主題旅遊", key: "in_theme_travel" },
-  { label: "精緻璽品", key: "in_premium" },
+  { label: "嘉新主推", key: "in_premium" },
   { label: "美安專區", key: "in_meian" },
 ];
 /** Fixed 卡片 Badge choice after the managed badges (also shown as a chip in 識別內容設定). */
@@ -568,7 +568,7 @@ export default function BasicInfoSection({
         <div className="flex flex-col gap-1">
           <h3 className="text-[15px] font-bold leading-[1.45em] text-[#002366]">所屬專區</h3>
           <p className="text-[13px] leading-[1.45em] text-[#535F71]">
-            前台入口分類，可複選、彼此不互斥。「國外團體」「主題旅遊」沿用上方地區／主題標籤自動分組呈現；「精緻璽品」「美安專區」為人工策展列表，行程仍可同時被地區／主題查詢撈到。
+            前台入口分類，可複選、彼此不互斥。「國外團體」「主題旅遊」沿用上方地區／主題標籤自動分組呈現；「嘉新主推」「美安專區」為人工策展列表，行程仍可同時被地區／主題查詢撈到。
           </p>
         </div>
         <div className="flex flex-wrap gap-7">

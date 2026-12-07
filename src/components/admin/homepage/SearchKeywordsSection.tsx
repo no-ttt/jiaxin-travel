@@ -64,12 +64,7 @@ export default function SearchKeywordsSection({
           {keywords.map((keyword, index) => (
             <span
               key={keyword}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData("text/plain", String(index));
-                e.dataTransfer.effectAllowed = "move";
-                setDragIndex(index);
-              }}
+              data-drag-chip
               onDragOver={(e) => {
                 e.preventDefault();
                 setOverIndex(index);
@@ -80,17 +75,31 @@ export default function SearchKeywordsSection({
                 const sourceIndex = Number(e.dataTransfer.getData("text/plain"));
                 handleDrop(index, sourceIndex);
               }}
-              onDragEnd={() => {
-                setDragIndex(null);
-                setOverIndex(null);
-              }}
-              className={`flex h-[30px] cursor-grab items-center gap-2 rounded-full border px-3 text-[13px] font-medium leading-[1.45em] text-[#002366] transition active:cursor-grabbing ${
+              className={`flex min-h-[30px] max-w-full items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-medium leading-[1.45em] text-[#002366] transition active:cursor-grabbing ${
                 overIndex === index && dragIndex !== index
                   ? "border-[#0053E0] bg-[#DBE8FF]"
                   : "border-[#E0E3E8] bg-[#ECF1FA]"
               } ${dragIndex === index ? "opacity-40" : ""}`}
             >
-              <span className="select-none text-[#94A3B8]">⠿</span>
+              {/* Only the ⠿ handle starts a drag; the chip is the drop target and the drag preview. */}
+              <span
+                draggable
+                onDragStart={(e) => {
+                  const chip = e.currentTarget.closest<HTMLElement>("[data-drag-chip]");
+                  if (chip) e.dataTransfer.setDragImage(chip, 12, 12);
+                  e.dataTransfer.setData("text/plain", String(index));
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragIndex(index);
+                }}
+                onDragEnd={() => {
+                  setDragIndex(null);
+                  setOverIndex(null);
+                }}
+                aria-label="拖曳排序"
+                className="cursor-grab select-none text-[#94A3B8] active:cursor-grabbing"
+              >
+                ⠿
+              </span>
               {keyword}
               <button
                 type="button"
