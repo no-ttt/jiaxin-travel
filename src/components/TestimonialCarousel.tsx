@@ -28,9 +28,23 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+/**
+ * Design (Figma 1003:4744): a fixed 180px card with the review cut to two lines; hovering opens it
+ * to the full text (the carousel pauses meanwhile), leaving restores the height.
+ */
+function TestimonialCard({
+  testimonial,
+  onHoverChange,
+}: {
+  testimonial: Testimonial;
+  onHoverChange: (hovered: boolean) => void;
+}) {
   return (
-    <div className="flex w-[calc(100vw-48px)] max-w-[560px] shrink-0 flex-col items-start gap-4 rounded-2xl border border-[#E0E3E8] bg-white p-5 shadow-[0px_8px_24px_0px_rgba(0,35,102,0.08)] sm:w-[560px] sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+    <div
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+      className="group flex w-[calc(100vw-48px)] max-w-[560px] shrink-0 flex-col items-start gap-4 overflow-hidden rounded-[20px] border border-[#E0E3E8] bg-white px-5 py-5 shadow-[0px_8px_24px_0px_rgba(0,35,102,0.08)] sm:h-[180px] sm:min-h-[180px] sm:w-[560px] sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-[29px] sm:hover:h-auto sm:hover:items-start"
+    >
       {testimonial.photo ? (
         <div className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-2xl">
           <Image src={testimonial.photo} alt="" fill className="object-cover" />
@@ -41,13 +55,15 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         <StarRating rating={testimonial.rating} />
-        <p className="text-base text-[#090909]">{testimonial.quote}</p>
+        <p className="line-clamp-2 text-base leading-[1.4] text-[#090909] group-hover:line-clamp-none">
+          {testimonial.quote}
+        </p>
         <div className="h-px w-full bg-[#E0E3E8]" />
         <div className="flex flex-col">
           <span className="text-[15px] font-medium text-[#090909]">{testimonial.name}</span>
-          <span className="text-[13px] text-[#535F71]">{testimonial.meta}</span>
+          <span className="text-[13px] leading-[1.5] text-[#535F71]">{testimonial.meta}</span>
         </div>
       </div>
     </div>
@@ -56,7 +72,9 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 
 export default function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  // How many copies of the list are rendered: enough to cover the scroller plus one spare set,
+  // Hovering a card pauses the auto-scroll (read every frame, so it's a ref, not state).
+  const pausedRef = useRef(false);
+  // How many copies of the list are rendered: enough to cover the scroller plus spare sets,
   // so the auto-scroll can always wrap seamlessly however wide the screen is.
   const [copies, setCopies] = useState(2);
   const loop = testimonials.length > 0 ? Array.from({ length: copies }, () => testimonials).flat() : [];
@@ -71,11 +89,14 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
       const nextSet = scroller.children[testimonials.length] as HTMLElement | undefined;
       return first && nextSet ? nextSet.offsetLeft - first.offsetLeft : 0;
     };
+    // The left padding lines the first card up with the heading; once scrolled past it the cards
+    // run to the window's left edge.
+    const leadingSpace = () => parseFloat(getComputedStyle(scroller).paddingLeft) || 0;
 
     const fit = () => {
       const width = setWidth();
       if (width <= 0) return;
-      setCopies(Math.max(2, Math.ceil(scroller.clientWidth / width) + 1));
+      setCopies(Math.max(2, Math.ceil((scroller.clientWidth + leadingSpace()) / width) + 1));
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -87,10 +108,13 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     let position = scroller.scrollLeft;
 
     const step = () => {
-      const width = setWidth();
-      position += speed;
-      if (width > 0 && position >= width) position -= width;
-      scroller.scrollLeft = position;
+      if (!pausedRef.current) {
+        const width = setWidth();
+        position += speed;
+        // Wrap by one set only past the leading space, so the jump lands on an identical frame.
+        if (width > 0 && position >= leadingSpace() + width) position -= width;
+        scroller.scrollLeft = position;
+      }
       frame = requestAnimationFrame(step);
     };
 
@@ -102,8 +126,8 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
   }, [testimonials.length]);
 
   return (
-    <section className="flex flex-col gap-8 bg-white py-12 pl-4 sm:pl-8 lg:py-24 lg:pl-[120px]">
-      <div className="flex flex-col gap-2">
+    <section className="flex flex-col gap-8 bg-white py-12 lg:py-24">
+      <div className="flex flex-col gap-2 px-4 sm:px-8 lg:px-[120px]">
         <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0]">
           Client Testimonials
         </span>
@@ -111,16 +135,24 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
       </div>
 
       {loop.length > 0 ? (
+        // Full width so cards scroll out at the window's left edge. Cards keep their own height
+        // (items-start), so only the hovered one grows; the vertical padding leaves room for shadows.
         <div
           ref={scrollerRef}
-          className="flex gap-8 overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-my-8 flex items-start gap-8 overflow-x-hidden py-8 pl-4 [scrollbar-width:none] sm:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
         >
           {loop.map((testimonial, i) => (
-            <TestimonialCard key={`${testimonial.id}-${i}`} testimonial={testimonial} />
+            <TestimonialCard
+              key={`${testimonial.id}-${i}`}
+              testimonial={testimonial}
+              onHoverChange={(hovered) => {
+                pausedRef.current = hovered;
+              }}
+            />
           ))}
         </div>
       ) : (
-        <p className="pr-4 text-sm text-[#B45309] sm:pr-8 lg:pr-[120px]">尚無客戶好評資料</p>
+        <p className="px-4 text-sm text-[#B45309] sm:px-8 lg:px-[120px]">尚無客戶好評資料</p>
       )}
     </section>
   );
