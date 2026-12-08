@@ -1,6 +1,7 @@
 "use client";
 
 import PrivacyConsentCheckbox from "@/components/ui/PrivacyConsentCheckbox";
+import SubmittedDialog from "@/components/ui/SubmittedDialog";
 import { useCallback, useState } from "react";
 import Image from "next/image";
 import TurnstileWidget from "@/components/ui/TurnstileWidget";
@@ -42,6 +43,7 @@ function LightbulbIcon() {
 export default function ContactForm({ trip }: { trip: TripDetail | null }) {
   const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const closeSubmitted = useCallback(() => setSubmitted(false), []);
   const [preferredTime, setPreferredTime] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -222,13 +224,8 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
           >
             {isSubmitting ? "送出中…" : "提交"}
           </button>
-
-          {submitted && (
-            <p className="text-center text-sm font-medium text-[#0053E0]">
-              已收到您的洽詢，我們將盡快與您聯繫。
-            </p>
-          )}
         </form>
+        <SubmittedDialog open={submitted} onClose={closeSubmitted} />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 
 function TextField({
   label,
@@ -40,17 +41,19 @@ function DateField({
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <span className="text-[11px] font-medium tracking-wide text-[#475569]">{label}</span>
-      <div className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px]">
+      <DatePicker
+        mode="single"
+        value={value}
+        min={min}
+        max={max}
+        onChange={onChange}
+        triggerClassName="flex h-[42px] w-full cursor-pointer items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] text-left data-[open]:border-[#0053E0]"
+      >
         <Image src="/images/calendar-icon.svg" alt="" width={18} height={18} className="shrink-0" />
-        <input
-          type="date"
-          value={value}
-          min={min}
-          max={max}
-          onChange={(e) => onChange(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-[#090909] outline-none [color-scheme:light]"
-        />
-      </div>
+        <span className={`min-w-0 flex-1 truncate text-sm ${value ? "text-[#090909]" : "text-[#535F71]"}`}>
+          {value ? formatIsoDate(value) : "選擇日期"}
+        </span>
+      </DatePicker>
     </div>
   );
 }
@@ -86,6 +89,7 @@ export default function CompactSearchBar({
       <DateField
         label="出發日期"
         value={query.startDate}
+        min={toIsoDate(new Date())}
         max={query.endDate || undefined}
         onChange={(startDate) =>
           // A start after the chosen end invalidates the end.
@@ -99,7 +103,7 @@ export default function CompactSearchBar({
       <DateField
         label="結束日期"
         value={query.endDate}
-        min={query.startDate || undefined}
+        min={query.startDate || toIsoDate(new Date())}
         onChange={(endDate) =>
           onChange({
             ...query,

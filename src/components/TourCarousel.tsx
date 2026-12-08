@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { priceAffixes } from "@/lib/currency";
+import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
 
 export type Tour = {
   id: string;
@@ -15,6 +16,8 @@ export type Tour = {
   currency?: string | null;
   /** External-link trips open the partner site in a new tab instead of the detail page. */
   externalUrl?: string | null;
+  /** Next departure (YYYY-MM-DD), shown as 「出發」. */
+  departureDate?: string | null;
 };
 
 /** Gap between cards in a page (Tailwind gap-6). */
@@ -30,8 +33,10 @@ const cardWidth = (cardsPerPage: number) =>
 function TourCard({ tour, width }: { tour: Tour; width: string }) {
   const { prefix, suffix } = priceAffixes(tour.currency);
   return (
-    <div
-      className="flex min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[0px_4px_16px_0px_rgba(8,28,58,0.12)]"
+    <TripCardLink
+      tripCode={tour.id}
+      externalUrl={tour.externalUrl}
+      className={`flex min-w-0 shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ${CARD_SHADOW}`}
       style={{ width }}
     >
       <div className="relative h-[180px] w-full sm:h-[256px]">
@@ -50,36 +55,18 @@ function TourCard({ tour, width }: { tour: Tour; width: string }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 px-5 py-5">
-        <h3 className="text-lg font-medium text-[#1A1C1E]">{tour.title}</h3>
-        <p className="flex-1 text-sm leading-relaxed text-[#5B6574]">{tour.description}</p>
-        <div className="flex items-center justify-between border-t border-[#C3C6D6] pt-3">
-          <div className="flex items-end gap-1">
-            <span className="text-[13px] text-[#002366]">{prefix} </span>
-            <span className="text-2xl font-semibold text-[#0053E0]">{tour.price}</span>
-            <span className="text-[13px] text-[#002366]">{suffix}</span>
+        <h3 className="text-lg font-medium leading-6 text-[#1A1C1E]">{tour.title}</h3>
+        <p className="flex-1 text-sm leading-[1.6] text-[#5B6574]">{tour.description}</p>
+        <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] pt-3">
+          <DepartureDate date={tour.departureDate} />
+          <div className="flex items-baseline gap-1">
+            <span className="text-[13px] leading-6 text-[#002366]">{prefix} </span>
+            <span className="text-[25px] font-semibold leading-8 text-[#0053E0]">{tour.price}</span>
+            <span className="text-[13px] leading-6 text-[#002366]">{suffix}</span>
           </div>
-          {tour.externalUrl ? (
-            <a
-              href={tour.externalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex cursor-pointer items-center gap-1 text-[13px] font-medium text-[#002366]"
-            >
-              詳情
-              <Image src="/images/detail-arrow-icon.svg" alt="" width={5} height={8} />
-            </a>
-          ) : (
-            <Link
-              href={`/trips/${tour.id}`}
-              className="flex cursor-pointer items-center gap-1 text-[13px] font-medium text-[#002366]"
-            >
-              詳情
-              <Image src="/images/detail-arrow-icon.svg" alt="" width={5} height={8} />
-            </Link>
-          )}
         </div>
       </div>
-    </div>
+    </TripCardLink>
   );
 }
 
@@ -217,7 +204,7 @@ export default function TourCarousel({
         <div
           ref={scrollerRef}
           onScroll={handleScroll}
-          className="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth px-4 pb-8 pt-2 [scrollbar-width:none] [scroll-padding-left:1rem] [&::-webkit-scrollbar]:hidden"
+          className="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth -mb-6 -mt-2 px-4 pb-14 pt-4 [scrollbar-width:none] [scroll-padding-left:1rem] [&::-webkit-scrollbar]:hidden"
         >
           {pages.map((page, i) => (
             <div

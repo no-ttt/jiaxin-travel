@@ -2,6 +2,8 @@
 
 :root {
   /* 由 layout.tsx 的 Google Fonts <link> 載入；後面接系統字型當備援 */
+  /* 英文與數字（設計指定）；字型只含拉丁字元，中文由下一個字型顯示 */
+  --font-tasa-orbiter: "TASA Orbiter";
   --font-noto-sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-noto-serif-tc: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 }
@@ -15,8 +17,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto-sans-tc);
-  --font-serif: var(--font-noto-serif-tc);
+  --font-sans: var(--font-tasa-orbiter), var(--font-noto-sans-tc);
+  /* 標題的英文與數字同樣用 TASA Orbiter，中文才落到 Noto Serif TC。 */
+  --font-serif: var(--font-tasa-orbiter), var(--font-noto-serif-tc);
 }
 
 /* 固定淺色：不跟隨電腦的深色模式（原生輸入框、捲軸也維持淺色）。 */
@@ -110,5 +113,17 @@ body {
   /* Next.js dev overlay badge (development only). */
   nextjs-portal {
     display: none !important;
+  }
+}
+
+/* 首頁影片「查看行程」: always shown on touch screens; on hover-capable screens only while the
+   pointer is over the video (or the link has keyboard focus). Opacity comes from the component. */
+.video-trip-link {
+  opacity: var(--trip-link-opacity, 0.9);
+}
+@media (hover: hover) {
+  .video-tile:not(:hover) .video-trip-link:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
 }

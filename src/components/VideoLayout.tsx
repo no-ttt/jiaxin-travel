@@ -10,6 +10,8 @@ export type VideoItem = {
   thumb: string | null;
   title: string;
   source: VideoSource | null;
+  /** 「查看行程」target (site path or https URL); null = no button. */
+  linkUrl: string | null;
 };
 
 /** Turns a YouTube / Vimeo page URL into an embeddable player URL; other URLs play as files. */
@@ -56,18 +58,86 @@ function PlayIcon({ className }: { className?: string }) {
   );
 }
 
+function ExternalLinkIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path
+        d="M7 1.5h3.5V5M10.5 1.5 5.5 6.5M9 7v2.5a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 「查看行程」over the player (設計稿互動註記): on hover-capable screens it only shows while the
+ * pointer is over the video; on touch screens it always shows. While the video plays it drops to
+ * 0.45 opacity, otherwise 0.9 — it stays clickable either way and opens the trip in a new tab.
+ */
+function TripLinkButton({ href, isPlaying }: { href: string; isPlaying: boolean }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ "--trip-link-opacity": isPlaying ? 0.45 : 0.9 } as React.CSSProperties}
+      className="video-trip-link absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium leading-[1.45] text-[#002366] shadow-[0px_2px_8px_rgba(0,0,0,0.12)] transition-opacity duration-200 sm:right-4 sm:top-4"
+    >
+      查看行程
+      <ExternalLinkIcon />
+    </a>
+  );
+}
+
+function VideoTile({
+  video,
+  variant,
+  className,
+}: {
+  video: VideoItem;
+  variant: "featured" | "supporting";
+  className: string;
+}) {
+  // `hasStarted` swaps the cover for the player; `isPlaying` follows the player (play / pause / end).
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  return (
+    <div className={`video-tile relative ${className}`}>
+      <VideoCard
+        video={video}
+        variant={variant}
+        hasStarted={hasStarted}
+        onStart={() => {
+          setHasStarted(true);
+          setIsPlaying(true);
+        }}
+        onPlayingChange={setIsPlaying}
+      />
+      {video.linkUrl && <TripLinkButton href={video.linkUrl} isPlaying={isPlaying} />}
+    </div>
+  );
+}
+
 function VideoCard({
   video,
   variant = "supporting",
+  hasStarted,
+  onStart,
+  onPlayingChange,
 }: {
   video: VideoItem;
   variant?: "featured" | "supporting";
+  hasStarted: boolean;
+  onStart: () => void;
+  onPlayingChange: (isPlaying: boolean) => void;
 }) {
   const isFeatured = variant === "featured";
-  const [isPlaying, setIsPlaying] = useState(false);
   const roundedClass = isFeatured ? "rounded-2xl sm:rounded-3xl" : "rounded-2xl";
 
-  if (isPlaying && video.source) {
+  if (hasStarted && video.source) {
     return (
       <div
         className={`absolute inset-0 overflow-hidden bg-black shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] ${roundedClass}`}
@@ -81,7 +151,17 @@ function VideoCard({
             className="h-full w-full border-0"
           />
         ) : (
-          <video src={video.source.src} controls autoPlay playsInline className="h-full w-full" />
+          // An embedded YouTube／Vimeo player doesn't report pause, so it counts as playing throughout.
+          <video
+            src={video.source.src}
+            controls
+            autoPlay
+            playsInline
+            onPlay={() => onPlayingChange(true)}
+            onPause={() => onPlayingChange(false)}
+            onEnded={() => onPlayingChange(false)}
+            className="h-full w-full"
+          />
         )}
       </div>
     );
@@ -92,11 +172,11 @@ function VideoCard({
       role={video.source ? "button" : undefined}
       tabIndex={video.source ? 0 : undefined}
       aria-label={video.source ? `播放 ${video.title}` : undefined}
-      onClick={() => video.source && setIsPlaying(true)}
+      onClick={() => video.source && onStart()}
       onKeyDown={(e) => {
         if (video.source && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          setIsPlaying(true);
+          onStart();
         }
       }}
       className={`group absolute inset-0 cursor-pointer overflow-hidden shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] ${roundedClass}`}
@@ -162,18 +242,14 @@ export default function VideoLayout({ videos }: { videos: VideoItem[] }) {
 
   if (count === 1) {
     return (
-      <div className="relative aspect-video w-full">
-        <VideoCard video={videos[0]} variant="featured" />
-      </div>
+      <VideoTile video={videos[0]} variant="featured" className="aspect-video w-full" />
     );
   }
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row">
       {videos.slice(0, MAX_HOME_VIDEOS).map((video) => (
-        <div key={video.id} className="relative aspect-video flex-1">
-          <VideoCard video={video} />
-        </div>
+        <VideoTile key={video.id} video={video} variant="supporting" className="aspect-video flex-1" />
       ))}
     </div>
   );

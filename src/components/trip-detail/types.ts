@@ -34,6 +34,15 @@ export type Stop = {
   type: StopType;
 };
 
+/** A 行程點's own 景點介紹 and photo, shown as its own row under the day's meals and lodging. */
+export type DayPoint = {
+  name: string;
+  description: string;
+  image: string | null;
+  /** 圖片註解 shown under the photo. */
+  caption: string;
+};
+
 export type DayPlan = {
   date: string;
   day: number;
@@ -41,8 +50,8 @@ export type DayPlan = {
   stops: Stop[];
   meals: { breakfast: string; lunch: string; dinner: string };
   hotelOptions: string[];
-  description: string;
-  images: string[];
+  /** One row per 行程點 (Figma 2683:6085). */
+  points: DayPoint[];
 };
 
 export type NoticeTab = {

@@ -49,8 +49,17 @@ export function TripImagePreview({
   );
 }
 
-/** Existing "＋ 新增圖片" tile, wired to upload a file and hand back its media id. */
-export function AddImageTile({ onUploaded }: { onUploaded: (mediaId: string) => void }) {
+/**
+ * Existing "＋ 新增圖片" tile, wired to upload a file and hand back its media id.
+ * `hintInside` puts「支援 JPG / PNG」inside the box (每日行程's 景點介紹 design) instead of below it.
+ */
+export function AddImageTile({
+  onUploaded,
+  hintInside = false,
+}: {
+  onUploaded: (mediaId: string) => void;
+  hintInside?: boolean;
+}) {
   const { inputProps, dropProps, openPicker, isUploading, error } = useMediaUpload(
     "image",
     onUploaded
@@ -71,13 +80,16 @@ export function AddImageTile({ onUploaded }: { onUploaded: (mediaId: string) => 
           <>
             <span className="text-[22px] leading-[1.45em] text-[#0053E0]">＋</span>
             <span className="text-[13px] font-medium leading-[1.45em] text-[#0053E0]">新增圖片</span>
+            {hintInside && <span className="text-xs leading-[1.45em] text-[#535F71]">支援 JPG / PNG</span>}
           </>
         )}
       </button>
       <input {...inputProps} accept="image/jpeg,image/png" />
-      <span className="text-xs leading-[1.45em] text-[#535F71]">
-        {error ? <span className="text-red-600">{error}</span> : "支援 JPG / PNG"}
-      </span>
+      {(error || !hintInside) && (
+        <span className="text-xs leading-[1.45em] text-[#535F71]">
+          {error ? <span className="text-red-600">{error}</span> : "支援 JPG / PNG"}
+        </span>
+      )}
     </div>
   );
 }

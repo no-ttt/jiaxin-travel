@@ -15,6 +15,16 @@ const mediaUrl = (media: Media | null | undefined, variant?: "hero" | "card") =>
 /** "2027-01-13" → "2027/01/13" */
 const slashDate = (iso: string | null) => (iso ? iso.replaceAll("-", "/") : "");
 
+const ZH_WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+/** `2027-06-30` → `2027/06/30（三）` (航程資訊 shows the weekday, per the design). */
+const slashDateWithWeekday = (iso: string | null) => {
+  if (!iso) return "";
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const weekday = new Date(y, m - 1, d).getDay();
+  return Number.isNaN(weekday) ? slashDate(iso) : `${slashDate(iso.slice(0, 10))}（${ZH_WEEKDAYS[weekday]}）`;
+};
+
 /** "阿聯酋航空 EK367" → { airline: "阿聯酋航空", flightNumber: "EK367" }; unmatched text stays as airline. */
 function splitAirlineFlight(text: string): { airline: string; flightNumber: string } {
   const match = text.trim().match(/^(.*?)\s*([A-Z0-9]{2}\s?\d{1,4}[A-Z]?)$/);
@@ -25,7 +35,7 @@ function splitAirlineFlight(text: string): { airline: string; flightNumber: stri
 
 function toFlights(api: PublicTripDetail): FlightLeg[] {
   return (api.flights ?? []).map((flight) => ({
-    date: slashDate(flight.flight_date),
+    date: slashDateWithWeekday(flight.flight_date),
     ...splitAirlineFlight(flight.airline_flight),
     departTime: flight.depart_time?.slice(0, 5) ?? "",
     departCity: flight.depart_city,
@@ -40,16 +50,23 @@ function toDays(api: PublicTripDetail): DayPlan[] {
     date: monthDay(day.date),
     day: day.day_number,
     weekday: day.date ? WEEKDAYS[new Date(`${day.date}T00:00:00`).getDay()] : "",
-    // Points have no type (visit/photo/pass) in the API yet; show them all as visits.
-    stops: day.points.map((name) => ({ name, type: "visit" as const })),
+    stops: day.point_items?.length
+      ? day.point_items.map((point) => ({ name: point.text, type: point.kind ?? "visit" }))
+      : day.points.map((name) => ({ name, type: "visit" as const })),
     meals: day.meals,
     // Lodging is one text field; "A 或 B 或同級" is shown as options joined by 或 (as designed).
     hotelOptions: day.lodging
       .split(/\s*或\s*/)
       .map((option) => option.trim())
       .filter(Boolean),
-    description: day.description,
-    images: day.images.flatMap((image) => mediaUrl(image.media, "card") ?? []),
+    points: (day.point_items ?? day.points.map((text) => ({ text, description: "", media: null, media_caption: "" })))
+      .map((point) => ({
+        name: point.text.trim(),
+        description: point.description?.trim() ?? "",
+        image: mediaUrl(point.media, "card"),
+        caption: point.media_caption?.trim() ?? "",
+      }))
+      .filter((point) => point.name),
   }));
 }
 

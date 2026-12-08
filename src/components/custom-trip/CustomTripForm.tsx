@@ -1,8 +1,10 @@
 "use client";
 
 import PrivacyConsentCheckbox from "@/components/ui/PrivacyConsentCheckbox";
+import SubmittedDialog from "@/components/ui/SubmittedDialog";
 import { useCallback, useState } from "react";
 import Dropdown from "@/components/ui/Dropdown";
+import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 import TurnstileWidget from "@/components/ui/TurnstileWidget";
 import { ApiError } from "@/lib/api/client";
 import { inquiriesApi } from "@/lib/api/endpoints/inquiries";
@@ -196,9 +198,11 @@ export default function CustomTripForm({
   const [includesFlight, setIncludesFlight] = useState<"with" | "without" | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const closeSubmitted = useCallback(() => setSubmitted(false), []);
   const [tripNature, setTripNature] = useState("");
   const [budget, setBudget] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
+  const [departureDate, setDepartureDate] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -260,6 +264,7 @@ export default function CustomTripForm({
       setIncludesFlight(null);
       setTripNature("");
       setBudget("");
+      setDepartureDate("");
       setPreferredTime("");
       setAgreed(false);
     } catch (err) {
@@ -325,7 +330,18 @@ export default function CustomTripForm({
                   />
                 </Field>
                 <Field label="出發日期">
-                  <TextInput name="departureDate" type="date" placeholder="輸入出發日期或月份" />
+                  <input type="hidden" name="departureDate" value={departureDate} />
+                  <DatePicker
+                    mode="single"
+                    value={departureDate}
+                    min={toIsoDate(new Date())}
+                    onChange={setDepartureDate}
+                    triggerClassName="flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0]"
+                  >
+                    <span className={departureDate ? "text-[#090909]" : "text-[#888888]"}>
+                      {departureDate ? formatIsoDate(departureDate) : "選擇出發日期"}
+                    </span>
+                  </DatePicker>
                 </Field>
               </div>
             </div>
@@ -468,14 +484,9 @@ export default function CustomTripForm({
             >
               {isSubmitting ? "送出中…" : "立即送出需求單"}
             </button>
-
-            {submitted && (
-              <p className="text-center text-sm font-medium text-[#0053E0]">
-                已收到您的需求單，我們將於 24 小時內與您聯繫。
-              </p>
-            )}
           </div>
         </form>
+        <SubmittedDialog open={submitted} onClose={closeSubmitted} />
       </div>
     </section>
   );

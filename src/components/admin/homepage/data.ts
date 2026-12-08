@@ -34,7 +34,7 @@ export function toEditableHomepage(doc: HomepageDoc): EditableHomepage {
       open_in_new_tab: item.open_in_new_tab ?? false,
       _id: generateId("banner"),
     })),
-    videos: doc.videos.map((item) => ({ ...item, _id: generateId("video") })),
+    videos: doc.videos.map((item) => ({ ...item, link_url: item.link_url ?? "", _id: generateId("video") })),
     quick_keywords: [...doc.quick_keywords],
     featured: HOMEPAGE_FEATURED_KEYS.map((key) => ({ ...doc.featured[key], key })),
     brand_features: doc.brand_features.map((item) => ({ ...item, _id: generateId("feature") })),

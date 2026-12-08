@@ -7,6 +7,7 @@ import AdminImageDropzone from "../ui/AdminImageDropzone";
 import AdminAddButton from "../ui/AdminAddButton";
 import { generateId } from "../ui/generateId";
 import { useMediaUpload } from "../ui/useMediaUpload";
+import { useMedia } from "@/lib/api/hooks/useMedia";
 import { MAX_HOME_VIDEOS } from "@/components/VideoLayout";
 import type { StoryVideo } from "./data";
 
@@ -31,29 +32,35 @@ function VideoSourceToggle({
     "video",
     onVideoMediaIdChange
   );
+  // The uploaded file's original name, so it's clear which video is in place.
+  const { data: videoMedia } = useMedia(sourceType === "upload" ? videoMediaId : null);
+  const videoFilename = videoMedia?.filename?.trim() || null;
   const uploadLabel = isUploading ? "上傳中…" : videoMediaId ? "已上傳影片，點擊更換" : "上傳影片檔";
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => onSourceTypeChange("url")}
-          className={`flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-medium leading-[1.45em] transition ${
-            sourceType === "url" ? "bg-[#0053E0] text-white" : "border border-[#D9DEE5] bg-white text-[#535F71]"
-          }`}
-        >
-          🔗 貼上網址
-        </button>
-        <button
-          type="button"
-          onClick={() => onSourceTypeChange("upload")}
-          className={`flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-medium leading-[1.45em] transition ${
-            sourceType === "upload" ? "bg-[#0053E0] text-white" : "border border-[#D9DEE5] bg-white text-[#535F71]"
-          }`}
-        >
-          ⬆ 上傳影片檔
-        </button>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-bold leading-[1.45em] text-[#535F71]">影片來源</span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onSourceTypeChange("url")}
+            className={`flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-medium leading-[1.45em] transition ${
+              sourceType === "url" ? "bg-[#0053E0] text-white" : "border border-[#D9DEE5] bg-white text-[#535F71]"
+            }`}
+          >
+            🔗 貼上網址
+          </button>
+          <button
+            type="button"
+            onClick={() => onSourceTypeChange("upload")}
+            className={`flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-medium leading-[1.45em] transition ${
+              sourceType === "upload" ? "bg-[#0053E0] text-white" : "border border-[#D9DEE5] bg-white text-[#535F71]"
+            }`}
+          >
+            ⬆ 上傳影片檔
+          </button>
+        </div>
       </div>
 
       {sourceType === "url" ? (
@@ -76,6 +83,11 @@ function VideoSourceToggle({
             <span className="text-[22px] leading-[1.45em] text-[#0053E0]">＋</span>
             <span className="text-[13px] font-medium leading-[1.45em] text-[#0053E0]">{uploadLabel}</span>
           </button>
+          {videoMediaId && videoFilename && !isUploading && (
+            <span className="break-all text-[13px] font-medium leading-[1.45em] text-[#090909]">
+              目前檔案：{videoFilename}
+            </span>
+          )}
           <input {...inputProps} accept="video/mp4,video/quicktime" />
           <span className="text-xs leading-[1.45em] text-[#535F71]">
             {error ? <span className="text-red-600">{error}</span> : "支援 MP4 / MOV，檔案大小上限 200MB"}
@@ -110,6 +122,7 @@ export default function StoryVideoSection({
               video_url: "",
               video_media_id: null,
               thumb_media_id: null,
+              link_url: "",
             },
           ]
     );
@@ -160,6 +173,12 @@ export default function StoryVideoSection({
             label="新增圖片"
             mediaId={video.thumb_media_id}
             onChange={(thumb_media_id) => updateVideo(video._id, { thumb_media_id })}
+          />
+          <AdminTextInput
+            label="行程詳情頁連結（選填，留空則不顯示行程按鈕）"
+            value={video.link_url ?? ""}
+            placeholder="https://www.chtravels.com/trips/xxxxxxxx"
+            onChange={(link_url) => updateVideo(video._id, { link_url })}
           />
         </AdminItemCard>
       ))}

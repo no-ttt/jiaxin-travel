@@ -10,11 +10,11 @@ const LEGEND: { type: StopType; label: string; icon: string }[] = [
   { type: "pass", label: "行車經過", icon: "/images/trip-detail/legend-pass.svg" },
 ];
 
-/** Design: 18px label in a white chip (2px 4px padding, 48px text box) — shared by 餐食 and 住宿. */
+/** Design: 16px label in a white chip (2px 4px padding, 48px text box) — shared by 餐食 and 住宿. */
 function InfoLabel({ children }: { children: string }) {
   return (
     <span className="flex shrink-0 items-center justify-center rounded-[10px] border border-[#E0E3E8] bg-white px-1 py-0.5">
-      <span className="w-12 text-center text-lg leading-[1.5] tracking-[-0.011em] text-[#535F71]">{children}</span>
+      <span className="w-12 text-center text-base leading-[1.5] tracking-[-0.011em] text-[#535F71]">{children}</span>
     </span>
   );
 }
@@ -23,45 +23,7 @@ function MealRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center gap-3">
       <InfoLabel>{label}</InfoLabel>
-      <span className="text-lg leading-[1.5] tracking-[-0.011em] text-[#1A1C1E]">{value}</span>
-    </div>
-  );
-}
-
-/** A day's photos: one at a time, with arrows and a "1 / 3" count once there is more than one. */
-function DayPhotos({ images }: { images: string[] }) {
-  const [index, setIndex] = useState(0);
-  const hasMany = images.length > 1;
-  const goTo = (next: number) => setIndex((next + images.length) % images.length);
-
-  return (
-    <div className="relative h-[187px] w-full shrink-0 overflow-hidden rounded-[10px] sm:w-[280px]">
-      <Image src={images[index]} alt="" fill className="object-cover" />
-      {hasMany && (
-        <>
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-[60px] bg-gradient-to-r from-black/10 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-[60px] bg-gradient-to-l from-black/10 to-transparent" />
-          <button
-            type="button"
-            aria-label="上一張"
-            onClick={() => goTo(index - 1)}
-            className="absolute left-0 top-1/2 flex h-12 w-10 -translate-y-1/2 cursor-pointer items-center pl-2.5"
-          >
-            <Image src="/images/trip-detail/day-photo-prev.svg" alt="" width={14} height={25} />
-          </button>
-          <button
-            type="button"
-            aria-label="下一張"
-            onClick={() => goTo(index + 1)}
-            className="absolute right-0 top-1/2 flex h-12 w-10 -translate-y-1/2 cursor-pointer items-center justify-end pr-2.5"
-          >
-            <Image src="/images/trip-detail/day-photo-next.svg" alt="" width={14} height={25} />
-          </button>
-          <span className="absolute right-2.5 top-2.5 rounded-xl bg-black/55 px-2.5 py-1 font-['TASA_Orbiter'] text-[11px] font-semibold text-white">
-            {index + 1} / {images.length}
-          </span>
-        </>
-      )}
+      <span className="text-base leading-[1.5] tracking-[-0.011em] text-[#1A1C1E]">{value}</span>
     </div>
   );
 }
@@ -78,10 +40,11 @@ function DayCard({ day }: { day: DayPlan }) {
   return (
     <div id={`day-${day.day}`} className="flex break-inside-avoid scroll-mt-28 flex-col items-stretch bg-white">
       <div className="flex flex-col gap-3 rounded-[20px] bg-[#ECF1FA] p-5 sm:flex-row">
-        <div className="flex h-24 w-24 shrink-0 flex-col items-stretch justify-center rounded-2xl border-[1.5px] border-[rgba(0,83,224,0.1)] bg-[rgba(0,83,224,0.1)] text-center font-['TASA_Orbiter'] font-semibold text-[#002366]">
-          <span className="h-6 text-lg leading-6">{day.date}</span>
-          <span className="h-8 text-2xl leading-8">DAY {day.day}</span>
-          <span className="h-6 text-lg leading-6">{day.weekday}</span>
+        {/* Design (Figma 2683:6091): 76px badge; date 13px medium, DAY 19px bold, weekday 13px medium gray. */}
+        <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-stretch justify-center gap-1 rounded-[14px] bg-[rgba(0,83,224,0.1)] text-center font-['TASA_Orbiter']">
+          <span className="text-[13px] font-medium leading-none text-[#002366]">{day.date}</span>
+          <span className="text-[19px] font-bold leading-none text-[#002366]">DAY {day.day}</span>
+          <span className="text-[13px] font-medium leading-none text-[#535F71]">{day.weekday}</span>
         </div>
         <div className="flex flex-1 flex-wrap items-center gap-x-1 gap-y-2 py-3">
           {day.stops.map((stop, i) => (
@@ -128,7 +91,7 @@ function DayCard({ day }: { day: DayPlan }) {
                 {hotels.map((hotel, i) => (
                   <span key={hotel} className="flex items-center gap-3 text-[#1A1C1E]">
                     {i > 0 && <span className="text-base leading-[1.5] tracking-[-0.011em]">或</span>}
-                    <span className="text-lg leading-[1.5] tracking-[-0.011em]">{hotel}</span>
+                    <span className="text-base leading-[1.5] tracking-[-0.011em]">{hotel}</span>
                   </span>
                 ))}
               </div>
@@ -136,11 +99,32 @@ function DayCard({ day }: { day: DayPlan }) {
           )}
         </div>
 
-        {/* Design: its own block (20px 16px 20px 32px), text box padded 8px 12px, 28px to the photo. */}
-        <div className="flex flex-col-reverse gap-5 py-5 pl-4 pr-4 sm:flex-row sm:gap-7 sm:pl-8">
-          <p className="flex-1 px-3 py-2 text-base leading-[1.6] text-[#4A5058]">{day.description}</p>
-          {day.images.length > 0 && <DayPhotos images={day.images} />}
-        </div>
+        {day.points.length > 0 && (
+          // Design (Figma 2683:6085): one row per 行程點 — name and 景點介紹 left, its photo right.
+          <div className="flex flex-col gap-7 py-5 pl-4 pr-4 sm:pl-8">
+            {day.points.map((point, i) => (
+              <div key={`${point.name}-${i}`} className="flex flex-col-reverse gap-5 sm:flex-row sm:gap-7">
+                <div className="flex flex-1 flex-col gap-2 px-3 py-2">
+                  <h3 className="text-lg font-bold leading-[1.5] text-black">{point.name}</h3>
+                  {point.description && (
+                    <p className="whitespace-pre-line text-base leading-[1.6] text-[#4A5058]">{point.description}</p>
+                  )}
+                </div>
+                {point.image && (
+                  <figure className="flex w-full shrink-0 flex-col gap-2 sm:w-[280px]">
+                    <div className="relative h-[187px] w-full overflow-hidden rounded-[10px]">
+                      <Image src={point.image} alt={point.caption || point.name} fill className="object-cover" />
+                    </div>
+                    {/* 圖片註解: same style as the 行程特色 photo captions. */}
+                    {point.caption && (
+                      <figcaption className="text-center text-[13px] leading-[1.5] text-[#535F71]">{point.caption}</figcaption>
+                    )}
+                  </figure>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

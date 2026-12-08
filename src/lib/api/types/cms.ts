@@ -32,6 +32,8 @@ export type HomepageDocVideo = {
   video_url: string | null;
   video_media_id: string | null;
   thumb_media_id: string | null;
+  /** 「查看行程」button target (site path like `/trips/CH…` or `https://…`); empty = no button. */
+  link_url?: string;
 };
 
 export const HOMEPAGE_FEATURED_KEYS = ["guaranteed", "premium", "theme"] as const;
@@ -118,6 +120,8 @@ export type HomepageVideo = {
   video_url: string | null;
   video: PublicMedia | null;
   thumb: PublicMedia | null;
+  /** 「查看行程」button target; empty string = no button. */
+  link_url: string;
 };
 
 /** Trip card in /public/homepage featured_sections[].trips (confirmed against the live API). */
@@ -134,6 +138,8 @@ export type HomepageTripCard = {
   status: string | null;
   image_summary: string | null;
   external_url: string | null;
+  /** Next departure (YYYY-MM-DD); shown on cards as 「出發」. */
+  departure_date?: string | null;
 };
 
 /** Hidden sections (`visible: false` in the admin doc) are already omitted by the backend. */
@@ -218,6 +224,15 @@ export type FooterDoc = {
   /** Saved docs from before these two fields existed don't have them yet (treated as empty). */
   youtube_url?: string | null;
   tiktok_url?: string | null;
+  /**
+   * 社群圖示顯示開關（後台頁尾設定）. Pending on the backend: until it stores them they are
+   * absent, which counts as shown.
+   */
+  line_visible?: boolean;
+  facebook_visible?: boolean;
+  instagram_visible?: boolean;
+  youtube_visible?: boolean;
+  tiktok_visible?: boolean;
   copyright: string;
   links: FooterLink[];
 };
@@ -235,6 +250,15 @@ export type Footer = {
   /** Always present in GET /public/footer ("" when not set). */
   youtube_url: string | null;
   tiktok_url: string | null;
+  /**
+   * 社群圖示顯示開關（後台頁尾設定）. Pending on the backend: until it stores them they are
+   * absent, which counts as shown.
+   */
+  line_visible?: boolean;
+  facebook_visible?: boolean;
+  instagram_visible?: boolean;
+  youtube_visible?: boolean;
+  tiktok_visible?: boolean;
   brand_name_en: string;
   brand_name_zh: string;
   /** Resolved from the doc's `logo_media_id` (confirmed: a full media object, not a URL). */

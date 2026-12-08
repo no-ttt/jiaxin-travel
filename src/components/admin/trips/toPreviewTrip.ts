@@ -18,6 +18,7 @@ export function draftMediaIds({ form, content }: PreviewDraft): string[] {
     form.cover_media_id,
     ...content.featureCards.flatMap((card) => card.images.map((image) => image.media_id)),
     ...content.days.flatMap((day) => day.images.map((image) => image.media_id)),
+    ...content.days.flatMap((day) => day.points.flatMap((point) => (point.media_id ? [point.media_id] : []))),
   ];
   return [...new Set(ids.filter((id): id is string => Boolean(id)))];
 }
@@ -97,7 +98,14 @@ export function toPreviewTrip(draft: PreviewDraft, lookups: PreviewLookups): Pub
       : days.map((day, index) => ({
           day_number: day.day_number,
           date: form.base_departure_date ? addDays(form.base_departure_date, index) : null,
-          points: day.points ?? [],
+          points: (day.points ?? []).map((point) => point.text),
+          point_items: (day.points ?? []).map((point) => ({
+            text: point.text,
+            kind: point.kind,
+            description: point.description,
+            media: (point.media_id && lookups.media.get(point.media_id)) || null,
+            media_caption: point.media_caption,
+          })),
           meals: { breakfast: day.breakfast ?? "", lunch: day.lunch ?? "", dinner: day.dinner ?? "" },
           lodging: day.lodging ?? "",
           description: day.description ?? "",

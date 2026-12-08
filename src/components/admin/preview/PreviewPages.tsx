@@ -91,6 +91,7 @@ function toHomepage(doc: HomepageDoc, media: MediaOf, trips: Map<string, TripDet
       video_url: video.video_url,
       video: media(video.video_media_id),
       thumb: media(video.thumb_media_id),
+      link_url: video.link_url ?? "",
     })),
     quick_keywords: doc.quick_keywords,
     featured_sections: HOMEPAGE_SECTION_ORDER.filter((key) => doc.featured[key]?.visible).map((key) => ({

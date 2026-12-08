@@ -8,6 +8,8 @@ import { buildSearchHref, type SearchUrlState } from "@/components/search/search
 import { useNavigation } from "@/lib/api/hooks/useCms";
 import type { TripZone } from "@/lib/api/types/trip";
 import Dropdown from "@/components/ui/Dropdown";
+import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
+import { FILTER_SECTIONS, labelsToCodes } from "@/components/search/filters";
 
 export type BannerSlide = {
   id: string;
@@ -203,7 +205,8 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
       </div>
 
       <div className="relative z-10 mx-4 -mt-8 rounded-3xl bg-white shadow-[0px_12px_40px_-12px_rgba(24,72,150,0.1)] sm:mx-8 sm:-mt-14 lg:mx-[120px] lg:-mt-14">
-        <div className="flex flex-wrap items-center justify-center rounded-t-3xl border-b border-slate-200 bg-slate-50">
+        {/* Tabs share the row evenly (3 per row on phones, all 6 in one row from sm). */}
+        <div className="grid grid-cols-3 overflow-hidden rounded-t-3xl border-b border-slate-200 bg-slate-50 sm:grid-cols-6">
           {tabs.map((tab) => {
             const isActive = tab.id === activeTab.id;
             return (
@@ -211,7 +214,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabClick(tab.id)}
-                className={`cursor-pointer whitespace-nowrap px-4 py-3 text-sm font-medium tracking-[0.0938em] sm:px-8 sm:py-4 sm:text-base ${
+                className={`min-w-0 cursor-pointer whitespace-nowrap px-2 py-3 text-center text-sm font-medium tracking-[0.0938em] sm:py-4 sm:text-base ${
                   isActive
                     ? "border-b-[3px] border-[#0053E0] bg-[#ECF1FA] font-bold text-[#002366]"
                     : "text-slate-500 hover:text-slate-700"
@@ -257,6 +260,7 @@ function SearchPanel({
   const [themeId, setThemeId] = useState<number | null>(null);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [duration, setDuration] = useState("");
 
   const handleSearch = () =>
     onSearch({
@@ -266,6 +270,8 @@ function SearchPanel({
       themeId: keywordVariant === "theme" ? themeId : null,
       dateFrom,
       dateTo,
+      // Same 天數 options as the search page's filter, so it shows there as a ticked box.
+      filters: labelsToCodes(new Set(duration ? [duration] : [])),
     });
 
   return (
@@ -298,29 +304,38 @@ function SearchPanel({
           </div>
         </div>
         <div className="flex flex-col gap-4">
-          <SearchField
-            label="出發日期"
-            placeholder=""
-            type="date"
-            value={dateFrom}
-            max={dateTo || undefined}
-            onChange={(value) => {
-              setDateFrom(value);
-              // A start after the chosen end invalidates the end.
-              if (value && dateTo && value > dateTo) setDateTo("");
-            }}
-          />
-          <SearchField
-            label="結束日期"
-            placeholder=""
-            type="date"
-            value={dateTo}
-            min={dateFrom || undefined}
-            onChange={(value) => {
-              setDateTo(value);
-              if (value && dateFrom && value < dateFrom) setDateFrom("");
-            }}
-          />
+          <div className="flex items-center gap-4">
+            <span className={SEARCH_LABEL_CLASS}>日期區間</span>
+            <DatePicker
+              mode="range"
+              from={dateFrom}
+              to={dateTo}
+              min={toIsoDate(new Date())}
+              align="right"
+              onChange={({ from, to }) => {
+                setDateFrom(from);
+                setDateTo(to);
+              }}
+              triggerClassName="flex w-full cursor-pointer items-center rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm data-[open]:border-[#0053E0]"
+            >
+              <span className={`truncate ${dateFrom ? "text-slate-700" : "text-[#888888]"}`}>
+                {dateFrom
+                  ? `${formatIsoDate(dateFrom)} – ${dateTo ? formatIsoDate(dateTo) : ""}`
+                  : "選擇旅遊日期區間"}
+              </span>
+            </DatePicker>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className={SEARCH_LABEL_CLASS}>旅行天數</span>
+            <div className="min-w-0 flex-1">
+              <Dropdown
+                placeholder="選擇天數"
+                options={DURATION_OPTIONS}
+                value={duration}
+                onChange={setDuration}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -356,7 +371,7 @@ function ServicePanel({
 
   return (
     <div className="flex flex-col items-center justify-center gap-6 rounded-b-3xl px-6 py-8 sm:px-12">
-      <div className="flex w-full items-center gap-4 pl-0 sm:gap-6 sm:pl-6">
+      <div className="flex w-full items-center justify-center gap-4 sm:gap-6">
         <Image
           src={icon}
           alt=""
@@ -381,6 +396,11 @@ function ServicePanel({
   );
 }
 
+const SEARCH_LABEL_CLASS =
+  "w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 sm:w-28";
+
+const DURATION_OPTIONS = FILTER_SECTIONS.find((section) => section.id === "duration")?.options ?? [];
+
 function ThemeDropdownField({
   value,
   onChange,
@@ -395,9 +415,7 @@ function ThemeDropdownField({
 
   return (
     <div className="flex items-center gap-4">
-      <span className="w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 sm:w-28">
-        關鍵字
-      </span>
+      <span className={SEARCH_LABEL_CLASS}>關鍵字</span>
       <div className="min-w-0 flex-1">
         <Dropdown
           placeholder="選擇主題分類"
@@ -413,34 +431,24 @@ function ThemeDropdownField({
 function SearchField({
   label,
   placeholder,
-  type = "text",
   disabled = false,
   value,
-  min,
-  max,
   onChange,
 }: {
   label: string;
   placeholder: string;
-  type?: "text" | "date";
   disabled?: boolean;
   value?: string;
-  min?: string;
-  max?: string;
   onChange?: (value: string) => void;
 }) {
   return (
     <div className="flex items-center gap-4">
-      <span className="w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 sm:w-28">
-        {label}
-      </span>
+      <span className={SEARCH_LABEL_CLASS}>{label}</span>
       <input
-        type={type}
+        type="text"
         placeholder={placeholder}
         disabled={disabled}
         value={value}
-        min={min}
-        max={max}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         className={`min-w-0 flex-1 rounded-[10px] border px-4 py-3 text-sm focus:outline-none ${
           disabled

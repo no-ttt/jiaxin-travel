@@ -81,9 +81,21 @@ export type DayImageIn = {
   caption?: string;
 };
 
+/** A 行程點: one 景點介紹 (plain text) + one photo. `kind` is round-tripped unchanged. */
+export type DayPointIn = {
+  text: string;
+  kind: DayPointKind;
+  description: string;
+  media_id: string | null;
+  /** 圖片註解 under the photo (≤200 chars). */
+  media_caption: string;
+};
+
+export type DayPointKind = "visit" | "photo" | "pass";
+
 export type DayIn = {
   day_number: number;
-  points?: string[];
+  points?: DayPointIn[];
   breakfast?: string;
   lunch?: string;
   dinner?: string;
@@ -154,11 +166,22 @@ export type TripFlightRow = {
   leg_label: string | null;
 };
 
+/** A 行程點 as GET returns it (`point_items`); `points` keeps just the names. */
+export type TripDayPoint = {
+  text: string;
+  kind: DayPointKind;
+  description: string;
+  media: Media | null;
+  /** 圖片註解 under the photo. */
+  media_caption?: string;
+};
+
 /** `date` is derived by the backend from base_departure_date. */
 export type TripDay = {
   day_number: number;
   date: string | null;
   points: string[];
+  point_items?: TripDayPoint[];
   breakfast: string;
   lunch: string;
   dinner: string;
@@ -247,6 +270,8 @@ export type PublicTripCard = {
   status: string | null;
   image_summary: string | null;
   external_url: string | null;
+  /** Next departure (YYYY-MM-DD); shown on cards as 「出發」. */
+  departure_date?: string | null;
 };
 
 export type PublicTripSearchParams = Partial<{
@@ -303,6 +328,7 @@ export type PublicTripDetail = PublicTripCard & {
     day_number: number;
     date: string | null;
     points: string[];
+    point_items?: TripDayPoint[];
     meals: { breakfast: string; lunch: string; dinner: string };
     lodging: string;
     description: string;

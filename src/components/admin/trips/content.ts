@@ -1,9 +1,11 @@
 import { generateId } from "@/components/admin/ui/generateId";
 import type {
   DayIn,
+  DayPointKind,
   FeatureCardIn,
   FlightsPayload,
   NoticeTabIn,
+  TripDay,
   TripDetail,
   TripImage,
 } from "@/lib/api/types/trip";
@@ -37,9 +39,19 @@ export type EditableFlightRow = {
 
 export type EditableFlights = { note: string; rows: EditableFlightRow[] };
 
+/** A 行程點 in the editor: its name plus its own 景點介紹 and photo. */
+export type EditablePoint = {
+  _id: string;
+  value: string;
+  kind: DayPointKind;
+  description: string;
+  media_id: string | null;
+  caption: string;
+};
+
 export type EditableDay = {
   _id: string;
-  points: { _id: string; value: string }[];
+  points: EditablePoint[];
   breakfast: string;
   lunch: string;
   dinner: string;
@@ -93,7 +105,7 @@ export function toTripContent(detail: TripDetail): TripContent {
     days: detail.days.map((day) => ({
       _id: generateId("day"),
       // Always show at least one (empty) point input; empty points are dropped on save.
-      points: (day.points.length ? day.points : [""]).map((value) => ({ _id: generateId("stop"), value })),
+      points: toEditablePoints(day),
       breakfast: day.breakfast,
       lunch: day.lunch,
       dinner: day.dinner,
@@ -134,7 +146,15 @@ export const toFlightsPayload = (flights: EditableFlights): FlightsPayload => ({
 export const toDaysPayload = (days: EditableDay[]): DayIn[] =>
   days.map((day, index) => ({
     day_number: index + 1,
-    points: day.points.map((point) => point.value).filter((value) => value.trim()),
+    points: day.points
+      .filter((point) => point.value.trim())
+      .map((point) => ({
+        text: point.value.trim(),
+        kind: point.kind,
+        description: point.description,
+        media_id: point.media_id,
+        media_caption: point.caption.trim(),
+      })),
     breakfast: day.breakfast,
     lunch: day.lunch,
     dinner: day.dinner,
@@ -195,10 +215,30 @@ export function findIncompleteFeatureCard(cards: EditableFeatureCard[]): { id: s
   return null;
 }
 
+export function createEmptyPoint(): EditablePoint {
+  return { _id: generateId("stop"), value: "", kind: "visit", description: "", media_id: null, caption: "" };
+}
+
+/** `point_items` carries each point's 景點介紹／photo; older responses only have the names. */
+function toEditablePoints(day: TripDay): EditablePoint[] {
+  const items =
+    day.point_items ??
+    day.points.map((text) => ({ text, kind: "visit" as const, description: "", media: null }));
+  if (items.length === 0) return [createEmptyPoint()];
+  return items.map((item) => ({
+    _id: generateId("stop"),
+    value: item.text,
+    kind: item.kind,
+    description: item.description ?? "",
+    media_id: item.media?.id ?? null,
+    caption: ("media_caption" in item ? item.media_caption : "") ?? "",
+  }));
+}
+
 export function createEmptyDay(): EditableDay {
   return {
     _id: generateId("day"),
-    points: [{ _id: generateId("stop"), value: "" }],
+    points: [createEmptyPoint()],
     breakfast: "",
     lunch: "",
     dinner: "",
@@ -210,7 +250,9 @@ export function createEmptyDay(): EditableDay {
 
 export function isDayEmpty(day: EditableDay): boolean {
   return (
-    day.points.every((point) => !point.value.trim()) &&
+    day.points.every(
+      (point) => !point.value.trim() && !point.description.trim() && !point.media_id && !point.caption.trim()
+    ) &&
     !day.breakfast.trim() &&
     !day.lunch.trim() &&
     !day.dinner.trim() &&

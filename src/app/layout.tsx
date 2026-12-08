@@ -8,9 +8,10 @@ import { Providers } from "./providers";
 // 字型改由瀏覽器從 Google Fonts 載入，不在建置時下載。
 // 原本用 next/font/google 會在 next build 時抓字型檔；自 2026-09-27 起 GitHub 建置機器抓到的回應
 // 讓 Turbopack 解析失敗（216 個 "next/font/google queries have exactly one entry"），整站無法部署。
-// 字型家族名稱對應 globals.css 的 --font-noto-sans-tc／--font-noto-serif-tc。
+// 字型家族名稱對應 globals.css 的 --font-tasa-orbiter／--font-noto-sans-tc／--font-noto-serif-tc。
+// TASA Orbiter 只有拉丁字元：英文與數字用它，中文自動落到後面的 Noto Sans TC。
 const GOOGLE_FONTS_CSS =
-  "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Noto+Serif+TC:wght@600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&family=Noto+Sans+TC:wght@100..900&family=Noto+Serif+TC:wght@600;700&display=swap";
 
 /** Site defaults; each page sets its own title／description／share image (see @/lib/seo). */
 export async function generateMetadata(): Promise<Metadata> {

@@ -33,6 +33,7 @@ function toTour(trip: HomepageTripCard): Tour {
     price: trip.price_from != null ? trip.price_from.toLocaleString() : "—",
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
+    departureDate: trip.departure_date ?? null,
   };
 }
 
@@ -62,6 +63,7 @@ export default function HomeView({
       id: `video-${i}`,
       thumb: mediaUrl(video.thumb, "card"),
       title: video.title,
+      linkUrl: video.link_url?.trim() || null,
       source:
         video.source_type === "upload"
           ? video.video

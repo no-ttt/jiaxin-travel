@@ -50,6 +50,7 @@ function toTripResult(trip: PublicTripCard): TripResult {
     price: trip.price_from != null ? trip.price_from.toLocaleString() : "—",
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
+    departureDate: trip.departure_date ?? null,
   };
 }
 

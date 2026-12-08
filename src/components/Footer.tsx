@@ -73,7 +73,17 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
     youtube: footer.youtube_url,
     tiktok: footer.tiktok_url,
   };
-  const activeSocialLinks = SOCIAL_LINK_DEFS.filter((social) => socialUrls[social.id]);
+  // 後台開關 off hides the icon (absent = shown, for docs saved before the switches existed).
+  const socialVisible: Record<string, boolean | undefined> = {
+    facebook: footer.facebook_visible,
+    instagram: footer.instagram_visible,
+    line: footer.line_visible,
+    youtube: footer.youtube_visible,
+    tiktok: footer.tiktok_visible,
+  };
+  const activeSocialLinks = SOCIAL_LINK_DEFS.filter(
+    (social) => socialUrls[social.id] && socialVisible[social.id] !== false
+  );
 
   const contactItems = [
     { id: "phone", icon: "/images/footer-phone-icon.svg", text: footer.phone, href: `tel:${footer.phone}` },

@@ -17,7 +17,12 @@ export type ContactInfo = {
   instagramUrl: string;
   youtubeUrl: string;
   tiktokUrl: string;
+  /** 顯示開關 per social icon; off hides the icon but keeps its URL. */
+  socialVisible: Record<SocialKey, boolean>;
 };
+
+export const SOCIAL_KEYS = ["line", "facebook", "instagram", "youtube", "tiktok"] as const;
+export type SocialKey = (typeof SOCIAL_KEYS)[number];
 
 export type FooterLink = {
   id: string;
@@ -53,6 +58,13 @@ export function toEditableFooter(doc: FooterDoc): EditableFooter {
       instagramUrl: doc.instagram_url ?? "",
       youtubeUrl: doc.youtube_url ?? "",
       tiktokUrl: doc.tiktok_url ?? "",
+      socialVisible: {
+        line: doc.line_visible !== false,
+        facebook: doc.facebook_visible !== false,
+        instagram: doc.instagram_visible !== false,
+        youtube: doc.youtube_visible !== false,
+        tiktok: doc.tiktok_visible !== false,
+      },
     },
     copyrightInfo: {
       copyrightText: doc.copyright,
@@ -81,6 +93,11 @@ export function fromEditableFooter(draft: EditableFooter, base: FooterDoc): Foot
     instagram_url: urlOrNull(contactInfo.instagramUrl),
     youtube_url: urlOrNull(contactInfo.youtubeUrl),
     tiktok_url: urlOrNull(contactInfo.tiktokUrl),
+    line_visible: contactInfo.socialVisible.line,
+    facebook_visible: contactInfo.socialVisible.facebook,
+    instagram_visible: contactInfo.socialVisible.instagram,
+    youtube_visible: contactInfo.socialVisible.youtube,
+    tiktok_visible: contactInfo.socialVisible.tiktok,
     copyright: copyrightInfo.copyrightText,
     links: copyrightInfo.links.map((link) => {
       const { id, ...rest } = link;

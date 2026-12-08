@@ -5,7 +5,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
-import FloatingActions from "@/components/FloatingActions";
 import DecisionInfo from "./DecisionInfo";
 import FlightInfo from "./FlightInfo";
 import Highlights from "./Highlights";
@@ -87,7 +86,6 @@ export default function TripDetailView({
       <Footer />
       {/* The section anchors have nothing to jump to without a trip. */}
       {trip && <StickySideAnchor />}
-      <FloatingActions />
     </div>
   );
 }

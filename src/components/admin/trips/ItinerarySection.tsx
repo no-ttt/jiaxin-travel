@@ -1,8 +1,8 @@
 "use client";
 
 import { generateId } from "@/components/admin/ui/generateId";
-import { AddImageTile, TripImagePreview, useImageReorder } from "./TripImageTiles";
-import { createEmptyDay, moveById, type EditableDay } from "./content";
+import { AddImageTile, TripImagePreview } from "./TripImageTiles";
+import { createEmptyDay, createEmptyPoint, type EditableDay, type EditablePoint } from "./content";
 
 type DayCard = EditableDay;
 
@@ -113,15 +113,13 @@ export default function ItinerarySection({
   };
 
   const addStop = (dayId: string) => {
-    setDays((prev) =>
-      prev.map((d) => (d._id === dayId ? { ...d, points: [...d.points, { _id: generateId("stop"), value: "" }] } : d))
-    );
+    setDays((prev) => prev.map((d) => (d._id === dayId ? { ...d, points: [...d.points, createEmptyPoint()] } : d)));
   };
 
-  const updateStop = (dayId: string, stopId: string, value: string) => {
+  const updatePoint = (dayId: string, stopId: string, patch: Partial<EditablePoint>) => {
     setDays((prev) =>
       prev.map((d) =>
-        d._id === dayId ? { ...d, points: d.points.map((s) => (s._id === stopId ? { ...s, value } : s)) } : d
+        d._id === dayId ? { ...d, points: d.points.map((s) => (s._id === stopId ? { ...s, ...patch } : s)) } : d
       )
     );
   };
@@ -129,41 +127,6 @@ export default function ItinerarySection({
   const removeStop = (dayId: string, stopId: string) => {
     setDays((prev) =>
       prev.map((d) => (d._id === dayId ? { ...d, points: d.points.filter((s) => s._id !== stopId) } : d))
-    );
-  };
-
-  // Reorders images within the same day; drops onto another day's image are ignored.
-  const imageReorder = useImageReorder((fromId, toId) =>
-    setDays((prev) =>
-      prev.map((item) =>
-        item.images.some((img) => img._id === fromId) ? { ...item, images: moveById(item.images, fromId, toId) } : item
-      )
-    )
-  );
-
-  const addImage = (dayId: string, mediaId: string) => {
-    setDays((prev) =>
-      prev.map((d) =>
-        d._id === dayId
-          ? { ...d, images: [...d.images, { _id: generateId("img"), media_id: mediaId, caption: "" }] }
-          : d
-      )
-    );
-  };
-
-  const removeImage = (dayId: string, imageId: string) => {
-    setDays((prev) =>
-      prev.map((d) => (d._id === dayId ? { ...d, images: d.images.filter((img) => img._id !== imageId) } : d))
-    );
-  };
-
-  const updateImageCaption = (dayId: string, imageId: string, caption: string) => {
-    setDays((prev) =>
-      prev.map((d) =>
-        d._id === dayId
-          ? { ...d, images: d.images.map((img) => (img._id === imageId ? { ...img, caption } : img)) }
-          : d
-      )
     );
   };
 
@@ -185,7 +148,7 @@ export default function ItinerarySection({
 
       <div className="flex flex-col gap-4">
         {days.map((day, index) => (
-          <div key={day._id} className="flex flex-col gap-3 rounded-xl border border-[#E0E3E8] p-6">
+          <div key={day._id} className="flex flex-col gap-4 rounded-xl border border-[#E0E3E8] p-6">
             {/* Day Header */}
             <div className="flex flex-wrap items-center gap-3.5">
               <span className="flex h-8 w-[88px] shrink-0 items-center justify-center rounded-2xl bg-[#002366] text-sm font-bold leading-[1.5em] text-white">
@@ -204,14 +167,15 @@ export default function ItinerarySection({
             </div>
 
             {/* 行程點 */}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-4">
               <FieldLabel>行程點</FieldLabel>
+              <div className="flex flex-col gap-3">
               {day.points.map((stop) => (
                 <div key={stop._id} className="flex items-center gap-2">
                   <input
                     type="text"
                     value={stop.value}
-                    onChange={(e) => updateStop(day._id, stop._id, e.target.value)}
+                    onChange={(e) => updatePoint(day._id, stop._id, { value: e.target.value })}
                     className="h-11 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-[15px] leading-[1.5em] text-[#0A0A0C] outline-none focus:border-[#0053E0]"
                   />
                   <button
@@ -226,17 +190,18 @@ export default function ItinerarySection({
                   </button>
                 </div>
               ))}
+              </div>
               <button
                 type="button"
                 onClick={() => addStop(day._id)}
-                className="w-fit cursor-pointer text-xs font-medium leading-[1.45em] text-[#0053E0] hover:underline"
+                className="mb-2 w-fit cursor-pointer text-xs font-medium leading-[1.45em] text-[#0053E0] hover:underline"
               >
                 ＋ 新增行程點
               </button>
             </div>
 
             {/* 餐食 */}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-4">
               <FieldLabel>餐食</FieldLabel>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <MealField label="早餐" value={day.breakfast} onChange={(v) => updateDay(day._id, { breakfast: v })} />
@@ -246,7 +211,7 @@ export default function ItinerarySection({
             </div>
 
             {/* 住宿 */}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-4">
               <FieldLabel>住宿</FieldLabel>
               <input
                 type="text"
@@ -256,54 +221,54 @@ export default function ItinerarySection({
               />
             </div>
 
-            {/* 景點介紹 */}
-            <div className="flex flex-col gap-2">
-              <FieldLabel>景點介紹</FieldLabel>
-              <textarea
-                value={day.description}
-                onChange={(e) => updateDay(day._id, { description: e.target.value })}
-                rows={3}
-                className="w-full resize-none rounded-lg border border-[#E0E3E8] bg-white px-3.5 py-3 text-sm font-medium leading-[1.45em] text-[#090909] outline-none focus:border-[#0053E0]"
-              />
-            </div>
-
-            {/* 行程圖片 */}
-            <div className="flex flex-col gap-2">
-              <FieldLabel>行程圖片</FieldLabel>
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-medium leading-[1.45em] text-[#090909]">圖片與註解</span>
-                  <span className="text-xs leading-[1.45em] text-[#535F71]">可新增多張並拖曳排序</span>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {day.images.map((img) => (
-                    <div
-                      key={img._id}
-                      {...imageReorder.dropProps(img._id)}
-                      className={`flex w-[288px] flex-col gap-2 ${imageReorder.tileClass(img._id)}`}
-                    >
-                      <TripImagePreview
-                        mediaId={img.media_id}
-                        dragHandleProps={imageReorder.handleProps(img._id)}
-                        onRemove={() => removeImage(day._id, img._id)}
-                        removeClassName="absolute right-2 top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/55 text-xs text-white hover:bg-black/70"
-                      />
-                      <div className="flex flex-col gap-[7px]">
-                        <span className="text-xs font-medium leading-[1.45em] text-[#090909]">圖片註解</span>
-                        <input
-                          type="text"
-                          value={img.caption}
-                          onChange={(e) => updateImageCaption(day._id, img._id, e.target.value)}
-                          placeholder="輸入此張行程圖片註解"
-                          className="h-[38px] w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm leading-[1.5em] text-[#0A0A0C] outline-none placeholder:text-[#B4BED1] focus:border-[#0053E0]"
+            {/* 景點介紹：每個行程點各一段介紹＋一張照片（當日說明／當日照片不再編輯，存檔時原樣保留） */}
+            {day.points.some((stop) => stop.value.trim()) && (
+              <div className="flex flex-col gap-4">
+                <FieldLabel>景點介紹</FieldLabel>
+                <div className="flex flex-col gap-7">
+                  {day.points
+                    .filter((stop) => stop.value.trim())
+                    .map((stop) => (
+                      <div key={stop._id} className="flex flex-col gap-2">
+                        <span className="text-sm font-bold leading-[1.5em] text-[#090909]">{stop.value}</span>
+                        <textarea
+                          value={stop.description}
+                          onChange={(e) => updatePoint(day._id, stop._id, { description: e.target.value })}
+                          rows={3}
+                          placeholder="輸入此行程點的景點介紹"
+                          className="w-full resize-none rounded-lg border border-[#E0E3E8] bg-white px-3.5 py-3 text-sm font-medium leading-[1.45em] text-[#090909] outline-none placeholder:text-[#B4BED1] focus:border-[#0053E0]"
                         />
+                        <div className="w-[288px] max-w-full">
+                          {stop.media_id ? (
+                            <TripImagePreview
+                              mediaId={stop.media_id}
+                              onRemove={() => updatePoint(day._id, stop._id, { media_id: null })}
+                              removeClassName="absolute right-2 top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/55 text-xs text-white hover:bg-black/70"
+                            />
+                          ) : (
+                            <AddImageTile
+                              hintInside
+                              onUploaded={(mediaId) => updatePoint(day._id, stop._id, { media_id: mediaId })}
+                            />
+                          )}
+                        </div>
+                        {/* 圖片註解: saved as the point's `media_caption` (backend limit 200 chars). */}
+                        <div className="flex w-[288px] max-w-full flex-col gap-[7px]">
+                          <span className="text-xs font-medium leading-[1.45em] text-[#090909]">圖片註解</span>
+                          <input
+                            type="text"
+                            value={stop.caption}
+                            maxLength={200}
+                            onChange={(e) => updatePoint(day._id, stop._id, { caption: e.target.value })}
+                            placeholder="輸入此張行程圖片註解"
+                            className="h-[38px] w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm leading-[1.5em] text-[#0A0A0C] outline-none placeholder:text-[#B4BED1] focus:border-[#0053E0]"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                  <AddImageTile onUploaded={(mediaId) => addImage(day._id, mediaId)} />
+                    ))}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         ))}
       </div>
