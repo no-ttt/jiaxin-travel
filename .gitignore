@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Figma 暫存（設計稿截圖／節點資料）
+.figma-tmp/
