@@ -157,7 +157,7 @@ export default function DatePicker(props: DatePickerProps) {
         type="button"
         disabled={disabled}
         onClick={() => (isOpen ? setIsOpen(false) : open())}
-        className={triggerClassName}
+        className={`${triggerClassName} focus-visible:border-[#0053E0]`}
         data-open={isOpen || undefined}
       >
         {children}

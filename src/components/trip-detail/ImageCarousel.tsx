@@ -34,7 +34,7 @@ export default function ImageCarousel({
 
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <div className="relative h-[400px] w-full max-w-[876px] overflow-hidden">
+      <div className="relative h-[400px] w-full max-w-[876px] overflow-hidden [contain:size]">
         <div
           className="flex h-full items-center transition-transform duration-300 ease-out"
           style={{

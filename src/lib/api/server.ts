@@ -88,7 +88,8 @@ export const getPublicJourneys = () =>
   cmsFetch<PublicJourneyList>("/public/journeys", { tags: ["journeys"] });
 
 /** First page of a collection (e.g. slug "theme-1"); later pages load in the browser. */
-export const getPublicCollection = (slug: string) =>
-  cmsFetch<PublicCollection>(`/public/collections/${encodeURIComponent(slug)}`, {
+/** `limit` sets the page size (backend default 12). */
+export const getPublicCollection = (slug: string, limit?: number) =>
+  cmsFetch<PublicCollection>(`/public/collections/${encodeURIComponent(slug)}${limit ? `?limit=${limit}` : ""}`, {
     tags: ["collections", `collection:${slug}`],
   });

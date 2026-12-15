@@ -4,9 +4,11 @@ import { getPublicCollection } from "@/lib/api/server";
 import { pageMetadata } from "@/lib/seo";
 
 const COLLECTION_SLUG = "meian";
+/** Design: two rows of three cards, then 「查看更多行程」 loads the next six. */
+const PAGE_SIZE = 6;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const collection = await getPublicCollection(COLLECTION_SLUG).catch(() => null);
+  const collection = await getPublicCollection(COLLECTION_SLUG, PAGE_SIZE).catch(() => null);
   const hero = collection?.hero;
   return pageMetadata({
     title: collection?.title || "美安專區",
@@ -19,6 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** 美安專區: trips checked 美安專區 and published in the admin (GET /public/collections/meian). */
 export default async function MeianPage() {
-  const collection = await getPublicCollection(COLLECTION_SLUG).catch(() => null);
-  return <MeianView collection={collection} />;
+  const collection = await getPublicCollection(COLLECTION_SLUG, PAGE_SIZE).catch(() => null);
+  return <MeianView collection={collection} pageSize={PAGE_SIZE} />;
 }

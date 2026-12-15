@@ -232,7 +232,9 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
           }`}
         >
           {activeTab.kind === "search" ? (
+            // Keyed by tab: switching tabs starts a fresh panel, so every field is cleared.
             <SearchPanel
+              key={activeTab.id}
               keywordVariant={activeTab.id}
               isKeywordFading={Boolean(pendingTab) && !isKindChange}
               onSearch={(state) => router.push(buildSearchHref({ ...state, zone: TAB_ZONES[activeTab.id] }))}
@@ -292,7 +294,7 @@ function SearchPanel({
             {keywordVariant === "theme" ? (
               <ThemeDropdownField value={themeId} onChange={setThemeId} />
             ) : keywordVariant === "boutique" ? (
-              <SearchField label="關鍵字" placeholder="嘉新主推" disabled />
+              <SearchField label="關鍵字" placeholder="嘉新主推" value="" disabled />
             ) : (
               <SearchField
                 label="關鍵字"

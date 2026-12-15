@@ -13,7 +13,7 @@ function TextField({
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <span className="text-[11px] font-medium tracking-wide text-[#475569]">{label}</span>
-      <div className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px]">
+      <div className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] focus-within:border-[#0053E0]">
         <input
           type="text"
           value={value}

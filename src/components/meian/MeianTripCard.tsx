@@ -21,7 +21,8 @@ export default function MeianTripCard({ trip }: { trip: PublicTripCard }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 px-6 py-5">
         <h3 className="text-lg font-medium leading-6 text-[#1A1C1E]">{trip.product_name}</h3>
-        <p className="text-sm leading-[1.6] text-[#5B6574]">{trip.description}</p>
+        {/* Design: one or two lines under the title. */}
+        <p className="line-clamp-2 text-sm leading-[1.6] text-[#5B6574]">{trip.description}</p>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] px-6 pb-5 pt-3">
         <DepartureDate date={trip.departure_date} />

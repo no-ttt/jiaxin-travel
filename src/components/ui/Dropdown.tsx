@@ -45,7 +45,7 @@ export default function Dropdown({
         onClick={() => setIsOpen((open) => !open)}
         className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
           label ? "h-[52px] bg-white pl-3.5 pr-3" : "h-12 bg-[#FAFAFA] px-4"
-        } ${isOpen ? "border-[1.5px] border-[#0053E0]" : "border-[#E0E3E8]"}`}
+        } ${isOpen ? "border-[1.5px] border-[#0053E0]" : "border-[#E0E3E8] focus-visible:border-[#0053E0]"}`}
       >
         {label ? (
           // Filter-bar field (design): small label above the selected value.

@@ -101,7 +101,7 @@ export default function PhotoCard({
           </span>
         )}
       </div>
-      <div className="flex h-[30px] items-center rounded-md border border-[#E0E3E8] bg-white px-2">
+      <div className="flex h-[30px] items-center rounded-md border border-[#E0E3E8] bg-white px-2 focus-within:border-[#0053E0]">
         <input
           type="text"
           value={media.caption}

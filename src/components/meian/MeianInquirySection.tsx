@@ -3,11 +3,17 @@
 import { useState } from "react";
 import CustomTripForm from "@/components/custom-trip/CustomTripForm";
 
-export default function MeianInquirySection() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function MeianInquirySection({
+  defaultOpen,
+  className = "",
+}: {
+  defaultOpen: boolean;
+  className?: string;
+}) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col items-stretch bg-[#FAFAFA]">
+    <div className={`mx-auto flex w-full max-w-[1440px] flex-col items-stretch bg-[#FAFAFA] ${className}`}>
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
