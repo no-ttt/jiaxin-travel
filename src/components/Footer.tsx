@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import HomeLogoLink from "@/components/HomeLogoLink";
 import { useFooter, usePurchaseFlow } from "@/lib/api/hooks/useCms";
 
 /**
@@ -96,12 +97,12 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
       <div className="flex w-full max-w-[1200px] flex-col gap-10 lg:flex-row lg:justify-between">
         <div className="flex flex-col gap-3">
           {logoUrl && (
-            <div className={`flex w-fit items-center gap-1 ${c.logoCard}`}>
+            <HomeLogoLink className={`flex w-fit cursor-pointer items-center gap-1 ${c.logoCard}`}>
               {/* Design: the logo group sits in a 210×65 box, aligned left. */}
               <span className="relative h-[65px] w-[210px] shrink-0">
                 <Image src={logoUrl} alt={footer.brand_name_zh} fill className="object-contain object-left" />
               </span>
-            </div>
+            </HomeLogoLink>
           )}
           <div className="flex items-center gap-2">
             <span className={`font-serif text-lg font-bold ${c.brand}`}>{footer.brand_name_zh}</span>

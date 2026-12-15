@@ -58,6 +58,18 @@ function Spinner() {
   return <span className="block h-8 w-8 shrink-0 animate-spin rounded-full border-[3px] border-[#E0E3E8] border-t-[#0053E0]" />;
 }
 
+/** Search-bar values from the URL. 旅行天數 shows a single 天數 tick; several (from the side panel) show as empty. */
+function queryFromUrl(applied: SearchUrlState): SearchQuery {
+  const durations = codesToLabels({ durations: applied.filters.durations, budgets: [], seasons: [] });
+  return {
+    destination: applied.destination,
+    keyword: applied.keyword,
+    startDate: applied.dateFrom,
+    endDate: applied.dateTo,
+    duration: durations.size === 1 ? [...durations][0] : "",
+  };
+}
+
 function SearchPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -67,27 +79,23 @@ function SearchPageContent() {
     [searchParams]
   );
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [query, setQuery] = useState<SearchQuery>({
-    destination: applied.destination,
-    keyword: applied.keyword,
-    startDate: applied.dateFrom,
-    endDate: applied.dateTo,
-  });
+  const [query, setQuery] = useState<SearchQuery>(() => queryFromUrl(applied));
   const selectedFilters = useMemo(() => codesToLabels(applied.filters), [applied.filters]);
   const { sort, page } = applied;
 
   // New search-bar values in the URL (e.g. arriving from the homepage, back/forward) refill the bar.
   // Filter / sort / page changes leave it alone, so text typed but not yet searched isn't wiped.
-  const barKey = [applied.destination, applied.keyword, applied.dateFrom, applied.dateTo].join("\u0000");
+  const barKey = [
+    applied.destination,
+    applied.keyword,
+    applied.dateFrom,
+    applied.dateTo,
+    applied.filters.durations.join(","),
+  ].join("\u0000");
   const [prevBarKey, setPrevBarKey] = useState(barKey);
   if (barKey !== prevBarKey) {
     setPrevBarKey(barKey);
-    setQuery({
-      destination: applied.destination,
-      keyword: applied.keyword,
-      startDate: applied.dateFrom,
-      endDate: applied.dateTo,
-    });
+    setQuery(queryFromUrl(applied));
   }
 
   // push (not replace): each search / filter / sort / page change is a history entry, so 上一頁 steps back through them.
@@ -137,6 +145,11 @@ function SearchPageContent() {
       keyword: query.keyword,
       dateFrom: query.startDate,
       dateTo: query.endDate,
+      // 旅行天數 replaces the 天數 ticks in the side panel; 預算／季節 stay as they are.
+      filters: {
+        ...applied.filters,
+        durations: labelsToCodes(new Set(query.duration ? [query.duration] : [])).durations,
+      },
       zone: "",
       themeId: null,
       premiumSubcategoryId: null,

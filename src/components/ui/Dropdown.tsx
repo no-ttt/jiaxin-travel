@@ -10,6 +10,7 @@ export default function Dropdown({
   onChange,
   disabled = false,
   label,
+  compact = false,
 }: {
   name?: string;
   placeholder: string;
@@ -19,6 +20,8 @@ export default function Dropdown({
   disabled?: boolean;
   /** Filter-bar style (white, 52px tall): this label sits above the selected value. */
   label?: string;
+  /** Compact search-bar style (42px tall, 10px corners), as in the search page's floating search. */
+  compact?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,8 +46,12 @@ export default function Dropdown({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((open) => !open)}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
-          label ? "h-[52px] bg-white pl-3.5 pr-3" : "h-12 bg-[#FAFAFA] px-4"
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 border text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
+          label
+            ? "h-[52px] rounded-xl bg-white pl-3.5 pr-3"
+            : compact
+              ? "h-[42px] rounded-[10px] bg-[#FAFAFA] px-[13px]"
+              : "h-12 rounded-xl bg-[#FAFAFA] px-4"
         } ${isOpen ? "border-[1.5px] border-[#0053E0]" : "border-[#E0E3E8] focus-visible:border-[#0053E0]"}`}
       >
         {label ? (
@@ -54,7 +61,7 @@ export default function Dropdown({
             <span className="truncate font-medium text-[#090909]">{value || placeholder}</span>
           </span>
         ) : (
-          <span className={`truncate ${value ? "text-[#0A0A0C]" : "text-[#535F71]"}`}>{value || placeholder}</span>
+          <span className={`truncate ${value ? "text-[#0A0A0C]" : compact ? "text-[#888888]" : "text-[#535F71]"}`}>{value || placeholder}</span>
         )}
         {label ? (
           <svg

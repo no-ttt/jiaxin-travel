@@ -103,11 +103,11 @@ function DayCard({ day }: { day: DayPlan }) {
           // Design (Figma 2683:6085): one row per 行程點 — name and 景點介紹 left, its photo right.
           <div className="flex flex-col gap-7 py-5 pl-4 pr-4 sm:pl-8">
             {day.points.map((point, i) => (
-              <div key={`${point.name}-${i}`} className="flex flex-col-reverse gap-5 sm:flex-row sm:gap-7">
+              <div key={`${point.name}-${i}`} className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center sm:gap-7">
                 <div className="flex flex-1 flex-col gap-2 px-3 py-2">
                   <h3 className="text-lg font-bold leading-[1.5] text-black">{point.name}</h3>
                   {point.description && (
-                    <p className="whitespace-pre-line text-base leading-[1.6] text-[#4A5058]">{point.description}</p>
+                    <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058]">{point.description}</p>
                   )}
                 </div>
                 {point.image && (

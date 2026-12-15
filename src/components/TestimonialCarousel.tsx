@@ -39,31 +39,35 @@ function TestimonialCard({
   testimonial: Testimonial;
   onHoverChange: (hovered: boolean) => void;
 }) {
+  // The slot keeps the 180px footprint; on wider screens the card sits on top of it, so opening it
+  // overlaps what lies below instead of pushing the footer down.
   return (
-    <div
-      onMouseEnter={() => onHoverChange(true)}
-      onMouseLeave={() => onHoverChange(false)}
-      className="group flex w-[calc(100vw-48px)] max-w-[560px] shrink-0 flex-col items-start gap-4 overflow-hidden rounded-[20px] border border-[#E0E3E8] bg-white px-5 py-5 shadow-[0px_8px_24px_0px_rgba(0,35,102,0.08)] sm:h-[180px] sm:min-h-[180px] sm:w-[560px] sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-[29px] sm:hover:h-auto sm:hover:items-start"
-    >
-      {testimonial.photo ? (
-        <div className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-2xl">
-          <Image src={testimonial.photo} alt="" fill className="object-cover" />
-        </div>
-      ) : (
-        <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-2xl bg-[#F3F3F6] text-xs text-[#94969C]">
-          無照片
-        </div>
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <StarRating rating={testimonial.rating} />
-        <p className="line-clamp-2 text-base leading-[1.4] text-[#090909] group-hover:line-clamp-none">
-          {testimonial.quote}
-        </p>
-        <div className="h-px w-full bg-[#E0E3E8]" />
-        <div className="flex flex-col">
-          <span className="text-[15px] font-medium text-[#090909]">{testimonial.name}</span>
-          <span className="text-[13px] leading-[1.5] text-[#535F71]">{testimonial.meta}</span>
+    <div className="relative w-[calc(100vw-48px)] max-w-[560px] shrink-0 sm:h-[180px] sm:w-[560px]">
+      <div
+        onMouseEnter={() => onHoverChange(true)}
+        onMouseLeave={() => onHoverChange(false)}
+        className="group pointer-events-auto flex w-full flex-col items-start gap-4 overflow-hidden rounded-[20px] border border-[#E0E3E8] bg-white px-5 py-5 shadow-[0px_8px_24px_0px_rgba(0,35,102,0.08)] sm:h-[180px] sm:min-h-[180px] sm:absolute sm:inset-x-0 sm:top-0 sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-[29px] sm:hover:h-auto sm:hover:items-start"
+      >
+        {testimonial.photo ? (
+          <div className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-2xl">
+            <Image src={testimonial.photo} alt="" fill className="object-cover" />
+          </div>
+        ) : (
+          <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-2xl bg-[#F3F3F6] text-xs text-[#94969C]">
+            無照片
+          </div>
+        )}
+  
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <StarRating rating={testimonial.rating} />
+          <p className="line-clamp-2 text-base leading-[1.4] text-[#090909] group-hover:line-clamp-none">
+            {testimonial.quote}
+          </p>
+          <div className="h-px w-full bg-[#E0E3E8]" />
+          <div className="flex flex-col">
+            <span className="text-[15px] font-medium text-[#090909]">{testimonial.name}</span>
+            <span className="text-[13px] leading-[1.5] text-[#535F71]">{testimonial.meta}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -126,7 +130,7 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
   }, [testimonials.length]);
 
   return (
-    <section className="flex flex-col gap-8 bg-white py-12 lg:py-24">
+    <section className="relative z-10 flex flex-col gap-8 bg-white py-12 lg:py-24">
       <div className="flex flex-col gap-2 px-4 sm:px-8 lg:px-[120px]">
         <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0]">
           Client Testimonials
@@ -136,10 +140,11 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
 
       {loop.length > 0 ? (
         // Full width so cards scroll out at the window's left edge. Cards keep their own height
-        // (items-start), so only the hovered one grows; the vertical padding leaves room for shadows.
+        // (items-start); an opened card spills into the 300px bottom padding, which the matching negative
+        // margin keeps out of the layout (clicks pass through it to the footer).
         <div
           ref={scrollerRef}
-          className="-my-8 flex items-start gap-8 overflow-x-hidden py-8 pl-4 [scrollbar-width:none] sm:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
+          className="pointer-events-none -mb-[300px] -mt-8 flex items-start gap-8 overflow-x-hidden pb-[300px] pt-8 pl-4 [scrollbar-width:none] sm:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
         >
           {loop.map((testimonial, i) => (
             <TestimonialCard

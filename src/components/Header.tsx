@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import HomeLogoLink from "@/components/HomeLogoLink";
 import { useFooter } from "@/lib/api/hooks/useCms";
 
 const NAV_ITEMS = [{ label: "關於我們", href: "/about" }];
@@ -51,7 +52,7 @@ export default function Header({
           <Image src="/images/nav-left-icon.svg" alt="" width={40} height={40} className="h-full w-full" />
         </button>
 
-        <Link href="/" className="flex min-w-0 shrink cursor-pointer items-center gap-1 px-1 py-1.5 sm:px-3">
+        <HomeLogoLink className="flex min-w-0 shrink cursor-pointer items-center gap-1 px-1 py-1.5 sm:px-3">
           <span className="relative h-10 w-[57px] shrink-0 sm:h-16 sm:w-[91px]">
             <Image
               src="/images/logo-mark.png"
@@ -70,7 +71,7 @@ export default function Header({
               priority
             />
           </span>
-        </Link>
+        </HomeLogoLink>
       </div>
 
       <nav className="hidden md:flex md:flex-1 md:items-stretch md:justify-end">
