@@ -41,6 +41,23 @@ export function TripCardLink({
   );
 }
 
+/**
+ * Phones only: marks a card that opens the partner's site in a new tab, so the jump to another
+ * website isn't a surprise. Desktop cards are unchanged (md:hidden).
+ */
+export function ExternalTripBadge({ className = "" }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D5DCE6] bg-white px-2 py-0.5 text-xs font-medium leading-[1.5] text-[#3A4557] md:hidden ${className}`}
+    >
+      合作行程・另開網站
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </svg>
+    </span>
+  );
+}
+
 /** "2027-04-21" → "2027/04/21". */
 const slashDate = (iso: string) => iso.slice(0, 10).replaceAll("-", "/");
 

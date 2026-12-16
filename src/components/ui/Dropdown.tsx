@@ -11,6 +11,7 @@ export default function Dropdown({
   disabled = false,
   label,
   compact = false,
+  clearLabel,
 }: {
   name?: string;
   placeholder: string;
@@ -22,6 +23,8 @@ export default function Dropdown({
   label?: string;
   /** Compact search-bar style (42px tall, 10px corners), as in the search page's floating search. */
   compact?: boolean;
+  /** Phones only: a first option (e.g. 「不限」) that clears the value back to the placeholder. */
+  clearLabel?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -115,6 +118,20 @@ export default function Dropdown({
           data-dropdown-list
           className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 flex max-h-80 flex-col gap-0.5 overflow-y-auto rounded-xl border border-[#E0E3E8] bg-white p-2 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)]"
         >
+          {clearLabel && (
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setIsOpen(false);
+              }}
+              className={`flex h-11 w-full shrink-0 cursor-pointer items-center rounded-lg px-4 text-left text-sm transition md:hidden ${
+                value ? "text-[#0A0A0C] hover:bg-[#F5F6F8]" : "bg-[#ECF1FA] text-[#0053E0]"
+              }`}
+            >
+              {clearLabel}
+            </button>
+          )}
           {options.map((option) => {
             const isSelected = option === value;
             return (

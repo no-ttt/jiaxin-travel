@@ -395,15 +395,12 @@ function MobileMenuBody({
   const telHref = toTelHref(footer?.phone);
   const lineHref = footer?.line_url ?? undefined;
 
-  const withSubmenu = navigation.categories.filter(
-    (category) => category.submenu_enabled && flyoutOptionsFor(category.key, navigation).length > 0,
-  );
-  // Each opening starts with the first submenu (國外團體) unfolded, as in the design.
-  const [openKey, setOpenKey] = useState<string | null>(withSubmenu[0]?.key ?? null);
+  // Each opening starts with every submenu folded (like the desktop sidebar), so all categories show at once.
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen);
-    if (isOpen) setOpenKey(withSubmenu[0]?.key ?? null);
+    if (isOpen) setOpenKey(null);
   }
 
   return (
