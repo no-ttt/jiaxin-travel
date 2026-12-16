@@ -307,7 +307,7 @@ function SearchPanel({
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <span className={SEARCH_LABEL_CLASS}>日期區間</span>
+            <span className={SEARCH_LABEL_CLASS}>出發日期區間</span>
             <DatePicker
               mode="range"
               from={dateFrom}
@@ -323,7 +323,7 @@ function SearchPanel({
               <span className={`truncate ${dateFrom ? "text-slate-700" : "text-[#888888]"}`}>
                 {dateFrom
                   ? `${formatIsoDate(dateFrom)} – ${dateTo ? formatIsoDate(dateTo) : ""}`
-                  : "選擇旅遊日期區間"}
+                  : "選擇出發日期區間"}
               </span>
             </DatePicker>
           </div>

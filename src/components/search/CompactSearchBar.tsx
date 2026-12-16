@@ -70,7 +70,7 @@ export default function CompactSearchBar({
         onChange={(keyword) => onChange({ ...query, keyword })}
       />
       <div className={FIELD_CLASS}>
-        <span className={LABEL_CLASS}>出發日期期間</span>
+        <span className={LABEL_CLASS}>出發日期區間</span>
         <DatePicker
           mode="range"
           from={query.startDate}
@@ -83,7 +83,7 @@ export default function CompactSearchBar({
           <span className={`min-w-0 flex-1 truncate text-sm ${query.startDate ? "text-[#090909]" : "text-[#888888]"}`}>
             {query.startDate
               ? `${formatIsoDate(query.startDate)} – ${query.endDate ? formatIsoDate(query.endDate) : ""}`
-              : "選擇出發日期期間"}
+              : "選擇出發日期區間"}
           </span>
         </DatePicker>
       </div>
