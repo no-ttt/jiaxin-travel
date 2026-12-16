@@ -30,11 +30,12 @@ export default function CopyAccountButton({ accountNumber }: { accountNumber: st
     return () => clearTimeout(timer);
   }, [copied]);
 
+  // Phones: the compact 32px button of the mobile design, with an invisible 44px tap area (::after).
   return (
     <button
       type="button"
       onClick={async () => setCopied(await copyText(accountNumber))}
-      className="flex h-9 cursor-pointer items-center justify-center rounded-xl border border-[#0053E0] px-3.5 text-[13px] font-medium text-[#0053E0] hover:bg-[#F5F8FF]"
+      className="flex h-9 cursor-pointer items-center justify-center rounded-xl border border-[#0053E0] px-3.5 text-[13px] font-medium text-[#0053E0] hover:bg-[#F5F8FF] max-md:relative max-md:ml-auto max-md:h-8 max-md:rounded-lg max-md:bg-white max-md:px-2.5 max-md:text-xs max-md:font-bold max-md:after:absolute max-md:after:-inset-1.5"
     >
       {copied ? "已複製" : "複製帳號"}
     </button>

@@ -71,9 +71,16 @@ export default function ThemeCollectionView({
           <>
             <ThemeHero collection={collection} themeName={themeName} />
 
-            <div className="flex flex-col gap-12 px-4 py-10 sm:px-8 sm:py-12 lg:px-[100px] lg:py-20">
+            {/* Phones (mobile design): trip count above the list. */}
+            {trips.length > 0 && (
+              <p className="px-5 pt-4 text-[13px] text-[#A29DB0] md:hidden">
+                共 <b className="font-bold text-white">{total}</b> 個行程
+              </p>
+            )}
+
+            <div className="flex flex-col gap-7 px-4 pb-10 pt-5 md:gap-12 md:px-8 md:pb-12 md:pt-12 lg:px-[100px] lg:pb-20 lg:pt-20">
               {trips.length > 0 ? (
-                <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
                   {trips.map((trip) => (
                     <ThemeTripCard key={trip.trip_code} trip={trip} />
                   ))}
@@ -83,12 +90,15 @@ export default function ThemeCollectionView({
               )}
 
               {hasMore && (
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
+                  <span className="text-[13px] text-[#A29DB0] md:hidden">
+                    已顯示 {trips.length} / {total} 個行程
+                  </span>
                   <button
                     type="button"
                     onClick={loadMore}
                     disabled={isLoadingMore}
-                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:px-[22px] max-md:font-bold"
                     style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
                   >
                     {isLoadingMore ? <Spinner /> : "查看更多行程"}

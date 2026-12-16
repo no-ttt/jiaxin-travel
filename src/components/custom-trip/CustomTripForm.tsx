@@ -56,7 +56,7 @@ function PhoneIcon() {
 
 function LightbulbIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
       <path
         d="M13.2656 11.0969C14.0312 10.2875 14.5 9.2 14.5 8C14.5 5.51562 12.4844 3.5 10 3.5C7.51562 3.5 5.5 5.51562 5.5 8C5.5 9.2 5.96875 10.2875 6.73438 11.0969C7.4 11.7969 8.1375 12.7844 8.4 14H11.6C11.8625 12.7812 12.6 11.7969 13.2656 11.0969ZM14.3531 12.1281C13.6156 12.9062 13 13.8563 13 14.9281V15.5C13 16.8813 11.8812 18 10.5 18H9.5C8.11875 18 7 16.8813 7 15.5V14.9281C7 13.8563 6.38437 12.9062 5.64687 12.1281C4.625 11.0531 4 9.6 4 8C4 4.6875 6.6875 2 10 2C13.3125 2 16 4.6875 16 8C16 9.6 15.375 11.0531 14.3531 12.1281ZM8.5 7.75C8.5 8.16563 8.16563 8.5 7.75 8.5C7.33437 8.5 7 8.16563 7 7.75C7 6.23125 8.23125 5 9.75 5C10.1656 5 10.5 5.33437 10.5 5.75C10.5 6.16563 10.1656 6.5 9.75 6.5C9.05937 6.5 8.5 7.05937 8.5 7.75Z"
         fill="#0053E0"
@@ -95,13 +95,15 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-4">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#DBE8FF]">
+    <div className="flex items-start gap-4 max-md:gap-3">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#DBE8FF] max-md:size-9 max-md:rounded-[10px] max-md:bg-[#E8F0FE] max-md:[&>svg]:size-[18px]">
         {icon}
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold text-[#090909]">{title}</h2>
-        <p className="text-sm leading-[1.55] text-[#535F71]">{description}</p>
+        <h2 className="text-xl font-bold text-[#090909] max-md:text-[17px] max-md:text-[#0B1E3F]">{title}</h2>
+        <p className="text-sm leading-[1.55] text-[#535F71] max-md:text-[13px] max-md:leading-[1.6] max-md:text-[#5B6577]">
+          {description}
+        </p>
       </div>
     </div>
   );
@@ -110,15 +112,17 @@ function SectionHeading({
 function Field({
   label,
   required,
+  className = "",
   children,
 }: {
   label: string;
   required?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col gap-2.5">
-      <span className="text-[15px] font-medium text-[#090909]">
+    <div className={`flex min-w-0 flex-1 flex-col gap-2.5 max-md:gap-1.5 ${className}`}>
+      <span className="text-[15px] font-medium text-[#090909] max-md:text-[13px] max-md:text-[#1C2433]">
         {label} {required && <span className="text-[#0053E0]">＊</span>}
       </span>
       {children}
@@ -173,9 +177,12 @@ function CompanionCheckbox({
   onToggle: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5" onClick={(e) => { e.preventDefault(); onToggle(); }}>
+    <label
+      className="flex cursor-pointer items-center gap-2.5 max-md:min-h-11"
+      onClick={(e) => { e.preventDefault(); onToggle(); }}
+    >
       <CheckboxToggle checked={checked} onChange={onToggle} />
-      <span className="text-[15px] text-[#535F71]">{label}</span>
+      <span className="text-[15px] text-[#535F71] max-md:text-sm max-md:text-[#3A4557]">{label}</span>
     </label>
   );
 }
@@ -284,78 +291,76 @@ export default function CustomTripForm({
   return (
     <section
       id="custom-trip-form"
-      className={`mx-auto flex w-full max-w-[1440px] scroll-mt-24 flex-col items-stretch gap-7 px-4 pb-14 sm:px-8 lg:px-[160px] lg:pb-[72px] ${
+      className={`mx-auto flex w-full max-w-[1440px] scroll-mt-24 flex-col items-stretch gap-5 px-4 pb-10 md:gap-7 md:px-8 md:pb-14 lg:px-[160px] lg:pb-[72px] ${
         showHeading ? "pt-8 lg:pt-10" : ""
       }`}
     >
       {showHeading && (
-        <div className="flex w-full flex-col gap-2">
-          <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">
+        <div className="flex w-full flex-col gap-2 max-md:gap-1 max-md:px-1">
+          <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:text-[11px] max-md:tracking-[0.16em]">
             {eyebrow}
           </span>
-          <h2 className="font-serif text-[28px] font-bold text-[#090909] sm:text-[34px]">
+          <h2 className="font-serif text-[28px] font-bold text-[#090909] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
             {title}
           </h2>
-          <p className="text-sm leading-[1.6] text-[#535F71]">{description}</p>
+          <p className="text-sm leading-[1.6] text-[#535F71] max-md:mt-0.5 max-md:text-[13px]">{description}</p>
         </div>
       )}
 
-      <div className="w-full rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)]">
-        <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-0 px-6 py-2 sm:px-8">
+      <div className="w-full rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] max-md:rounded-2xl max-md:border max-md:border-[#E3E8F0] max-md:shadow-[0_8px_24px_rgba(15,40,90,0.06)]">
+        <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-0 px-4 md:px-8 md:py-2">
           {/* Section 01 需求概況 */}
-          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8">
+          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-4 max-md:pb-7 max-md:pt-5">
             <SectionHeading
               icon={<ClipboardListIcon />}
               title="需求概況"
               description="先告訴我們這趟旅程的基本輪廓，目的地尚未確定也可以填寫偏好的方向。"
             />
 
-            <div className="flex flex-col gap-6 sm:flex-row">
-              <div className="flex flex-1 flex-col gap-5">
-                <Field label="目的地" required>
-                  <TextInput name="destination" placeholder="輸入目的地（國家、地區或城市）" required />
-                </Field>
-                <Field label="旅遊天數">
-                  <TextInput name="days" digitsOnly maxLength={3} placeholder="輸入旅遊天數" />
-                </Field>
-              </div>
-              <div className="flex flex-1 flex-col gap-5">
-                <Field label="旅遊性質">
-                  <Dropdown
-                    name="tripNature"
-                    placeholder="選擇旅遊性質"
-                    options={TRAVEL_NATURE_OPTIONS}
-                    value={tripNature}
-                    onChange={setTripNature}
-                  />
-                </Field>
-                <Field label="出發日期">
-                  <input type="hidden" name="departureDate" value={departureDate} />
-                  <DatePicker
-                    mode="single"
-                    value={departureDate}
-                    min={toIsoDate(new Date())}
-                    onChange={setDepartureDate}
-                    triggerClassName="flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0]"
-                  >
-                    <span className={departureDate ? "text-[#090909]" : "text-[#888888]"}>
-                      {departureDate ? formatIsoDate(departureDate) : "選擇出發日期"}
-                    </span>
-                  </DatePicker>
-                </Field>
-              </div>
+            {/* Row-major grid: md+ shows the same two columns as before; phones put destination and
+                trip nature on full rows, days + date side by side. */}
+            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4 md:items-stretch md:gap-x-6 md:gap-y-5">
+              <Field label="目的地" required className="max-md:col-span-2">
+                <TextInput name="destination" placeholder="輸入目的地（國家、地區或城市）" required />
+              </Field>
+              <Field label="旅遊性質" className="max-md:col-span-2">
+                <Dropdown
+                  name="tripNature"
+                  placeholder="選擇旅遊性質"
+                  options={TRAVEL_NATURE_OPTIONS}
+                  value={tripNature}
+                  onChange={setTripNature}
+                />
+              </Field>
+              <Field label="旅遊天數">
+                <TextInput name="days" digitsOnly maxLength={3} placeholder="輸入旅遊天數" />
+              </Field>
+              <Field label="出發日期">
+                <input type="hidden" name="departureDate" value={departureDate} />
+                <DatePicker
+                  mode="single"
+                  value={departureDate}
+                  min={toIsoDate(new Date())}
+                  onChange={setDepartureDate}
+                  triggerClassName="flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0]"
+                >
+                  <span className={`truncate ${departureDate ? "text-[#090909]" : "text-[#888888]"}`}>
+                    {departureDate ? formatIsoDate(departureDate) : "選擇出發日期"}
+                  </span>
+                </DatePicker>
+              </Field>
             </div>
           </div>
 
           {/* Section 02 參加成員 */}
-          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8">
+          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-4 max-md:py-7">
             <SectionHeading
               icon={<UsersIcon />}
               title="參加成員"
               description="了解同行者與預算，有助於安排交通、住宿、步行強度與服務細節。"
             />
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-2 items-end gap-3 md:items-stretch md:gap-6">
               <Field label="大人人數">
                 <TextInput name="adults" digitsOnly maxLength={3} placeholder="輸入人數" />
               </Field>
@@ -364,9 +369,11 @@ export default function CustomTripForm({
               </Field>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <span className="text-[15px] font-medium text-[#090909]">同行成員需求</span>
-              <div className="flex flex-wrap gap-7">
+            <div className="flex flex-col gap-3 max-md:gap-1">
+              <span className="text-[15px] font-medium text-[#090909] max-md:text-[13px] max-md:text-[#1C2433]">
+                同行成員需求
+              </span>
+              <div className="flex flex-wrap gap-7 max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-0">
                 {COMPANION_NEEDS.map((need) => (
                   <CompanionCheckbox
                     key={need}
@@ -378,7 +385,7 @@ export default function CustomTripForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <Field label="每人預算">
                 <Dropdown
                   name="budget"
@@ -388,9 +395,11 @@ export default function CustomTripForm({
                   onChange={setBudget}
                 />
               </Field>
-              <div className="flex flex-1 flex-col gap-2.5">
-                <span className="text-[15px] font-medium text-[#090909]">機票包含方式</span>
-                <div className="flex h-12 items-center gap-4">
+              <div className="flex flex-1 flex-col gap-2.5 max-md:gap-1">
+                <span className="text-[15px] font-medium text-[#090909] max-md:text-[13px] max-md:text-[#1C2433]">
+                  機票包含方式
+                </span>
+                <div className="flex h-12 items-center gap-4 max-md:h-auto max-md:gap-6">
                   <CompanionCheckbox
                     label="含機票"
                     checked={includesFlight === "with"}
@@ -417,14 +426,14 @@ export default function CustomTripForm({
           </div>
 
           {/* Section 03 聯絡資訊 */}
-          <div className="flex flex-col gap-6 py-8">
+          <div className="flex flex-col gap-6 py-8 max-md:gap-4 max-md:pb-5 max-md:pt-7">
             <SectionHeading
               icon={<PhoneIcon />}
               title="聯絡資訊"
               description="留下方便聯絡的方式，顧問會先確認需求，再提供初步方向與後續建議。"
             />
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <Field label="姓名" required>
                 <TextInput name="name" placeholder="輸入聯絡人姓名" required />
               </Field>
@@ -433,14 +442,14 @@ export default function CustomTripForm({
               </Field>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5">
+            <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:items-start max-md:gap-2 max-md:rounded-[10px]">
               <LightbulbIcon />
-              <span className="text-[13px] text-[#535F71]">
+              <span className="text-[13px] text-[#535F71] max-md:leading-[1.6] max-md:text-[#3A4557]">
                 請至少填寫下方一項（建議皆填，方便傳送行程企劃及快速確認細節）
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <Field label="聯絡電話" required>
                 <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
               </Field>
@@ -449,7 +458,7 @@ export default function CustomTripForm({
               </Field>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <Field label="公司行號">
                 <TextInput name="company" placeholder="輸入公司行號" />
               </Field>
@@ -480,7 +489,7 @@ export default function CustomTripForm({
             <button
               type="submit"
               disabled={!agreed || isSubmitting}
-              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2]"
+              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:h-[54px] max-md:font-bold"
             >
               {isSubmitting ? "送出中…" : "立即送出需求單"}
             </button>

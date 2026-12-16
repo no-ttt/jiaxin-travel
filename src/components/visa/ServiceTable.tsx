@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import ServiceDetailDrawer from "./ServiceDetailDrawer";
+import ServiceDetailPanels, { QuickFact } from "./ServiceDetailPanels";
 import type { VisaServiceDetail } from "@/lib/api/types/cms";
 
 export type ServiceRow = {
@@ -18,42 +19,49 @@ export type ServiceRow = {
 type ServiceTableProps = {
   columns: [string, string, string, string, string];
   rows: ServiceRow[];
+  /**
+   * Phone layout (the table is desktop/tablet only): `cards` open their details inline (護照代辦);
+   * `list` is a compact list whose rows open the full-screen detail drawer (熱門國家簽證).
+   */
+  mobileLayout?: "cards" | "list";
 };
 
-export default function ServiceTable({ columns, rows }: ServiceTableProps) {
+export default function ServiceTable({ columns, rows, mobileLayout = "cards" }: ServiceTableProps) {
   const [itemLabel, validityLabel, durationLabel, feeLabel, detailLabel] = columns;
   const [selectedRow, setSelectedRow] = useState<ServiceRow | null>(null);
 
   return (
     <>
-      {/* Phones: one card per row (the table's fixed columns don't fit). */}
-      <div className="flex flex-col gap-3 md:hidden">
-        {rows.map((row) => (
-          <div key={row.id} className="flex flex-col gap-3 rounded-[18px] border border-[#E0E3E8] bg-white p-4">
-            <p className="text-[15px] font-medium leading-[1.45em] text-[#090909]">{row.item}</p>
-            <dl className="grid grid-cols-3 gap-2 rounded-xl bg-[#F6F8FC] p-3 text-center">
-              {[
-                [validityLabel, row.validity],
-                [durationLabel, row.duration],
-                [feeLabel, row.fee],
-              ].map(([label, value]) => (
-                <div key={label} className="flex flex-col gap-1">
-                  <dt className="text-xs text-[#535F71]">{label}</dt>
-                  <dd className="text-sm font-medium text-[#090909]">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <button
-              type="button"
-              onClick={() => setSelectedRow(row)}
-              className="flex h-[38px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C3C6D6] bg-white text-[13px] font-medium text-[#0053E0] hover:bg-[#F5F8FF]"
-            >
-              查看詳情
-              <Image src="/images/chevron-right-icon.svg" alt="" width={16} height={16} />
-            </button>
-          </div>
-        ))}
-      </div>
+      {mobileLayout === "cards" ? (
+        <div className="flex flex-col gap-3 md:hidden">
+          {rows.map((row) => (
+            <ServiceCard key={row.id} row={row} />
+          ))}
+        </div>
+      ) : (
+        <ul className="flex flex-col overflow-hidden rounded-2xl border border-[#E3E8F0] bg-white md:hidden">
+          {rows.map((row) => (
+            <li key={row.id} className="border-b border-[#EEF1F6] last:border-b-0">
+              <button
+                type="button"
+                onClick={() => setSelectedRow(row)}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-[15px] font-bold leading-[1.45] text-[#1C2433]">{row.item}</span>
+                  {/* inline-block parts: a narrow screen wraps between them, not mid-word. */}
+                  <span className="text-xs leading-[1.5] text-[#5B6577]">
+                    <span className="inline-block">效期 {row.validity}・</span>
+                    <span className="inline-block">辦理天數 {row.duration}・</span>
+                    <span className="inline-block font-medium text-[#0053E0]">{row.fee}</span>
+                  </span>
+                </span>
+                <ChevronIcon direction="right" color="#8A94A6" size={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="hidden w-full overflow-x-auto rounded-[18px] border border-[#E0E3E8] bg-white md:block">
         <div className="min-w-[880px]">
@@ -91,5 +99,101 @@ export default function ServiceTable({ columns, rows }: ServiceTableProps) {
 
       <ServiceDetailDrawer row={selectedRow} onClose={() => setSelectedRow(null)} />
     </>
+  );
+}
+
+/** Phone card: the key facts, and 查看詳情 expands the full details in place (收合詳情 folds them). */
+function ServiceCard({ row }: { row: ServiceRow }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const detailId = useId();
+
+  const toggle = () => {
+    setIsExpanded((open) => !open);
+    // Folding a long card from its bottom button: bring the card's top back into view.
+    const card = cardRef.current;
+    if (isExpanded && card && card.getBoundingClientRect().top < 0) {
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      className={`scroll-mt-[calc(var(--header-height)+12px)] overflow-hidden rounded-2xl border bg-white ${
+        isExpanded ? "border-[#0053E0] shadow-[0_8px_24px_rgba(0,83,224,0.10)]" : "border-[#E3E8F0]"
+      }`}
+    >
+      {isExpanded ? (
+        <div className="flex flex-col gap-3 px-4 pt-4">
+          <span className="text-[11px] font-semibold tracking-[0.16em] text-[#0053E0]">
+            {row.kind === "passport" ? "PASSPORT SERVICE" : "VISA SERVICE"}
+          </span>
+          <h3 className="-mt-1.5 font-serif text-lg font-bold leading-[1.4] text-[#0B1E3F]">{row.item}</h3>
+          <div className="grid grid-cols-3 gap-2">
+            <QuickFact label="辦理天數" value={row.duration} />
+            <QuickFact label="代辦費用" value={row.fee} isAccent />
+            <QuickFact label="證件效期" value={row.validity} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 px-4 pb-3.5 pt-4">
+          <h3 className="text-[15px] font-bold leading-[1.45] text-[#1C2433]">{row.item}</h3>
+          <dl className="grid grid-cols-3 gap-2">
+            {[
+              { label: "辦理天數", value: row.duration },
+              { label: "代辦費用", value: row.fee, isAccent: true },
+              { label: "證件效期", value: row.validity },
+            ].map(({ label, value, isAccent }) => (
+              <div key={label} className="flex min-w-0 flex-col gap-0.5">
+                <dt className="text-[11px] text-[#5B6577]">{label}</dt>
+                <dd className={isAccent ? "text-[15px] font-bold text-[#0053E0]" : "text-sm font-bold text-[#1C2433]"}>
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {isExpanded && (
+        <div id={detailId} className="flex flex-col gap-3.5 px-4 pt-4">
+          <ServiceDetailPanels row={row} nested />
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? detailId : undefined}
+        className={`flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[#E6EBF2] bg-white text-sm font-medium text-[#0053E0] ${
+          isExpanded ? "mt-3 h-12" : "h-11"
+        }`}
+      >
+        {isExpanded ? "收合詳情" : "查看詳情"}
+        <ChevronIcon direction={isExpanded ? "up" : "down"} color="#0053E0" size={16} />
+      </button>
+    </article>
+  );
+}
+
+function ChevronIcon({ direction, color, size }: { direction: "up" | "down" | "right"; color: string; size: number }) {
+  const path = { up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", right: "M9 6l6 6-6 6" }[direction];
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      <path d={path} />
+    </svg>
   );
 }

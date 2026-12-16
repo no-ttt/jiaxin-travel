@@ -13,6 +13,13 @@ import Dropdown from "@/components/ui/Dropdown";
 
 const TIME_SLOTS = ["上午（09:00-12:00）", "下午（13:00-17:00）", "晚上（18:00-20:00）"];
 
+/**
+ * Phones (design「Inquiry」) field look. Text is 16px rather than the design's 15px: iOS Safari
+ * zooms the page into any focused field with smaller text.
+ */
+const MOBILE_FIELD_CLASS =
+  "max-md:border-[#DCE3EE] max-md:bg-[#FAFBFD] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-[#8A94A6]";
+
 function PhoneIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -102,32 +109,33 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
   };
 
   return (
+    // Phones (design「Inquiry」): one column, cards on a light background.
     <div
-      className="flex flex-col gap-7 px-4 py-14 sm:px-8 lg:px-[160px] lg:py-[72px]"
+      className="flex flex-col gap-7 px-4 py-14 md:px-8 lg:px-[160px] lg:py-[72px] max-md:gap-5 max-md:pb-10 max-md:pt-7"
       style={{
         background:
           "linear-gradient(90deg, rgba(237, 250, 251, 0.5) 0%, rgba(252, 251, 249, 0.5) 52%, rgba(244, 249, 255, 0.5) 100%), #FAFAFA",
       }}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 max-md:px-1">
         <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">CONTACT US</span>
-        <h1 className="font-serif text-[34px] font-bold text-[#090909]">立即洽詢</h1>
-        <p className="text-[15px] leading-[1.6] text-[#535F71]">
+        <h1 className="font-serif text-[34px] font-bold text-[#090909] max-md:text-[28px] max-md:leading-[1.3] max-md:text-[#0B1E3F]">立即洽詢</h1>
+        <p className="text-[15px] leading-[1.6] text-[#535F71] max-md:text-[#4A5568]">
           請留下您的聯絡方式，我們將盡快為您安排行程諮詢。
         </p>
       </div>
 
       {trip && (
-        <div className="flex flex-col items-stretch gap-4 rounded-xl bg-white p-4 shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] sm:flex-row sm:items-center">
-          <div className="relative h-[120px] w-full shrink-0 overflow-hidden rounded-[10px] sm:h-[120px] sm:w-[170px]">
+        <div className="flex flex-col items-stretch gap-4 rounded-xl bg-white p-4 shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] md:flex-row md:items-center max-md:gap-3 max-md:rounded-[14px] max-md:shadow-[0_12px_32px_rgba(20,41,71,0.10)]">
+          <div className="relative h-[120px] w-full shrink-0 overflow-hidden rounded-[10px] md:h-[120px] md:w-[170px]">
             <Image src={trip.heroImage} alt={trip.title} fill className="object-cover" />
           </div>
           <div className="flex flex-1 flex-col gap-1">
             <span className="text-xs font-medium text-[#535F71]">您諮詢的行程</span>
-            <span className="font-serif text-lg font-semibold leading-[1.4] text-[#090909]">
+            <span className="font-serif text-lg font-semibold leading-[1.4] text-[#090909] max-md:text-[17px] max-md:text-[#0B1E3F]">
               {trip.title}
             </span>
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-[#535F71]">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-[#535F71] max-md:gap-x-2 max-md:gap-y-0.5 max-md:leading-[1.7] max-md:text-[#4A5568]">
               <span>{trip.startDate}出發</span>
               <span className="text-[#E0E3E8]">｜</span>
               <span>團號 {trip.groupCode}</span>
@@ -140,21 +148,21 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
         </div>
       )}
 
-      <div className="rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)]">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6 px-6 py-8 sm:px-8">
+      <div className="rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] max-md:rounded-[22px] max-md:shadow-[0_12px_32px_rgba(20,41,71,0.10)]">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6 px-6 py-8 md:px-8 max-md:gap-[22px] max-md:px-5 max-md:py-6">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#DBE8FF]">
               <PhoneIcon />
             </div>
             <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-bold text-[#090909]">聯絡資訊</h2>
-              <p className="text-sm leading-[1.55] text-[#535F71]">
+              <h2 className="text-xl font-bold text-[#090909] max-md:leading-[1.4] max-md:text-[#0B1E3F]">聯絡資訊</h2>
+              <p className="text-sm leading-[1.55] text-[#535F71] max-md:text-[#4A5568]">
                 留下方便聯絡的方式，顧問會先確認需求，再提供初步方向與後續建議。
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-[22px]">
             <Field label="姓名" required>
               <TextInput name="name" placeholder="輸入聯絡人姓名" required />
             </Field>
@@ -163,14 +171,16 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
             </Field>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5">
-            <LightbulbIcon />
-            <span className="text-[13px] text-[#535F71]">
+          <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:items-start max-md:gap-2 max-md:rounded-[10px]">
+            <span className="flex shrink-0 max-md:mt-0.5">
+              <LightbulbIcon />
+            </span>
+            <span className="text-[13px] text-[#535F71] max-md:leading-[1.5] max-md:text-[#3A4557]">
               請至少填寫下方一項（建議皆填，方便傳送行程企劃及快速確認細節）
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-[22px]">
             <Field label="聯絡電話" required>
               <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
             </Field>
@@ -179,7 +189,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
             </Field>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-[22px]">
             <Field label="公司行號">
               <TextInput name="company" placeholder="輸入公司行號" />
             </Field>
@@ -200,7 +210,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
               maxLength={300}
               placeholder="其他備註（300 字以內）"
               rows={5}
-              className="w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none"
+              className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6]`}
             />
           </Field>
 
@@ -220,7 +230,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
           <button
             type="submit"
             disabled={!agreed || isSubmitting}
-            className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2]"
+            className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:font-bold"
           >
             {isSubmitting ? "送出中…" : "提交"}
           </button>
@@ -267,7 +277,7 @@ function TextInput({
       type={type}
       placeholder={placeholder}
       required={required}
-      className="h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none"
+      className={`h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
     />
   );
 }

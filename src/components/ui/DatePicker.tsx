@@ -9,6 +9,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
  *
  * The trigger is the caller's (each page styles its own field); pass its content as `children` and
  * its classes as `triggerClassName`.
+ *
+ * Phones (< 768px): the calendar opens as a bottom sheet over a dimmed page instead (the `max-md:`
+ * classes override the popover position set below), with 44px tap targets.
  */
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
@@ -165,15 +168,24 @@ export default function DatePicker(props: DatePickerProps) {
 
       {isOpen && (
         <div
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-[69] bg-[rgba(11,30,63,0.45)] md:hidden"
+        />
+      )}
+
+      {isOpen && (
+        <div
           ref={panelRef}
           style={panelStyle}
-          className="fixed z-50 flex flex-col gap-3 rounded-xl border border-[#E0E3E8] bg-white p-4 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)]"
+          data-date-picker-panel
+          className="fixed z-50 flex flex-col gap-3 rounded-xl border border-[#E0E3E8] bg-white p-4 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)] max-md:inset-x-0! max-md:top-auto! max-md:bottom-0 max-md:z-[70] max-md:max-h-[calc(100dvh-var(--header-height)-8px)] max-md:w-auto! max-md:overflow-y-auto max-md:rounded-none max-md:rounded-t-2xl max-md:border-0 max-md:px-5 max-md:pb-[calc(16px+env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_24px_rgba(13,20,38,0.16)]"
         >
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => setView((current) => (current === "days" ? "months" : "days"))}
-              className="flex cursor-pointer items-center gap-2 text-base font-bold leading-[1.45] text-[#090909]"
+              className="flex cursor-pointer items-center gap-2 text-base font-bold leading-[1.45] text-[#090909] max-md:min-h-11"
               aria-label="選擇年月"
             >
               {view === "days" ? `${year}年${monthIndex + 1}月` : `${year}年`}
@@ -203,7 +215,7 @@ export default function DatePicker(props: DatePickerProps) {
                     setMonth(new Date(year, i, 1));
                     setView("days");
                   }}
-                  className={`h-10 cursor-pointer rounded-lg text-sm transition ${
+                  className={`h-10 cursor-pointer rounded-lg text-sm transition max-md:h-11 ${
                     i === monthIndex ? "bg-[#0053E0] font-bold text-white" : "text-[#0A0A0C] hover:bg-[#F5F6F8]"
                   }`}
                 >
@@ -235,7 +247,7 @@ export default function DatePicker(props: DatePickerProps) {
                       disabled={isBlocked}
                       onClick={() => pick(iso)}
                       onMouseEnter={() => setHovered(iso)}
-                      className="group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed"
+                      className="group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed max-md:h-11"
                     >
                       {/* Range band: full width between the ends, half width under each end. */}
                       {hasBand && (isBetween || isSelected) && (
@@ -247,7 +259,7 @@ export default function DatePicker(props: DatePickerProps) {
                         />
                       )}
                       <span
-                        className={`relative flex h-8 w-8 items-center justify-center rounded-full transition ${
+                        className={`relative flex h-8 w-8 items-center justify-center rounded-full transition max-md:h-10 max-md:w-10 ${
                           isSelected
                             ? "bg-[#0053E0] font-medium text-white"
                             : isBetween
@@ -274,7 +286,7 @@ export default function DatePicker(props: DatePickerProps) {
                 apply({ from: "", to: "" });
                 setIsOpen(false);
               }}
-              className="cursor-pointer text-sm leading-[1.45] text-[#535F71] hover:text-[#090909]"
+              className="cursor-pointer text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:-ml-3 max-md:min-h-11 max-md:px-3"
             >
               清除
             </button>
@@ -284,7 +296,7 @@ export default function DatePicker(props: DatePickerProps) {
                 apply(draft);
                 setIsOpen(false);
               }}
-              className="cursor-pointer text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8]"
+              className="cursor-pointer text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8] max-md:-mr-3 max-md:min-h-11 max-md:px-3"
             >
               確認
             </button>
@@ -309,7 +321,7 @@ function NavButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8]"
+      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8] max-md:h-11 max-md:w-11"
     >
       <Chevron direction={direction} />
     </button>

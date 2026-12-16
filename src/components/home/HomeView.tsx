@@ -6,7 +6,7 @@ import Banner, { type BannerSlide } from "@/components/Banner";
 import Sidebar from "@/components/Sidebar";
 import VideoLayout, { resolveVideoUrl, type VideoItem } from "@/components/VideoLayout";
 import PopularSearch from "@/components/PopularSearch";
-import TourCarousel, { type Tour } from "@/components/TourCarousel";
+import TourCarousel, { type MobileLayout, type Tour } from "@/components/TourCarousel";
 import OurStandards, { type Standard } from "@/components/OurStandards";
 import TestimonialCarousel, { type Testimonial } from "@/components/TestimonialCarousel";
 import Footer from "@/components/Footer";
@@ -22,6 +22,16 @@ function mediaUrl(media: PublicMedia | null, variant?: "hero" | "card" | "thumb"
 /** 「查看更多」 target per featured section key; per the design only 保證出團 has one. */
 const MORE_HREF: Record<string, string> = {
   guaranteed: "/collections/guaranteed",
+};
+
+/** Phone layout per featured section (mobile design): 保證出團 is a list, the rest scroll sideways. */
+const MOBILE_LAYOUT: Record<string, MobileLayout> = {
+  guaranteed: "list",
+};
+
+/** Phone-only section background (mobile design): 嘉新主推 sits on the light blue band. */
+const MOBILE_SECTION_CLASS: Record<string, string> = {
+  premium: "max-md:mt-6 max-md:bg-[#F3F6FB]",
 };
 
 function toTour(trip: HomepageTripCard): Tour {
@@ -109,11 +119,17 @@ export default function HomeView({
         ) : (
           <>
             <Banner slides={banners} />
-            <section className="mx-4 my-12 flex flex-col gap-20 sm:mx-8 lg:mx-[120px]">
-              <div className="flex flex-col gap-4">
-                <span className="text-[13px] font-medium leading-[1.45] tracking-[0.0923em] text-[#0053E0]">
+            {/* Phones: sections run edge to edge and set their own 20px insets (mobile design). */}
+            <section className="mx-4 my-12 flex flex-col gap-20 max-md:mx-0 max-md:my-0 max-md:gap-0 md:mx-8 lg:mx-[120px]">
+              <div className="flex flex-col gap-4 max-md:gap-3.5 max-md:pb-2 max-md:pt-7">
+                <span className="text-[13px] font-medium leading-[1.45] tracking-[0.0923em] text-[#0053E0] max-md:hidden">
                   TRAVEL STORIES / 旅程影像
                 </span>
+                {/* Phones split the same label into an eyebrow and a serif title, like the other sections. */}
+                <div className="flex flex-col gap-1 px-5 md:hidden">
+                  <span className="text-[11px] font-semibold tracking-[0.16em] text-[#0053E0]">TRAVEL STORIES</span>
+                  <h2 className="font-serif text-[22px] font-bold leading-[1.35] text-[#0B1E3F]">旅程影像</h2>
+                </div>
                 <VideoLayout videos={videos} />
               </div>
               <PopularSearch keywords={homepage.quick_keywords} />
@@ -124,6 +140,8 @@ export default function HomeView({
                   title={section.title}
                   tours={section.trips.map(toTour)}
                   moreHref={MORE_HREF[section.key]}
+                  mobileLayout={MOBILE_LAYOUT[section.key]}
+                  className={MOBILE_SECTION_CLASS[section.key]}
                 />
               ))}
             </section>

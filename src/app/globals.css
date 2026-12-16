@@ -14,6 +14,28 @@
   --header-height: 76px;
 }
 
+/*
+ * 手機版（< 768px）。Header 掛載後會用實際高度覆寫 --header-height；這裡是伺服器渲染時的初始值。
+ * --floating-offset：頁面有底部固定列（加 data-mobile-bottom-bar 屬性）時，浮動 LINE 按鈕往上推到固定列上方。
+ */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 60px;
+  }
+  body:has([data-mobile-bottom-bar]) {
+    --floating-offset: 76px;
+  }
+  /* 全螢幕選單、日期選擇器（底部彈出）開啟時鎖住背景捲動。
+     只鎖 html：body 也設 overflow 會變成自己的捲動容器，sticky 頁首就會跟著捲走。 */
+  html:has(#site-menu[data-open], [data-date-picker-panel]) {
+    overflow: hidden;
+  }
+  /* 日期選擇器、下拉選單展開時先收起浮動 LINE 按鈕，免得蓋住「確認」或選項 */
+  body:has([data-date-picker-panel], [data-dropdown-list]) [data-floating-line] {
+    display: none;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -34,6 +56,10 @@ body {
   /* Admin-entered text can hold long unbroken strings (URLs, pasted English, &nbsp; runs):
      let them wrap instead of pushing cards and the page wider. CJK text is unaffected. */
   overflow-wrap: anywhere;
+  /* viewport-fit=cover (layout.tsx) lets fixed bars use env(safe-area-inset-bottom); keep the page
+     clear of the notch in landscape. 0 everywhere else, so nothing moves on desktop. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /*

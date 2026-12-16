@@ -15,6 +15,8 @@ export type JourneyVisual = {
 export type JourneyAlbumPhoto = JourneyVisual & {
   key: string;
   caption: string;
+  /** Small preview for the phone thumbnail strip (falls back to the full image／poster). */
+  thumbUrl: string | null;
 };
 
 export type JourneyStory = {
@@ -59,6 +61,14 @@ export function toStories(list: PublicJourneyList | null): JourneyStory[] {
 export function toAlbumPhotos(album: Album | undefined): JourneyAlbumPhoto[] {
   return (album?.items ?? []).flatMap((item, i) => {
     const visual = toVisual(item.media, "hero");
-    return visual ? [{ ...visual, key: item.id ?? `${item.media?.id ?? item.media_id}-${i}`, caption: item.caption ?? "" }] : [];
+    if (!visual) return [];
+    return [
+      {
+        ...visual,
+        key: item.id ?? `${item.media?.id ?? item.media_id}-${i}`,
+        caption: item.caption ?? "",
+        thumbUrl: item.media?.variants.thumb ?? visual.imageUrl,
+      },
+    ];
   });
 }

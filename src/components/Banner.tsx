@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,11 @@ export type BannerSlide = {
 
 const AUTOPLAY_INTERVAL = 6000;
 const TAB_TRANSITION_DURATION = 400;
+/** Horizontal travel (px) that counts as a swipe on the hero (phones have no arrow buttons). */
+const SWIPE_THRESHOLD = 40;
+
+/** 1 → "01" for the phone hero's 「01 / 04」 counter. */
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 type SearchTab = {
   id: string;
@@ -111,9 +116,31 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
     return () => clearInterval(timer);
   }, [goToNext, activeIndex, slides.length]);
 
+  // Touch swipe (phones hide the arrows); a mostly vertical drag is left to page scrolling.
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || slides.length < 2) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) goToNext();
+    else goToPrev();
+  };
+
   return (
     <section className="relative">
-      <div className="relative h-[520px] w-full overflow-hidden sm:h-[560px] lg:h-[640px]">
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative h-[520px] w-full overflow-hidden max-md:h-[420px] md:h-[560px] lg:h-[640px]"
+      >
         {slides.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#E0E3E8] text-sm text-[#94969C]">
             尚無 Banner 資料
@@ -140,13 +167,18 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                 無 Banner 圖片
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-tr from-[rgba(15,28,54,0.55)] via-[rgba(15,28,54,0.25)] to-transparent" />
-            <div className="absolute inset-x-0 bottom-32 px-6 sm:bottom-28 sm:px-12 lg:bottom-36 lg:px-[170px]">
+            <div className="absolute inset-0 bg-gradient-to-tr from-[rgba(15,28,54,0.55)] via-[rgba(15,28,54,0.25)] to-transparent max-md:bg-[linear-gradient(180deg,rgba(6,18,42,0)_30%,rgba(6,18,42,0.74)_100%)]" />
+            <div className="absolute inset-x-0 bottom-32 px-6 max-md:bottom-[70px] max-md:px-5 md:bottom-28 md:px-12 lg:bottom-36 lg:px-[170px]">
               <div className="max-w-[840px]">
-                <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white sm:text-4xl lg:text-[52px]">
+                {slides.length > 1 && (
+                  <p className="mb-2 text-[11px] font-semibold tracking-[0.18em] text-white md:hidden">
+                    {pad2(index + 1)} / {pad2(slides.length)}
+                  </p>
+                )}
+                <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white max-md:line-clamp-3 max-md:break-keep max-md:text-[26px] max-md:leading-[1.35] max-md:tracking-normal max-md:[text-wrap:balance] md:text-4xl lg:text-[52px]">
                   {slide.title}
                 </h1>
-                <p className="mt-3 max-w-[620px] text-sm text-white/95 sm:text-base lg:text-lg">
+                <p className="mt-3 max-w-[620px] text-sm text-white/95 max-md:mt-2 max-md:line-clamp-2 max-md:leading-[1.6] max-md:text-white md:text-base lg:text-lg">
                   {slide.subtitle}
                 </p>
               </div>
@@ -170,7 +202,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goToPrev}
               aria-label="上一張"
-              className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:bg-white sm:left-8"
+              className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:bg-white max-md:hidden sm:left-8"
             >
               <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
                 <path d="M22 14L16 20L22 26" stroke="#042B7B" strokeWidth="2" strokeLinecap="round" />
@@ -180,22 +212,23 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
               type="button"
               onClick={goToNext}
               aria-label="下一張"
-              className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:bg-white sm:right-8"
+              className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:bg-white max-md:hidden sm:right-8"
             >
               <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true">
                 <path d="M18 14L24 20L18 26" stroke="#042B7B" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
 
-            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+            {/* Phones: thin bars at the bottom left (design); a taller invisible hit area keeps them tappable. */}
+            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2 max-md:bottom-[54px] max-md:left-5 max-md:translate-x-0 max-md:gap-1.5">
               {slides.map((slide, index) => (
                 <button
                   key={slide.id}
                   type="button"
                   aria-label={`前往第 ${index + 1} 張輪播圖`}
                   onClick={() => setActiveIndex(index)}
-                  className={`h-2 cursor-pointer rounded-full transition-all ${
-                    index === activeIndex ? "w-6 bg-white" : "w-2 bg-white/50"
+                  className={`h-2 cursor-pointer rounded-full transition-all max-md:relative max-md:h-[3px] max-md:after:absolute max-md:after:-inset-x-[3px] max-md:after:-inset-y-5 max-md:after:content-[''] ${
+                    index === activeIndex ? "w-6 bg-white max-md:w-[22px]" : "w-2 bg-white/50 max-md:w-2.5"
                   }`}
                 />
               ))}
@@ -204,9 +237,10 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
         )}
       </div>
 
-      <div className="relative z-10 mx-4 -mt-8 rounded-3xl bg-white shadow-[0px_12px_40px_-12px_rgba(24,72,150,0.1)] sm:mx-8 sm:-mt-14 lg:mx-[120px] lg:-mt-14">
-        {/* Tabs share the row evenly (3 per row on phones, all 6 in one row from sm). */}
-        <div className="grid grid-cols-3 overflow-hidden rounded-t-3xl border-b border-slate-200 bg-slate-50 sm:grid-cols-6">
+      <div className="relative z-10 mx-4 -mt-8 rounded-3xl bg-white shadow-[0px_12px_40px_-12px_rgba(24,72,150,0.1)] max-md:-mt-10 max-md:flex max-md:flex-col max-md:gap-3 max-md:rounded-2xl max-md:p-4 max-md:shadow-[0_10px_30px_rgba(15,40,90,0.14)] md:mx-8 md:-mt-14 lg:mx-[120px] lg:-mt-14">
+        {/* Tabs share the row evenly (all 6 in one row from md); phones get a row of pills that
+            scrolls sideways (the py／-my leaves room for the pills' taller tap area). */}
+        <div className="grid grid-cols-3 overflow-hidden rounded-t-3xl border-b border-slate-200 bg-slate-50 max-md:-my-[5px] max-md:flex max-md:gap-1.5 max-md:overflow-x-auto max-md:rounded-none max-md:border-b-0 max-md:bg-transparent max-md:py-[5px] max-md:[scrollbar-width:none] md:grid-cols-6 max-md:[&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => {
             const isActive = tab.id === activeTab.id;
             return (
@@ -214,10 +248,10 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabClick(tab.id)}
-                className={`min-w-0 cursor-pointer whitespace-nowrap px-2 py-3 text-center text-sm font-medium tracking-[0.0938em] sm:py-4 sm:text-base ${
+                className={`min-w-0 cursor-pointer whitespace-nowrap px-2 py-3 text-center text-sm font-medium tracking-[0.0938em] max-md:relative max-md:h-[34px] max-md:shrink-0 max-md:rounded-full max-md:px-3.5 max-md:py-0 max-md:text-[13px] max-md:tracking-normal max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-[5px] max-md:after:content-[''] md:py-4 md:text-base ${
                   isActive
-                    ? "border-b-[3px] border-[#0053E0] bg-[#ECF1FA] font-bold text-[#002366]"
-                    : "text-slate-500 hover:text-slate-700"
+                    ? "border-b-[3px] border-[#0053E0] bg-[#ECF1FA] font-bold text-[#002366] max-md:border-0 max-md:bg-[#0053E0] max-md:text-white"
+                    : "text-slate-500 hover:text-slate-700 max-md:border max-md:border-[#DCE3EE] max-md:bg-white max-md:font-normal max-md:text-[#3A4557]"
                 }`}
               >
                 {tab.label}
@@ -277,9 +311,9 @@ function SearchPanel({
     });
 
   return (
-    <div className="flex flex-col gap-8 rounded-b-3xl px-6 py-8 sm:px-12">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-        <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8 rounded-b-3xl px-6 py-8 max-md:gap-3 max-md:rounded-none max-md:p-0 md:px-12">
+      <div className="grid grid-cols-1 gap-8 max-md:gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-4 max-md:gap-3">
           <SearchField
             label="地區／目的地"
             placeholder="輸入目的地（國家、地區或城市）"
@@ -305,8 +339,8 @@ function SearchPanel({
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-4 max-md:gap-3">
+          <div className={SEARCH_ROW_CLASS}>
             <span className={SEARCH_LABEL_CLASS}>出發日期區間</span>
             <DatePicker
               mode="range"
@@ -318,18 +352,18 @@ function SearchPanel({
                 setDateFrom(from);
                 setDateTo(to);
               }}
-              triggerClassName="flex w-full cursor-pointer items-center rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm data-[open]:border-[#0053E0]"
+              triggerClassName="flex w-full cursor-pointer items-center rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm max-md:h-11 max-md:border-[#DCE3EE] max-md:bg-[#F7F9FC] max-md:px-3 max-md:py-0 max-md:text-base data-[open]:border-[#0053E0]"
             >
-              <span className={`truncate ${dateFrom ? "text-slate-700" : "text-[#888888]"}`}>
+              <span className={`truncate ${dateFrom ? "text-slate-700" : "text-[#888888] max-md:text-[#8A94A6]"}`}>
                 {dateFrom
                   ? `${formatIsoDate(dateFrom)} – ${dateTo ? formatIsoDate(dateTo) : ""}`
                   : "選擇出發日期區間"}
               </span>
             </DatePicker>
           </div>
-          <div className="flex items-center gap-4">
+          <div className={SEARCH_ROW_CLASS}>
             <span className={SEARCH_LABEL_CLASS}>旅行天數</span>
-            <div className="min-w-0 flex-1">
+            <div className={DROPDOWN_BOX_CLASS}>
               <Dropdown
                 placeholder="選擇天數"
                 options={DURATION_OPTIONS}
@@ -344,9 +378,9 @@ function SearchPanel({
       <button
         type="button"
         onClick={handleSearch}
-        className="flex h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] text-lg font-bold uppercase tracking-wide text-white transition hover:bg-[#0044b8]"
+        className="flex h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] text-lg font-bold uppercase tracking-wide text-white transition hover:bg-[#0044b8] max-md:gap-2 max-md:text-base max-md:tracking-normal"
       >
-        <Image src="/images/search-icon.svg" alt="" width={24} height={24} />
+        <Image src="/images/search-icon.svg" alt="" width={24} height={24} className="max-md:h-[18px] max-md:w-[18px]" />
         搜尋行程
       </button>
     </div>
@@ -372,7 +406,7 @@ function ServicePanel({
     /^https?:\/\//.test(href) ? window.open(href, "_blank", "noopener,noreferrer") : router.push(href);
 
   return (
-    <div className="flex flex-col items-center justify-center gap-6 rounded-b-3xl px-6 py-8 sm:px-12">
+    <div className="flex flex-col items-center justify-center gap-6 rounded-b-3xl px-6 py-8 max-md:gap-4 max-md:rounded-none max-md:px-0 max-md:pb-0 max-md:pt-1 md:px-12">
       <div className="flex w-full items-center justify-center gap-4 sm:gap-6">
         <Image
           src={icon}
@@ -398,8 +432,15 @@ function ServicePanel({
   );
 }
 
+/** Label beside its field; phones stack the label above the field (design). */
+const SEARCH_ROW_CLASS = "flex items-center gap-4 max-md:flex-col max-md:items-stretch max-md:gap-1.5";
+
 const SEARCH_LABEL_CLASS =
-  "w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 sm:w-28";
+  "w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 max-md:w-auto max-md:text-xs max-md:tracking-normal max-md:text-[#5B6577] md:w-28";
+
+/** Wraps a Dropdown; on phones its button matches the 44px, 16px-text fields. */
+const DROPDOWN_BOX_CLASS =
+  "min-w-0 flex-1 max-md:[&>div>button]:h-11 max-md:[&>div>button]:rounded-[10px] max-md:[&>div>button]:bg-[#F7F9FC] max-md:[&>div>button]:px-3 max-md:[&>div>button]:text-base";
 
 const DURATION_OPTIONS = FILTER_SECTIONS.find((section) => section.id === "duration")?.options ?? [];
 
@@ -416,9 +457,9 @@ function ThemeDropdownField({
   const category = themes.find((theme) => theme.id === value)?.name ?? "";
 
   return (
-    <div className="flex items-center gap-4">
+    <div className={SEARCH_ROW_CLASS}>
       <span className={SEARCH_LABEL_CLASS}>關鍵字</span>
-      <div className="min-w-0 flex-1">
+      <div className={DROPDOWN_BOX_CLASS}>
         <Dropdown
           placeholder="選擇主題分類"
           options={themes.map((theme) => theme.name)}
@@ -444,7 +485,7 @@ function SearchField({
   onChange?: (value: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className={SEARCH_ROW_CLASS}>
       <span className={SEARCH_LABEL_CLASS}>{label}</span>
       <input
         type="text"
@@ -452,10 +493,11 @@ function SearchField({
         disabled={disabled}
         value={value}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-        className={`min-w-0 flex-1 rounded-[10px] border px-4 py-3 text-sm focus:outline-none ${
+        // Phones: 44px tall; 16px text so iOS Safari doesn't zoom in on focus.
+        className={`min-w-0 flex-1 rounded-[10px] border px-4 py-3 text-sm focus:outline-none max-md:h-11 max-md:flex-none max-md:px-3 max-md:py-0 max-md:text-base ${
           disabled
             ? "cursor-not-allowed border-[#D9DADD] bg-[#EAEBED] text-[#94969C] placeholder:text-[#94969C]"
-            : "border-slate-200 bg-slate-50 text-slate-700 placeholder:text-[#888888] focus:border-[#0053E0]"
+            : "border-slate-200 bg-slate-50 text-slate-700 placeholder:text-[#888888] focus:border-[#0053E0] max-md:border-[#DCE3EE] max-md:bg-[#F7F9FC] max-md:placeholder:text-[#8A94A6]"
         }`}
       />
     </div>

@@ -10,25 +10,58 @@ const LEGEND: { type: StopType; label: string; icon: string }[] = [
   { type: "pass", label: "行車經過", icon: "/images/trip-detail/legend-pass.svg" },
 ];
 
-/** Design: 16px label in a white chip (2px 4px padding, 48px text box) — shared by 餐食 and 住宿. */
-function InfoLabel({ children }: { children: string }) {
+/** DayPlan.weekday is "Mon"…; phones show the date as 04/21（三）(design「TripDetail」). */
+const ZH_WEEKDAY: Record<string, string> = { Sun: "日", Mon: "一", Tue: "二", Wed: "三", Thu: "四", Fri: "五", Sat: "六" };
+
+/**
+ * Design: 16px label in a white chip (2px 4px padding, 48px text box) — shared by 餐食 and 住宿.
+ * Phones drop the chip: `mobileTextClass` styles the bare label.
+ */
+function InfoLabel({ children, mobileTextClass }: { children: string; mobileTextClass: string }) {
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-[10px] border border-[#E0E3E8] bg-white px-1 py-0.5">
-      <span className="w-12 text-center text-base leading-[1.5] tracking-[-0.011em] text-[#535F71]">{children}</span>
+    <span className="flex shrink-0 items-center justify-center rounded-[10px] border border-[#E0E3E8] bg-white px-1 py-0.5 max-md:justify-start max-md:border-0 max-md:bg-transparent max-md:p-0">
+      <span className={`w-12 text-center text-base leading-[1.5] tracking-[-0.011em] text-[#535F71] max-md:w-auto max-md:text-left max-md:tracking-normal ${mobileTextClass}`}>
+        {children}
+      </span>
     </span>
   );
 }
 
+/** Phones: label above the value, three meals in a row (design「TripDetail」). */
 function MealRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <InfoLabel>{label}</InfoLabel>
-      <span className="text-base leading-[1.5] tracking-[-0.011em] text-[#1A1C1E]">{value}</span>
+    <div className="flex items-center gap-3 max-md:min-w-0 max-md:flex-col max-md:items-start max-md:gap-0.5">
+      <InfoLabel mobileTextClass="max-md:text-[11px]">{label}</InfoLabel>
+      <span className="text-base leading-[1.5] tracking-[-0.011em] text-[#1A1C1E] max-md:text-[13px] max-md:font-medium max-md:tracking-normal max-md:text-[#1C2433]">
+        {value}
+      </span>
     </div>
   );
 }
 
-function DayCard({ day }: { day: DayPlan }) {
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={open ? "#0053E0" : "#5B6577"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      className={`shrink-0 ${open ? "rotate-180" : ""}`}
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+/**
+ * One day. Tablet / desktop always show everything; on phones the day is an accordion (header
+ * button toggles the details), as in the design.
+ */
+function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggle: () => void }) {
   // Fields left blank in the admin are left out (no empty「早餐」label); a row with nothing hides.
   const meals = [
     { label: "早餐", value: day.meals.breakfast },
@@ -36,10 +69,49 @@ function DayCard({ day }: { day: DayPlan }) {
     { label: "晚餐", value: day.meals.dinner },
   ].filter((meal) => meal.value.trim());
   const hotels = day.hotelOptions.filter((hotel) => hotel.trim());
+  const detailsId = `day-${day.day}-details`;
+  const zhWeekday = ZH_WEEKDAY[day.weekday];
 
   return (
-    <div id={`day-${day.day}`} className="flex break-inside-avoid scroll-mt-28 flex-col items-stretch bg-white">
-      <div className="flex flex-col gap-3 rounded-[20px] bg-[#ECF1FA] p-5 sm:flex-row">
+    <div
+      id={`day-${day.day}`}
+      className={`flex break-inside-avoid scroll-mt-28 flex-col items-stretch bg-white max-md:scroll-mt-[calc(var(--header-height)+60px)] max-md:overflow-hidden max-md:rounded-[14px] max-md:border ${
+        open ? "max-md:border-[#C9D9F5]" : "max-md:border-[#E3E8F0]"
+      }`}
+    >
+      {/* Phones: accordion header. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={detailsId}
+        onClick={onToggle}
+        className={`flex w-full cursor-pointer items-center gap-3 p-3 text-left text-[#1C2433] md:hidden ${
+          open ? "bg-[#F5F8FE]" : "bg-white"
+        }`}
+      >
+        <span
+          className={`flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] ${
+            open ? "bg-[#0053E0] text-white" : "bg-[#E8F0FE] text-[#0053E0]"
+          }`}
+        >
+          <span className="text-[10px] leading-none tracking-[0.1em]">DAY</span>
+          <span className="text-xl font-bold leading-none">{day.day}</span>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {day.date && (
+            <span className="text-xs text-[#5B6577]">
+              {day.date}
+              {zhWeekday ? `（${zhWeekday}）` : day.weekday && ` ${day.weekday}`}
+            </span>
+          )}
+          <span className="line-clamp-2 text-sm font-bold leading-[1.5]">
+            {day.stops.map((stop) => stop.name).join("・")}
+          </span>
+        </span>
+        <ChevronIcon open={open} />
+      </button>
+
+      <div className="flex flex-col gap-3 rounded-[20px] bg-[#ECF1FA] p-5 sm:flex-row max-md:hidden">
         {/* Design (Figma 2683:6091): 76px badge; date 13px medium, DAY 19px bold, weekday 13px medium gray. */}
         <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-stretch justify-center gap-1 rounded-[14px] bg-[rgba(0,83,224,0.1)] text-center font-['TASA_Orbiter']">
           <span className="text-[13px] font-medium leading-none text-[#002366]">{day.date}</span>
@@ -64,16 +136,23 @@ function DayCard({ day }: { day: DayPlan }) {
         </div>
       </div>
 
-      {/* Design: a 1px line runs down the left of the day's details, from the header to the end. */}
-      <div className="relative">
-        <span aria-hidden="true" className="absolute inset-y-0 left-4 w-px bg-[#002366]" />
-        <div className="flex flex-col gap-5 px-6 py-6 sm:px-10">
+      {/* Design: a 1px line runs down the left of the day's details, from the header to the end.
+          Phones: 行程點 first (dot timeline), then meals and lodging; hidden while the day is
+          collapsed, except when printing (a narrow print page still gets every day). */}
+      <div
+        id={detailsId}
+        className={`relative max-md:flex max-md:flex-col max-md:gap-3.5 max-md:border-t max-md:border-[#E3EBF8] max-md:p-4 ${
+          open ? "" : "max-md:not-print:hidden!"
+        }`}
+      >
+        <span aria-hidden="true" className="absolute inset-y-0 left-4 w-px bg-[#002366] max-md:hidden" />
+        <div className="flex flex-col gap-5 px-6 py-6 md:px-10 max-md:order-last max-md:gap-3.5 max-md:p-0">
           {meals.length > 0 && (
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px]">
+            <div className="flex items-center gap-3 max-md:rounded-[10px] max-md:bg-[#F7F9FC] max-md:px-3 max-md:py-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] max-md:hidden">
                 <Image src="/images/trip-detail/meal-icon.svg" alt="" width={26} height={26} />
               </div>
-              <div className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-2">
+              <div className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-2 max-md:grid max-md:grid-cols-3 max-md:items-start max-md:gap-2">
                 {meals.map((meal) => (
                   <MealRow key={meal.label} label={meal.label} value={meal.value} />
                 ))}
@@ -82,16 +161,16 @@ function DayCard({ day }: { day: DayPlan }) {
           )}
 
           {hotels.length > 0 && (
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px]">
-                <Image src="/images/trip-detail/hotel-icon.svg" alt="" width={30} height={30} />
+            <div className="flex items-center gap-3 max-md:items-start max-md:gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] max-md:mt-0.5 max-md:h-[18px] max-md:w-[18px]">
+                <Image src="/images/trip-detail/hotel-icon.svg" alt="" width={30} height={30} className="max-md:h-[18px] max-md:w-[18px]" />
               </div>
-              <div className="flex flex-1 flex-wrap items-center gap-3">
-                <InfoLabel>住宿</InfoLabel>
+              <div className="flex flex-1 flex-wrap items-center gap-3 max-md:gap-x-1.5 max-md:gap-y-0.5">
+                <InfoLabel mobileTextClass="max-md:text-[13px] max-md:leading-[1.6] max-md:pr-1.5">住宿</InfoLabel>
                 {hotels.map((hotel, i) => (
-                  <span key={hotel} className="flex items-center gap-3 text-[#1A1C1E]">
-                    {i > 0 && <span className="text-base leading-[1.5] tracking-[-0.011em]">或</span>}
-                    <span className="text-base leading-[1.5] tracking-[-0.011em]">{hotel}</span>
+                  <span key={hotel} className="flex items-center gap-3 text-[#1A1C1E] max-md:gap-1.5 max-md:text-[#1C2433]">
+                    {i > 0 && <span className="text-base leading-[1.5] tracking-[-0.011em] max-md:text-[13px] max-md:leading-[1.6]">或</span>}
+                    <span className="text-base leading-[1.5] tracking-[-0.011em] max-md:text-[13px] max-md:leading-[1.6] max-md:tracking-normal">{hotel}</span>
                   </span>
                 ))}
               </div>
@@ -101,23 +180,26 @@ function DayCard({ day }: { day: DayPlan }) {
 
         {day.points.length > 0 && (
           // Design (Figma 2683:6085): one row per 行程點 — name and 景點介紹 left, its photo right.
-          <div className="flex flex-col gap-7 py-5 pl-4 pr-4 sm:pl-8">
+          <div className="flex flex-col gap-7 py-5 pl-4 pr-4 md:pl-8 max-md:gap-0 max-md:p-0 max-md:pl-1">
             {day.points.map((point, i) => (
-              <div key={`${point.name}-${i}`} className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center sm:gap-7">
-                <div className="flex flex-1 flex-col gap-2 px-3 py-2">
-                  <h3 className="text-lg font-bold leading-[1.5] text-black">{point.name}</h3>
+              <div
+                key={`${point.name}-${i}`}
+                className="flex flex-col-reverse gap-5 md:flex-row md:items-center md:gap-7 max-md:relative max-md:flex-col max-md:gap-1.5 max-md:border-l-2 max-md:border-[#D6E2F7] max-md:pb-5 max-md:pl-4 max-md:before:absolute max-md:before:-left-1.5 max-md:before:top-[7px] max-md:before:h-2.5 max-md:before:w-2.5 max-md:before:rounded-full max-md:before:bg-[#0053E0] max-md:last:border-l-transparent max-md:last:pb-0"
+              >
+                <div className="flex flex-1 flex-col gap-2 px-3 py-2 max-md:gap-1.5 max-md:p-0">
+                  <h3 className="text-lg font-bold leading-[1.5] text-black max-md:text-[15px] max-md:text-[#1C2433]">{point.name}</h3>
                   {point.description && (
-                    <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058]">{point.description}</p>
+                    <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058] max-md:text-left max-md:text-[13px] max-md:leading-[1.7] max-md:text-[#4A5568]">{point.description}</p>
                   )}
                 </div>
                 {point.image && (
-                  <figure className="flex w-full shrink-0 flex-col gap-2 sm:w-[280px]">
-                    <div className="relative h-[187px] w-full overflow-hidden rounded-[10px]">
+                  <figure className="flex w-full shrink-0 flex-col gap-2 md:w-[280px] max-md:gap-1.5 max-md:pt-1">
+                    <div className="relative h-[187px] w-full overflow-hidden rounded-[10px] max-md:aspect-[16/9] max-md:h-auto">
                       <Image src={point.image} alt={point.caption || point.name} fill className="object-cover" />
                     </div>
                     {/* 圖片註解: same style as the 行程特色 photo captions. */}
                     {point.caption && (
-                      <figcaption className="text-center text-[13px] leading-[1.5] text-[#535F71]">{point.caption}</figcaption>
+                      <figcaption className="text-center text-[13px] leading-[1.5] text-[#535F71] max-md:text-xs">{point.caption}</figcaption>
                     )}
                   </figure>
                 )}
@@ -132,20 +214,47 @@ function DayCard({ day }: { day: DayPlan }) {
 
 export default function DailyArrangement({ days }: { days: DayPlan[] }) {
   const [showAllStops, setShowAllStops] = useState(false);
+  // Phones only: which days are expanded (the first day starts open). Tablet / desktop ignore it.
+  const [openDays, setOpenDays] = useState<Set<number>>(() => new Set(days[0] ? [days[0].day] : []));
+  const allOpen = days.every((day) => openDays.has(day.day));
+
+  const toggleDay = (dayNumber: number) =>
+    setOpenDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(dayNumber)) next.delete(dayNumber);
+      else next.add(dayNumber);
+      return next;
+    });
+
+  const toggleAll = () => setOpenDays(allOpen ? new Set() : new Set(days.map((day) => day.day)));
 
   const scrollToDay = (day: number) => {
+    setOpenDays((prev) => new Set(prev).add(day));
     document.getElementById(`day-${day}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    <section id="daily" className="flex scroll-mt-28 flex-col gap-[18px] pb-11 pt-10">
+    <section
+      id="daily"
+      className="flex scroll-mt-28 flex-col gap-[18px] pb-11 pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
+    >
       {/* Kept together when printing, so the heading never ends a page without DAY 1. */}
-      <div className="flex break-inside-avoid flex-col gap-[18px]">
-        <div className="flex flex-col gap-2 px-2.5">
-          <h2 className="font-serif text-2xl font-bold leading-[1.35] text-[#090909]">每日安排</h2>
+      <div className="flex break-inside-avoid flex-col gap-[18px] max-md:gap-3">
+        <div className="flex flex-col gap-2 px-2.5 max-md:gap-3 max-md:px-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-serif text-2xl font-bold leading-[1.35] text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">每日安排</h2>
+            {/* Phones: open / close every day at once (the visible 9px of padding keeps a 44px tap area). */}
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="relative flex h-9 shrink-0 cursor-pointer items-center rounded-full border border-[#BCD0F5] bg-white px-3 text-[13px] font-medium text-[#0053E0] before:absolute before:-inset-y-1 before:inset-x-0 md:hidden"
+            >
+              {allOpen ? "全部收合" : "全部展開"}
+            </button>
+          </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-5 max-md:gap-x-4 max-md:gap-y-1">
               {LEGEND.map((legend) => (
                 <span key={legend.type} className="flex items-center gap-1.5">
                   <Image src={legend.icon} alt="" width={18} height={18} />
@@ -154,7 +263,8 @@ export default function DailyArrangement({ days }: { days: DayPlan[] }) {
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            {/* Phones use the day accordions (each header lists the day's stops) instead. */}
+            <div className="flex items-center gap-1.5 max-md:hidden">
               {days.map((day) => (
                 <button
                   key={day.day}
@@ -178,7 +288,7 @@ export default function DailyArrangement({ days }: { days: DayPlan[] }) {
         </div>
 
         {showAllStops && (
-          <div className="mx-2.5 flex flex-col gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[18px] py-3">
+          <div className="mx-2.5 flex flex-col gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[18px] py-3 max-md:hidden">
             {days.map((day) => (
               <p key={day.day} className="text-[13px] leading-relaxed text-[#535F71]">
                 <span className="font-medium text-[#0053E0]">DAY {day.day}：</span>
@@ -188,17 +298,17 @@ export default function DailyArrangement({ days }: { days: DayPlan[] }) {
           </div>
         )}
 
-        <div className="flex h-[46px] items-center rounded-[10px] bg-[#FAFAFA] px-[18px]">
-          <p className="text-[13px] leading-[1.5] text-[#535F71]">
+        <div className="flex h-[46px] items-center rounded-[10px] bg-[#FAFAFA] px-[18px] max-md:h-auto max-md:bg-[#F7F9FC] max-md:px-3.5 max-md:py-2.5">
+          <p className="text-[13px] leading-[1.5] text-[#535F71] max-md:text-xs max-md:leading-[1.6] max-md:text-[#5B6577]">
             此處行程順序為理想安排；若遇當地交通、天候或特殊狀況，將以行程順暢與安全為原則彈性調整。
           </p>
         </div>
 
         {/* Design: day cards sit directly in the section, 18px apart (no outer frame). */}
-        {days[0] && <DayCard day={days[0]} />}
+        {days[0] && <DayCard day={days[0]} open={openDays.has(days[0].day)} onToggle={() => toggleDay(days[0].day)} />}
       </div>
       {days.slice(1).map((day) => (
-        <DayCard key={day.day} day={day} />
+        <DayCard key={day.day} day={day} open={openDays.has(day.day)} onToggle={() => toggleDay(day.day)} />
       ))}
     </section>
   );

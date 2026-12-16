@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import CompactSearchBar, { type SearchQuery } from "@/components/search/CompactSearchBar";
 import SearchSummary, { type SortOption } from "@/components/search/SearchSummary";
-import FilterPanel from "@/components/search/FilterPanel";
+import FilterPanel, { FILTER_PANEL_ID } from "@/components/search/FilterPanel";
 import TripResultCard, { type TripResult } from "@/components/search/TripResultCard";
 import {
   buildSearchHref,
@@ -51,6 +51,8 @@ function toTripResult(trip: PublicTripCard): TripResult {
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
     departureDate: trip.departure_date ?? null,
+    badge: trip.badge,
+    imageSummary: trip.image_summary,
   };
 }
 
@@ -82,6 +84,10 @@ function SearchPageContent() {
   const [query, setQuery] = useState<SearchQuery>(() => queryFromUrl(applied));
   const selectedFilters = useMemo(() => codesToLabels(applied.filters), [applied.filters]);
   const { sort, page } = applied;
+  // Phones: the filter sheet edits a draft, applied in one go by 顯示 N 筆結果 (null = sheet closed).
+  const [filterDraft, setFilterDraft] = useState<Set<string> | null>(null);
+  const isFilterSheetOpen = filterDraft !== null;
+  const closeFilterSheet = useCallback(() => setFilterDraft(null), []);
 
   // New search-bar values in the URL (e.g. arriving from the homepage, back/forward) refill the bar.
   // Filter / sort / page changes leave it alone, so text typed but not yet searched isn't wiped.
@@ -114,6 +120,12 @@ function SearchPageContent() {
   // Region／subcategory matching needs the navigation; wait for it when there is text to match.
   const needsNavigation = Boolean(applied.destination || applied.keyword) && isNavLoading;
   const { data, isFetching, isError } = usePublicTripSearch(params, { enabled: !needsNavigation });
+  // Result count for the sheet's draft. Same params as the search after applying (page 1), so
+  // 顯示 N 筆結果 then shows from the cache.
+  const preview = usePublicTripSearch(
+    { ...params, ...filtersToApiParams(labelsToCodes(filterDraft ?? selectedFilters)), page: 1 },
+    { enabled: isFilterSheetOpen && !needsNavigation },
+  );
   // Previous results stay on screen while a new filter / page loads, so show a spinner over them.
   const isSearching = isFetching || needsNavigation;
   const results = (data?.items ?? []).map(toTripResult);
@@ -134,6 +146,19 @@ function SearchPageContent() {
     if (next.has(option)) next.delete(option);
     else next.add(option);
     updateUrl({ filters: labelsToCodes(next), page: 1 });
+  };
+  const clearFilters = () => updateUrl({ filters: labelsToCodes(new Set()), page: 1 });
+
+  const toggleDraftFilter = (option: string) =>
+    setFilterDraft((draft) => {
+      const next = new Set(draft);
+      if (next.has(option)) next.delete(option);
+      else next.add(option);
+      return next;
+    });
+  const applyFilterDraft = () => {
+    if (filterDraft) updateUrl({ filters: labelsToCodes(filterDraft), page: 1 });
+    setFilterDraft(null);
   };
 
   const handleSearch = () => {
@@ -158,7 +183,7 @@ function SearchPageContent() {
   };
 
   return (
-    <div className="flex flex-1 flex-col bg-[#F9FAFC]">
+    <div className="flex flex-1 flex-col bg-[#F9FAFC] max-md:bg-white">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
@@ -166,29 +191,59 @@ function SearchPageContent() {
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <main className="flex-1">
-        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-6">
+        {/* Phones (mobile design 03): a plain #F3F6FB band holding the collapsed search bar. */}
+        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-6 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-none max-md:bg-[#F3F6FB] max-md:py-3">
           <CompactSearchBar
             query={query}
+            applied={queryFromUrl(applied)}
             onChange={setQuery}
             onSearch={handleSearch}
           />
         </div>
 
-        <div className="mx-4 flex flex-col gap-8 py-10 sm:mx-8 lg:mx-[120px]">
+        <div className="mx-4 flex flex-col gap-8 py-10 md:mx-8 lg:mx-[120px] max-md:gap-4 max-md:pb-8 max-md:pt-5">
           <SearchSummary
             destination={summaryLabel}
             resultCount={total}
             activeFilters={Array.from(selectedFilters)}
             onRemoveFilter={toggleFilter}
+            onClearFilters={clearFilters}
             sort={sort}
             onSortChange={(next: SortOption) => updateUrl({ sort: next, page: 1 })}
+            filterButton={
+              // Phones only: opens the filter sheet (desktop／tablet show the side panel).
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={isFilterSheetOpen}
+                aria-controls={FILTER_PANEL_ID}
+                onClick={() => setFilterDraft(new Set(selectedFilters))}
+                className="flex h-11 w-[120px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-[#0053E0] bg-white text-sm font-bold text-[#0053E0] md:hidden"
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                篩選
+                {selectedFilters.size > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0053E0] px-1 text-[11px] text-white">
+                    <span className="sr-only">已選</span>
+                    {selectedFilters.size}
+                  </span>
+                )}
+              </button>
+            }
           />
 
           <div className="flex flex-col gap-7 lg:flex-row lg:items-start">
             <FilterPanel
-              selected={selectedFilters}
-              onToggle={toggleFilter}
-              onClear={() => updateUrl({ filters: labelsToCodes(new Set()), page: 1 })}
+              selected={filterDraft ?? selectedFilters}
+              onToggle={isFilterSheetOpen ? toggleDraftFilter : toggleFilter}
+              onClear={isFilterSheetOpen ? () => setFilterDraft(new Set()) : clearFilters}
+              sheetOpen={isFilterSheetOpen}
+              onSheetClose={closeFilterSheet}
+              onSheetApply={applyFilterDraft}
+              previewCount={preview.data?.total ?? total}
+              previewLoading={preview.isFetching}
             />
             <div className="relative flex min-w-0 flex-1 flex-col gap-4" aria-busy={isSearching}>
               {isSearching && results.length > 0 && (

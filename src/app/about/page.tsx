@@ -61,7 +61,7 @@ export default function AboutPage() {
         <AboutHero />
         <CorePillars />
         <TrustCredentials />
-        <div className="bg-white">
+        <div className="bg-white max-md:bg-[#F3F6FB]">
           <div className="mx-auto max-w-[1440px] overflow-hidden">
             <TestimonialCarousel testimonials={TESTIMONIALS} />
           </div>

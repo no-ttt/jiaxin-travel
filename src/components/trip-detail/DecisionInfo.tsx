@@ -7,14 +7,106 @@ function trimTrailingEmptyParagraphs(html: string): string {
   return html.replace(/(?:<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>\s*)+$/i, "");
 }
 
+/** 特色景點: the admin's formatted text when present, else the plain list. */
+function HighlightsList({ trip, className = "" }: { trip: TripDetail; className?: string }) {
+  if (trip.highlightsHtml && trip.highlights.length > 0) {
+    return (
+      <div
+        className={`trip-highlights [overflow-wrap:anywhere] ${className}`}
+        dangerouslySetInnerHTML={{ __html: colorListMarkers(trimTrailingEmptyParagraphs(trip.highlightsHtml)) }}
+      />
+    );
+  }
+  if (trip.highlights.length === 0) return null;
+  return (
+    <ul className={`flex flex-col gap-0.5 ${className}`}>
+      {trip.highlights.map((highlight, index) => (
+        <li key={`${index}-${highlight}`} className="flex items-center gap-1 [overflow-wrap:anywhere]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0053E0]" />
+          {highlight}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Phones (< 768px, design「TripDetail」): full-width cover photo, then 團號／狀態, the title, date
+ * chips, 特色景點 and the price box. 立即洽詢 lives in the fixed bottom bar (MobileBookingBar).
+ */
+function MobileCover({ trip }: { trip: TripDetail }) {
+  return (
+    <>
+      <div className="relative h-[260px] w-full md:hidden">
+        <Image src={trip.heroImage} alt={trip.title} fill sizes="100vw" className="object-cover" />
+        <span className="absolute left-4 top-4 flex h-[26px] items-center rounded-full bg-[rgba(6,18,42,0.62)] px-2.5 text-xs font-medium text-white">
+          {trip.departureCity}出發：{trip.durationDays}天
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-5 pt-5 md:hidden">
+        <span className="min-w-0 text-xs tracking-[0.04em] text-[#5B6577]">團號：{trip.groupCode}</span>
+        {trip.status && (
+          <span className="flex h-6 shrink-0 items-center rounded-full bg-[#FFF1E8] px-2.5 text-xs font-bold text-[#B13C08]">
+            {trip.status}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+
+function MobileSummary({ trip }: { trip: TripDetail }) {
+  return (
+    <div className="flex flex-col gap-3 px-5 pb-6 pt-3 md:hidden">
+      <div className="flex flex-wrap gap-2 text-xs text-[#3A4557]">
+        <span className="flex min-h-7 items-center rounded-lg bg-[#EEF3FA] px-2.5 py-1">
+          {trip.startDate} {trip.departureCity}出發
+        </span>
+        <span className="flex min-h-7 items-center rounded-lg bg-[#EEF3FA] px-2.5 py-1">{trip.durationDays} 天</span>
+      </div>
+
+      {trip.tags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {trip.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-[14px] border border-[#E0E3E8] bg-[#ECF1FA] px-2.5 py-[3px] text-xs font-medium text-[#002366]"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <HighlightsList trip={trip} className="text-sm font-medium leading-[1.7] text-[#1C2433]" />
+
+      <div className="mt-0.5 flex items-end justify-between gap-3 rounded-xl bg-[#F3F6FB] px-4 py-3.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-xs text-[#5B6577]">售價</span>
+          <span className="flex items-baseline gap-1 text-[#0053E0]">
+            <span className="text-base font-bold">$</span>
+            <span className="text-[26px] font-bold leading-[1.2]">{trip.price}</span>
+          </span>
+        </div>
+        <span className="shrink-0 pb-1 text-[13px] text-[#3A4557]">
+          訂金 <span className="font-bold">{trip.deposit}</span>/人
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function DecisionInfo({ trip }: { trip: TripDetail }) {
   return (
-    <div className="flex break-inside-avoid flex-col gap-3 pb-10">
-      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909]">
+    <div className="flex break-inside-avoid flex-col gap-3 pb-10 max-md:gap-0 max-md:pb-0">
+      <MobileCover trip={trip} />
+      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909] max-md:px-5 max-md:pt-3 max-md:text-[21px] max-md:font-bold max-md:text-[#0B1E3F]">
         {trip.coverHeadline || trip.title}
       </h1>
+      <MobileSummary trip={trip} />
 
-      <div className="flex flex-col items-stretch gap-4 rounded-[18px] border border-[#E0E3E8] bg-white p-2.5 shadow-[0px_8px_24px_0px_rgba(5,18,36,0.05)] sm:min-h-[292px] sm:flex-row">
+      {/* Tablet / desktop summary card. */}
+      <div className="flex flex-col items-stretch gap-4 rounded-[18px] border border-[#E0E3E8] bg-white p-2.5 shadow-[0px_8px_24px_0px_rgba(5,18,36,0.05)] sm:min-h-[292px] sm:flex-row max-md:hidden">
         <div className="relative h-[220px] w-full shrink-0 overflow-hidden rounded-2xl sm:h-auto sm:min-h-[272px] sm:w-[408px]">
           <Image src={trip.heroImage} alt={trip.title} fill className="object-cover" />
           <div className="absolute left-2.5 top-2.5 rounded-[10px] bg-[#002366] px-2 py-0.5">
@@ -66,21 +158,7 @@ export default function DecisionInfo({ trip }: { trip: TripDetail }) {
             </div>
           </div>
 
-          {trip.highlightsHtml && trip.highlights.length > 0 ? (
-            <div
-              className="trip-highlights pt-3 text-[15px] leading-[1.6] text-[#333] [overflow-wrap:anywhere]"
-              dangerouslySetInnerHTML={{ __html: colorListMarkers(trimTrailingEmptyParagraphs(trip.highlightsHtml)) }}
-            />
-          ) : trip.highlights.length > 0 && (
-            <ul className="flex flex-col gap-0.5 pt-3">
-              {trip.highlights.map((highlight, index) => (
-                <li key={`${index}-${highlight}`} className="flex items-center gap-1 text-[15px] leading-6 text-[#333] [overflow-wrap:anywhere]">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0053E0]" />
-                  {highlight}
-                </li>
-              ))}
-            </ul>
-          )}
+          <HighlightsList trip={trip} className="pt-3 text-[15px] leading-[1.6] text-[#333]" />
 
           <div className="flex flex-1 items-end justify-end gap-5 pr-[18px] pt-4">
             <div className="flex items-center gap-2">

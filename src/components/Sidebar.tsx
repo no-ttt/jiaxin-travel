@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   buildSearchHref,
   themeCollectionHref,
 } from "@/components/search/searchUrl";
-import { useNavigation } from "@/lib/api/hooks/useCms";
+import HomeLogoLink from "@/components/HomeLogoLink";
+import { NAV_ITEMS, PhoneIcon, SITE_MENU_ID, toTelHref } from "@/components/Header";
+import { useFooter, useNavigation } from "@/lib/api/hooks/useCms";
 import type { Navigation, NavCategoryPublic } from "@/lib/api/types/cms";
 
 const CLOSE_DELAY_MS = 200;
@@ -42,10 +45,26 @@ function flyoutOptionsFor(
   return [];
 }
 
+/** Mobile menu: heading above a category's submenu options. */
+const SUBMENU_HEADINGS: Record<string, string> = {
+  overseas_group: "依地區瀏覽",
+  theme_travel: "依主題瀏覽",
+  premium: "依分類瀏覽",
+};
+
 /** External 導向網址 (e.g. the flight partner) open in a new tab. */
 const isExternalHref = (href: string | null) =>
   Boolean(href && /^https?:\/\//i.test(href));
 
+/** Rendered and visible (not display:none / collapsed), i.e. reachable with Tab. */
+const isShown = (el: HTMLElement) => el.getClientRects().length > 0;
+
+/**
+ * The site menu. Tablet / desktop: a drawer under the header, with hover flyouts for submenus.
+ * Phones (< 768px, design「Menu」): a full-screen menu over the header with its own close button;
+ * submenus open in place. Esc closes it; while open on a phone the page behind doesn't scroll
+ * (globals.css) and Tab stays inside the menu.
+ */
 export default function Sidebar({
   isOpen,
   onClose,
@@ -58,6 +77,7 @@ export default function Sidebar({
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
   // The flyout hangs off the nav (not its item) so the scrolling list doesn't clip it.
   const [flyoutTop, setFlyoutTop] = useState(0);
@@ -92,6 +112,52 @@ export default function Sidebar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, onClose]);
 
+  // Closing from inside the menu (Esc, 關閉) hands focus back to the menu button.
+  const closeAndRefocus = () => {
+    if (navRef.current?.contains(document.activeElement)) {
+      const toggles = document.querySelectorAll<HTMLElement>("[data-sidebar-toggle]");
+      Array.from(toggles).find(isShown)?.focus();
+    }
+    onClose?.();
+  };
+
+  // Esc closes the menu; the full-screen phone menu also keeps Tab inside itself.
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeAndRefocus();
+        return;
+      }
+      const nav = navRef.current;
+      const closeButton = closeButtonRef.current;
+      if (event.key !== "Tab" || !nav || !closeButton || !isShown(closeButton)) return;
+      const focusables = Array.from(
+        nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+      ).filter(isShown);
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!nav.contains(document.activeElement)) {
+        event.preventDefault();
+        first?.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  });
+
+  // Phones: opening moves focus into the full-screen menu (the close button only shows there).
+  useEffect(() => {
+    const closeButton = closeButtonRef.current;
+    if (isOpen && closeButton && isShown(closeButton)) closeButton.focus({ preventScroll: true });
+  }, [isOpen]);
+
   const updateFlyoutTop = (key: string | null) => {
     const nav = navRef.current;
     const item = key ? itemRefs.current.get(key) : null;
@@ -118,16 +184,55 @@ export default function Sidebar({
   };
 
   // Spans from under the header to the bottom of the viewport on every screen size.
-  const navClassName = `print:hidden fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] ${
-    isOpen ? "translate-x-0" : "-translate-x-full"
+  // Phones: covers the whole screen (header included) and slides in from the right.
+  const navClassName = `print:hidden fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] max-md:top-0 max-md:z-[60] max-md:flex max-md:w-full max-md:max-w-none max-md:flex-col max-md:border-0 max-md:shadow-none max-md:motion-reduce:transition-none ${
+    // visibility only waits for the slide when closing, so the menu is focusable as soon as it opens.
+    isOpen
+      ? "translate-x-0 max-md:transition-[translate]"
+      : "-translate-x-full max-md:invisible max-md:translate-x-full max-md:transition-[translate,visibility]"
   }`;
   // Scrolls when the categories outgrow the viewport.
   const listClassName = "flex h-full flex-col gap-1 overflow-y-auto p-3";
+  const statusClassName = `${listClassName} max-md:h-auto max-md:min-h-0 max-md:flex-1 max-md:px-5`;
+
+  const mobileTopBar = (
+    <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#E6EBF2] pl-4 pr-2 md:hidden">
+      <HomeLogoLink onClick={onClose} className={`flex h-11 items-center gap-1 rounded-lg ${FOCUS_RING}`}>
+        <span className="relative h-[34px] w-[49px] shrink-0">
+          <Image src="/images/logo-mark.png" alt="" fill className="object-contain" />
+        </span>
+        <span className="relative h-[30px] w-[74px] shrink-0">
+          <Image src="/images/logo-text.png" alt="嘉新旅行社 Chia Hsin Travel" fill className="object-contain" />
+        </span>
+      </HomeLogoLink>
+      <button
+        ref={closeButtonRef}
+        type="button"
+        aria-label="關閉選單"
+        onClick={closeAndRefocus}
+        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg ${FOCUS_RING}`}
+      >
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C2433" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  );
+
+  const navProps = {
+    id: SITE_MENU_ID,
+    ref: navRef,
+    "aria-label": "主選單",
+    "aria-hidden": !isOpen,
+    "data-open": isOpen || undefined,
+    className: navClassName,
+  };
 
   if (isLoading) {
     return (
-      <nav ref={navRef} aria-hidden={!isOpen} className={navClassName}>
-        <div className={listClassName}>
+      <nav {...navProps}>
+        {mobileTopBar}
+        <div className={statusClassName}>
           <span className="px-4 py-3 text-sm text-[#94969C]">
             載入導覽選單中…
           </span>
@@ -138,8 +243,9 @@ export default function Sidebar({
 
   if (!navigation || navigation.categories.length === 0) {
     return (
-      <nav ref={navRef} aria-hidden={!isOpen} className={navClassName}>
-        <div className={listClassName}>
+      <nav {...navProps}>
+        {mobileTopBar}
+        <div className={statusClassName}>
           <span className="px-4 py-3 text-sm text-[#B45309]">
             導覽選單資料缺少（API 無回應）
           </span>
@@ -149,9 +255,10 @@ export default function Sidebar({
   }
 
   return (
-    <nav ref={navRef} aria-hidden={!isOpen} className={navClassName}>
+    <nav {...navProps}>
+      {mobileTopBar}
       <div
-        className={listClassName}
+        className={`${listClassName} max-md:hidden`}
         onScroll={() => updateFlyoutTop(hoveredKey)}
       >
         {navigation.categories.map((category: NavCategoryPublic) => {
@@ -232,51 +339,231 @@ export default function Sidebar({
                 </a>
               )}
 
-              {hasSubmenu && (
-                <>
-                  {isHovered && (
-                    <div
-                      style={{ top: flyoutTop }}
-                      className="absolute left-full z-20 ml-3 hidden w-max rounded-[18px] border border-slate-200 bg-white p-8 shadow-[0px_12px_34px_-6px_rgba(5,18,36,0.12)] md:block"
-                    >
-                      <h3 className="mb-6 text-xl font-bold text-[#090909]">
-                        {category.display_name}
-                      </h3>
-                      <div className="grid grid-cols-4 gap-x-16 gap-y-6">
-                        {options.map((option) => (
-                          <Link
-                            key={option.label}
-                            href={option.href}
-                            onClick={onClose}
-                            className="flex cursor-pointer items-center rounded-lg border border-transparent px-3 py-2.5 text-base text-[#090909] transition-colors duration-150 hover:border-slate-200 hover:bg-slate-50 hover:text-[#0053E0]"
-                          >
-                            {option.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {isExpanded && (
-                    <div className="mb-1 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 md:hidden">
-                      {options.map((option) => (
-                        <Link
-                          key={option.label}
-                          href={option.href}
-                          onClick={onClose}
-                          className="flex cursor-pointer items-center rounded-lg border border-transparent px-3 py-2.5 text-sm text-[#090909] transition-colors duration-150 hover:border-slate-200 hover:bg-white hover:text-[#0053E0]"
-                        >
-                          {option.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </>
+              {hasSubmenu && isHovered && (
+                <div
+                  style={{ top: flyoutTop }}
+                  className="absolute left-full z-20 ml-3 hidden w-max rounded-[18px] border border-slate-200 bg-white p-8 shadow-[0px_12px_34px_-6px_rgba(5,18,36,0.12)] md:block"
+                >
+                  <h3 className="mb-6 text-xl font-bold text-[#090909]">
+                    {category.display_name}
+                  </h3>
+                  <div className="grid grid-cols-4 gap-x-16 gap-y-6">
+                    {options.map((option) => (
+                      <Link
+                        key={option.label}
+                        href={option.href}
+                        onClick={onClose}
+                        className="flex cursor-pointer items-center rounded-lg border border-transparent px-3 py-2.5 text-base text-[#090909] transition-colors duration-150 hover:border-slate-200 hover:bg-slate-50 hover:text-[#0053E0]"
+                      >
+                        {option.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           );
         })}
       </div>
+
+      <MobileMenuBody navigation={navigation} isOpen={isOpen} onClose={onClose} />
     </nav>
+  );
+}
+
+/** Keyboard focus ring (the base styles drop the browser's outline). */
+const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0]";
+
+const ROW_CLASS =
+  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 border-b border-[#EEF1F6] bg-white px-5 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0]";
+
+/** Phones: the list part of the full-screen menu (search entry, categories, 關於我們, contact). */
+function MobileMenuBody({
+  navigation,
+  isOpen,
+  onClose,
+}: {
+  navigation: Navigation;
+  isOpen: boolean;
+  onClose?: () => void;
+}) {
+  const { data: footer } = useFooter();
+  const telHref = toTelHref(footer?.phone);
+  const lineHref = footer?.line_url ?? undefined;
+
+  const withSubmenu = navigation.categories.filter(
+    (category) => category.submenu_enabled && flyoutOptionsFor(category.key, navigation).length > 0,
+  );
+  // Each opening starts with the first submenu (國外團體) unfolded, as in the design.
+  const [openKey, setOpenKey] = useState<string | null>(withSubmenu[0]?.key ?? null);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) setOpenKey(withSubmenu[0]?.key ?? null);
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:hidden">
+      <div className="px-5 pb-2 pt-4">
+        <Link
+          href="/search"
+          onClick={onClose}
+          className={`flex h-11 items-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-3 text-sm text-[#5B6577] ${FOCUS_RING}`}
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" strokeWidth="1.8" strokeLinecap="round" className="shrink-0">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          搜尋目的地或關鍵字
+        </Link>
+      </div>
+
+      <ul className="flex flex-col text-base font-medium text-[#1C2433]">
+        {navigation.categories.map((category) => {
+          const options = category.submenu_enabled ? flyoutOptionsFor(category.key, navigation) : [];
+          const href = category.redirect_url;
+
+          if (options.length > 0) {
+            const isExpanded = openKey === category.key;
+            const panelId = `${SITE_MENU_ID}-${category.key}`;
+            return (
+              <li key={category.key}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={() => setOpenKey(isExpanded ? null : category.key)}
+                  className={`${ROW_CLASS} ${isExpanded ? "font-bold text-[#0053E0]" : ""}`}
+                >
+                  {category.display_name}
+                  <Chevron direction={isExpanded ? "up" : "down"} active={isExpanded} />
+                </button>
+                <div
+                  id={panelId}
+                  hidden={!isExpanded}
+                  className="flex flex-col gap-2.5 border-b border-[#EEF1F6] bg-[#F3F6FB] px-5 pb-[18px] pt-3.5"
+                >
+                  {SUBMENU_HEADINGS[category.key] && (
+                    <span className="text-xs font-medium text-[#5B6577]">{SUBMENU_HEADINGS[category.key]}</span>
+                  )}
+                  <ul className="grid grid-cols-2 gap-2 text-sm font-normal">
+                    {options.map((option) => (
+                      <li key={option.label} className="min-w-0">
+                        <Link
+                          href={option.href}
+                          onClick={onClose}
+                          className={`flex min-h-11 items-center rounded-[10px] border border-[#E3E8F0] bg-white px-3 py-2 leading-snug hover:text-[#0053E0] ${FOCUS_RING}`}
+                        >
+                          {option.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {href?.startsWith("/") && (
+                    <Link
+                      href={href}
+                      onClick={onClose}
+                      className={`flex min-h-11 items-center self-start rounded text-sm font-medium text-[#0053E0] ${FOCUS_RING}`}
+                    >
+                      查看全部{category.display_name} →
+                    </Link>
+                  )}
+                </div>
+              </li>
+            );
+          }
+
+          if (href && isExternalHref(href)) {
+            return (
+              <li key={category.key}>
+                <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose} className={ROW_CLASS}>
+                  {category.display_name}
+                  <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal text-[#5B6577]">
+                    另開網站
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A94A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+            );
+          }
+
+          return (
+            <li key={category.key}>
+              {href?.startsWith("/") ? (
+                <Link href={href} onClick={onClose} className={ROW_CLASS}>
+                  {category.display_name}
+                  <Chevron direction="right" />
+                </Link>
+              ) : (
+                <a href={href || "#"} onClick={onClose} className={ROW_CLASS}>
+                  {category.display_name}
+                  <Chevron direction="right" />
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="flex grow flex-col gap-4 bg-[#F3F6FB] px-5 pb-[calc(28px+env(safe-area-inset-bottom))] pt-3">
+        {NAV_ITEMS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            className={`flex min-h-11 items-center justify-between rounded text-[15px] font-medium text-[#1C2433] ${FOCUS_RING}`}
+          >
+            {item.label}
+            <Chevron direction="right" />
+          </Link>
+        ))}
+        {(telHref || lineHref) && (
+          <div className="grid grid-cols-2 gap-2.5">
+            {telHref && (
+              <a
+                href={telHref}
+                className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
+              >
+                <PhoneIcon size={16} stroke="#0053E0" className="shrink-0" />
+                {footer?.phone}
+              </a>
+            )}
+            {lineHref && (
+              <a
+                href={lineHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
+              >
+                <span className="text-xs font-extrabold">LINE</span>
+                線上諮詢
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Chevron({ direction, active = false }: { direction: "up" | "down" | "right"; active?: boolean }) {
+  const path = { up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", right: "M9 6l6 6-6 6" }[direction];
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={active ? "#0053E0" : "#8A94A6"}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+    >
+      <path d={path} />
+    </svg>
   );
 }

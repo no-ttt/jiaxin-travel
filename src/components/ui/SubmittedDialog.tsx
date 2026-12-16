@@ -32,7 +32,7 @@ export default function SubmittedDialog({ open, onClose }: { open: boolean; onCl
           type="button"
           aria-label="關閉"
           onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#ECF1FA] text-[#535F71] transition hover:bg-[#DCE6F7]"
+          className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#ECF1FA] text-[#535F71] transition hover:bg-[#DCE6F7] max-md:right-2 max-md:top-2 max-md:h-11 max-md:w-11"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />

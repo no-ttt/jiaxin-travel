@@ -25,13 +25,13 @@ export default function NotFoundView() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
             href="/"
-            className="flex h-[42px] items-center justify-center rounded-xl bg-[#0053E0] px-6 text-base font-bold text-white transition hover:bg-[#0044b8]"
+            className="flex h-[42px] items-center justify-center rounded-xl max-md:h-11 bg-[#0053E0] px-6 text-base font-bold text-white transition hover:bg-[#0044b8]"
           >
             回到首頁
           </Link>
           <Link
             href="/search"
-            className="flex h-[42px] items-center justify-center rounded-xl border border-[#E0E3E8] bg-white px-6 text-base font-bold text-[#002366] transition hover:bg-[#F6F6F6]"
+            className="flex h-[42px] items-center justify-center rounded-xl max-md:h-11 border border-[#E0E3E8] bg-white px-6 text-base font-bold text-[#002366] transition hover:bg-[#F6F6F6]"
           >
             搜尋行程
           </Link>

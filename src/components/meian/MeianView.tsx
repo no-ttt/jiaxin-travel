@@ -58,7 +58,7 @@ export default function MeianView({
   };
 
   return (
-    <div className="flex flex-1 flex-col bg-[#FAFAFA]">
+    <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-[#FAFBFD]">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
@@ -68,12 +68,19 @@ export default function MeianView({
       <main className="flex-1">
         <MeianHero collection={collection} />
 
+        {/* Phones (mobile design): trip count above the list. */}
+        {hasTrips && (
+          <p className="border-b border-[#EEF1F6] px-5 py-3.5 text-[13px] text-[#5B6577] md:hidden">
+            共 <b className="font-bold text-[#1C2433]">{total}</b> 個行程
+          </p>
+        )}
+
         {/* No trips: drop the empty list block so the inquiry sits one section gap (40/60px) below the hero. */}
         {hasTrips && (
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-12 px-4 py-10 sm:px-8 sm:py-[60px] lg:px-[100px]">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pb-8 pt-5 md:gap-12 md:px-8 md:pb-[60px] md:pt-[60px] lg:px-[100px]">
             {/* Design: 1200px rows of three 360px cards spread with space-between. */}
             {trips.length > 0 && (
-              <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,360px))] lg:justify-between">
+              <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-[repeat(3,minmax(0,360px))] lg:justify-between">
                 {trips.map((trip) => (
                   <MeianTripCard key={trip.trip_code} trip={trip} />
                 ))}
@@ -81,12 +88,15 @@ export default function MeianView({
             )}
 
             {hasMore && (
-              <div className="flex flex-col items-center gap-2">
+              <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
+                <span className="text-[13px] text-[#5B6577] md:hidden">
+                  已顯示 {trips.length} / {total} 個行程
+                </span>
                 <button
                   type="button"
                   onClick={loadMore}
                   disabled={isLoadingMore}
-                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:border-0 max-md:px-[22px] max-md:font-bold"
                   style={{ backgroundColor: collection?.button_color ?? DEFAULT_BUTTON_COLOR }}
                 >
                   {isLoadingMore ? <Spinner /> : "查看更多行程"}
@@ -99,7 +109,7 @@ export default function MeianView({
         )}
 
         {/* With trips the form starts folded below them; without, it is the page's only content. */}
-        <MeianInquirySection defaultOpen={!hasTrips} className={hasTrips ? "" : "pt-4 sm:pt-9"} />
+        <MeianInquirySection defaultOpen={!hasTrips} className={hasTrips ? "" : "pt-4 md:pt-9"} />
       </main>
 
       <Footer />

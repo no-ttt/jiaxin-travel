@@ -29,43 +29,43 @@ const PILLARS = [
 
 export default function CorePillars() {
   return (
-    <section className="flex flex-col items-center gap-10 bg-[#FAFAFA] px-4 py-14 sm:px-8 sm:py-16 lg:gap-12 lg:px-[120px] lg:py-[88px]">
-      <div className="flex w-full max-w-[1200px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <h2 className="font-serif text-3xl font-bold text-[#090909] sm:text-4xl lg:text-[38px]">
+    <section className="flex flex-col items-center gap-10 bg-[#FAFAFA] px-4 py-14 max-md:gap-5 max-md:bg-[#F3F6FB] max-md:px-5 max-md:py-11 md:px-8 md:py-16 lg:gap-12 lg:px-[120px] lg:py-[88px]">
+      <div className="flex w-full max-w-[1200px] flex-col items-start justify-between gap-4 max-md:gap-1.5 md:flex-row md:items-end">
+        <h2 className="font-serif text-3xl font-bold text-[#090909] max-md:text-2xl max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[38px]">
           我們的三大核心
         </h2>
-        <p className="text-sm font-medium text-[#535F71] sm:text-base">
+        <p className="text-sm font-medium text-[#535F71] max-md:text-[#5B6577] md:text-base">
           用時間累積經驗，用服務累積信任。
         </p>
       </div>
 
-      <div className="grid w-full max-w-[1200px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid w-full max-w-[1200px] grid-cols-1 gap-6 max-md:gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PILLARS.map((pillar) => (
           <div
             key={pillar.label}
-            className="relative flex flex-col gap-3.5 overflow-hidden rounded-3xl border border-[#E0E3E8] bg-white p-8 shadow-[0px_10px_26px_0px_rgba(0,35,102,0.07)]"
+            className="relative flex flex-col gap-3.5 overflow-hidden rounded-3xl border border-[#E0E3E8] bg-white p-8 shadow-[0px_10px_26px_0px_rgba(0,35,102,0.07)] max-md:gap-3 max-md:rounded-[20px] max-md:border-[#E0E5EC] max-md:p-[22px]"
           >
-            <div className="absolute -right-3 -top-3 flex h-[113px] w-[113px] items-center justify-center rounded-full bg-[#F0F6FF]">
-              <Image src={pillar.icon} alt="" width={44} height={44} />
+            <div className="absolute -right-3 -top-3 flex h-[113px] w-[113px] items-center justify-center rounded-full bg-[#F0F6FF] max-md:size-24 max-md:bg-[#EEF4FF]">
+              <Image src={pillar.icon} alt="" width={44} height={44} className="max-md:size-[34px]" />
             </div>
 
-            <div className="relative flex flex-col gap-3.5">
-              <h3 className="font-serif text-base font-bold leading-[1.45] text-[#090909]">
+            <div className="relative flex flex-col gap-3.5 max-md:gap-3">
+              <h3 className="font-serif text-base font-bold leading-[1.45] text-[#090909] max-md:text-[#0B1E3F]">
                 {pillar.label}
               </h3>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[32px] font-semibold leading-[1.25] tracking-[-0.0063em] text-[#0053E0]">
+                <span className="text-[32px] font-semibold leading-[1.25] tracking-[-0.0063em] text-[#0053E0] max-md:text-[30px]">
                   {pillar.metric}
                 </span>
-                <span className="text-lg font-medium leading-[1.35] tracking-[0.0111em] text-[#535F71]">
+                <span className="text-lg font-medium leading-[1.35] tracking-[0.0111em] text-[#535F71] max-md:text-base max-md:text-[#5B6577]">
                   {pillar.metricLabel}
                 </span>
               </div>
             </div>
 
-            <div className="relative flex flex-col gap-4">
-              <span className="h-0.5 w-20 bg-[#0053E0]" />
-              <p className="text-[15px] leading-[1.65] text-[#535F71]">
+            <div className="relative flex flex-col gap-4 max-md:gap-3">
+              <span className="h-0.5 w-20 bg-[#0053E0] max-md:w-16" />
+              <p className="text-[15px] leading-[1.65] text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-[#4A5568]">
                 {pillar.description}
               </p>
             </div>

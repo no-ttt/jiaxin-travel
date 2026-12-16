@@ -63,7 +63,7 @@ export default function GuaranteedDeparturePage() {
   const trips = data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <div className="flex flex-1 flex-col bg-[#FAFAFA]">
+    <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-white">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
@@ -71,7 +71,8 @@ export default function GuaranteedDeparturePage() {
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <main className="flex-1">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-10 sm:px-8 sm:py-12 lg:px-10">
+        {/* Phones: full-width bands (hero, filters) with the list padded below them (mobile design). */}
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col pb-8 md:gap-8 md:px-8 md:pb-12 md:pt-12 lg:px-10">
           <GuaranteedHero collection={collection} />
 
           <GuaranteedFilters
@@ -83,11 +84,11 @@ export default function GuaranteedDeparturePage() {
             }}
           />
 
-          <div className="flex flex-col gap-1">
-            <h2 className="font-serif text-2xl font-bold text-[#090909]">
+          <div className="flex flex-col gap-1 max-md:px-5 max-md:pt-6">
+            <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">
               {collection?.total ?? 0} 個保證出團行程
             </h2>
-            <p className="text-[13px] text-[#535F71]">
+            <p className="text-[13px] text-[#535F71] max-md:leading-[1.6] max-md:text-[#5B6577]">
               出發日期已確認，可依目的地與月份快速瀏覽。
             </p>
           </div>
@@ -95,13 +96,13 @@ export default function GuaranteedDeparturePage() {
           {isPending ? null : trips.length > 0 ? (
             <>
               {/* Design: 1200px rows of three 360px cards spread with space-between. */}
-              <div className="grid w-full grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,360px))] lg:justify-between">
+              <div className="grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 max-md:mt-4 max-md:px-5 md:gap-6 lg:grid-cols-[repeat(3,minmax(0,360px))] lg:justify-between">
                 {trips.map((trip) => (
                   <GuaranteedTripCard key={trip.trip_code} trip={trip} />
                 ))}
               </div>
               {hasNextPage && (
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-2 max-md:mt-6 max-md:px-5">
                   <button
                     type="button"
                     onClick={() => fetchNextPage()}
@@ -118,7 +119,7 @@ export default function GuaranteedDeparturePage() {
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C3C6D6] bg-white py-16 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C3C6D6] bg-white py-16 text-center max-md:mx-5 max-md:mt-4 max-md:px-4">
               <p className="text-base font-medium text-[#090909]">
                 {isError ? "行程資料載入失敗" : "找不到符合條件的行程"}
               </p>

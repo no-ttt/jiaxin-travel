@@ -14,7 +14,7 @@ export default function JourneyShareView({ journeys }: { journeys: PublicJourney
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex flex-1 flex-col bg-[#FAFAFA]">
+    <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-white">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}

@@ -25,6 +25,14 @@ export default function Dropdown({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Phones: a field low on the screen opens its list below the fold; bring the list into view.
+  useEffect(() => {
+    if (isOpen && window.matchMedia("(max-width: 767px)").matches) {
+      listRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,7 +109,12 @@ export default function Dropdown({
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 flex max-h-80 flex-col gap-0.5 overflow-y-auto rounded-xl border border-[#E0E3E8] bg-white p-2 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)]">
+        // data-dropdown-list: on phones the floating LINE button steps aside while this is open (globals.css).
+        <div
+          ref={listRef}
+          data-dropdown-list
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-20 flex max-h-80 flex-col gap-0.5 overflow-y-auto rounded-xl border border-[#E0E3E8] bg-white p-2 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)]"
+        >
           {options.map((option) => {
             const isSelected = option === value;
             return (

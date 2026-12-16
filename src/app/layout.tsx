@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { getFooter, getNavigation, getPurchaseFlow } from "@/lib/api/server";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
@@ -12,6 +12,16 @@ import { Providers } from "./providers";
 // TASA Orbiter 只有拉丁字元：英文與數字用它，中文自動落到後面的 Noto Sans TC。
 const GOOGLE_FONTS_CSS =
   "https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&family=Noto+Sans+TC:wght@100..900&family=Noto+Serif+TC:wght@600;700&display=swap";
+
+/**
+ * viewportFit "cover": on notched phones env(safe-area-inset-bottom) then reports the home-indicator
+ * height, so the fixed mobile bars (floating LINE, 行程頁底部固定列) can sit above it.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 /** Site defaults; each page sets its own title／description／share image (see @/lib/seo). */
 export async function generateMetadata(): Promise<Metadata> {

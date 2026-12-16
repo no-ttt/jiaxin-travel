@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 type IconProps = { className?: string };
 
@@ -181,31 +181,115 @@ function AnchorButton({
   );
 }
 
+const scrollToSection = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+const handleShare = async () => {
+  if (typeof navigator !== "undefined" && navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url: window.location.href });
+      return;
+    } catch {
+      // user cancelled or share failed, fall back to clipboard
+    }
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard) {
+    await navigator.clipboard.writeText(window.location.href);
+    window.alert("行程連結已複製");
+  }
+};
+
+/**
+ * Phones (< 768px): the side rail's section shortcuts as a bar that sticks under the header.
+ * The section currently in view is highlighted. `ids` lists the sections the trip actually has.
+ */
+export function MobileSectionNav({ ids }: { ids: string[] }) {
+  const anchors = ANCHORS.filter((anchor) => ids.includes(anchor.id));
+  const [activeId, setActiveId] = useState<string | null>(null);
+  // Stable dependency: the parent passes a new array on every render.
+  const idsKey = ids.join(",");
+
+  useEffect(() => {
+    const sectionIds = idsKey.split(",");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // A section counts as current once its top passes just under the header + this bar.
+      const line =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height") || "0") + 64;
+      let current: string | null = null;
+      for (const id of sectionIds) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= line) current = id;
+      }
+      setActiveId(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll(); // the page may open already scrolled (back navigation, #hash)
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [idsKey]);
+
+  if (anchors.length === 0) return null;
+  return (
+    <nav
+      aria-label="行程內容"
+      className="sticky top-[var(--header-height)] z-30 flex border-y border-[#E3E8F0] bg-white px-2 md:hidden print:hidden"
+    >
+      {anchors.map((anchor) => {
+        const active = anchor.id === activeId;
+        return (
+          <button
+            key={anchor.id}
+            type="button"
+            onClick={() => scrollToSection(anchor.id)}
+            aria-current={active ? "location" : undefined}
+            className={`relative flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center whitespace-nowrap px-1 text-sm transition-colors ${
+              active ? "font-bold text-[#0053E0]" : "font-medium text-[#3A4557]"
+            }`}
+          >
+            {anchor.label}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full ${active ? "bg-[#0053E0]" : "bg-transparent"}`}
+            />
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Phones (< 768px): 分享行程 and 列印 PDF from the side rail, as two buttons above the service box. */
+export function MobileTripActions() {
+  const buttonClass =
+    "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-white text-sm text-[#1C2433] transition hover:bg-slate-50";
+  return (
+    <div className="grid grid-cols-2 gap-2.5 md:hidden print:hidden">
+      <button type="button" onClick={handleShare} className={buttonClass}>
+        <ShareIcon className="h-[18px] w-[18px]" />
+        分享行程
+      </button>
+      <button type="button" onClick={printWithAllImages} className={buttonClass}>
+        <PrintIcon className="h-[18px] w-[18px]" />
+        列印 PDF
+      </button>
+    </div>
+  );
+}
+
 export default function StickySideAnchor() {
   // Ctrl/⌘+P skips the button: at least start loading the lazy photos (the browser won't wait for them).
   useEffect(() => {
     window.addEventListener("beforeprint", loadAllImages);
     return () => window.removeEventListener("beforeprint", loadAllImages);
   }, []);
-
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleShare = async () => {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: document.title, url: window.location.href });
-        return;
-      } catch {
-        // user cancelled or share failed, fall back to clipboard
-      }
-    }
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      await navigator.clipboard.writeText(window.location.href);
-      window.alert("行程連結已複製");
-    }
-  };
 
   return (
     <div className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 print:!hidden flex-col rounded-l-[18px] border border-r-0 border-[#E0E3E8] bg-[#FAFAFA] shadow-[0px_10px_28px_0px_rgba(5,20,41,0.08)] lg:flex">
@@ -214,7 +298,7 @@ export default function StickySideAnchor() {
           key={anchor.id}
           Icon={anchor.Icon}
           label={anchor.label}
-          onClick={() => scrollTo(anchor.id)}
+          onClick={() => scrollToSection(anchor.id)}
           roundedClass={index === 0 ? "rounded-tl-[18px]" : undefined}
         />
       ))}

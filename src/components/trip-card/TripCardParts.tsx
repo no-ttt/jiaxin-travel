@@ -44,15 +44,40 @@ export function TripCardLink({
 /** "2027-04-21" → "2027/04/21". */
 const slashDate = (iso: string) => iso.slice(0, 10).replaceAll("-", "/");
 
-/** Design: 「2026/05/29 出發」— date 16px semibold, 出發 14px. Renders nothing without a date. */
-export function DepartureDate({ date, dark = false }: { date?: string | null; dark?: boolean }) {
-  if (!date) return <span />;
+/**
+ * Design: 「2026/05/29 出發」— date 16px semibold, 出發 14px. Renders nothing without a date.
+ * `compactOnMobile` (light cards only): phones (< md) get the mobile design's smaller 14px／12px.
+ * `className` is added to the outer span (e.g. to hide it at one breakpoint).
+ */
+export function DepartureDate({
+  date,
+  dark = false,
+  compactOnMobile = false,
+  className,
+}: {
+  date?: string | null;
+  dark?: boolean;
+  compactOnMobile?: boolean;
+  className?: string;
+}) {
+  if (!date) return <span className={className} />;
+  const compact = compactOnMobile && !dark;
   return (
-    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-      <span className={`font-['TASA_Orbiter'] text-base font-semibold leading-none ${dark ? "text-white" : "text-[#002366]"}`}>
+    <span className={`flex items-baseline gap-1.5 whitespace-nowrap${className ? ` ${className}` : ""}`}>
+      <span
+        className={`font-['TASA_Orbiter'] text-base font-semibold leading-none ${dark ? "text-white" : "text-[#002366]"}${
+          compact ? " max-md:text-sm max-md:text-[#0B1E3F]" : ""
+        }`}
+      >
         {slashDate(date)}
       </span>
-      <span className={`text-sm leading-none ${dark ? "text-[#A29DB0]" : "text-[#5B6574]"}`}>出發</span>
+      <span
+        className={`text-sm leading-none ${dark ? "text-[#A29DB0]" : "text-[#5B6574]"}${
+          compact ? " max-md:text-xs max-md:text-[#5B6577]" : ""
+        }`}
+      >
+        出發
+      </span>
     </span>
   );
 }

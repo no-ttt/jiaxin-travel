@@ -11,7 +11,8 @@ import Highlights from "./Highlights";
 import DailyArrangement from "./DailyArrangement";
 import BookingNotice from "./BookingNotice";
 import ServiceCta from "./ServiceCta";
-import StickySideAnchor from "./StickySideAnchor";
+import StickySideAnchor, { MobileSectionNav, MobileTripActions } from "./StickySideAnchor";
+import MobileBookingBar from "./MobileBookingBar";
 import type { TripDetail } from "./types";
 
 /**
@@ -29,8 +30,23 @@ export default function TripDetailView({
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // Phones: section shortcuts shown in the sticky bar (only sections that have content).
+  const sectionIds = trip
+    ? [
+        ...(trip.flights.length > 0 ? ["flights"] : []),
+        "highlights",
+        ...(trip.days.length > 0 ? ["daily"] : []),
+        "notice",
+      ]
+    : [];
+
   return (
-    <div className="flex flex-1 flex-col bg-white">
+    // Phones: keep the page end clear of the fixed bottom bar (72px + home indicator).
+    <div
+      className={`flex flex-1 flex-col bg-white ${
+        trip ? "max-md:pb-[calc(72px+env(safe-area-inset-bottom))] print:pb-0" : ""
+      }`}
+    >
       {previewNotice && (
         <div className="bg-[#FFF4E5] px-4 py-2 text-center text-sm font-medium text-[#B45309]">
           {previewNotice}
@@ -44,13 +60,16 @@ export default function TripDetailView({
 
       <main className="flex-1">
         {trip ? (
-          <div className="mx-auto flex max-w-[940px] flex-col px-4 py-14 sm:px-8 lg:px-0">
+          // Phones: sections run edge to edge (each sets its own padding and 8px divider).
+          <div className="mx-auto flex max-w-[940px] flex-col py-14 md:px-8 lg:px-0 max-md:py-0">
             <DecisionInfo trip={trip} />
+            <MobileSectionNav ids={sectionIds} />
             {trip.flights.length > 0 && <FlightInfo flights={trip.flights} note={trip.flightNote} />}
             <Highlights trip={trip} />
             {trip.days.length > 0 && <DailyArrangement days={trip.days} />}
             <BookingNotice trip={trip} />
-            <div className="pt-10">
+            <div className="flex flex-col gap-4 pt-10 max-md:px-5 max-md:pb-8 max-md:pt-0">
+              <MobileTripActions />
               <ServiceCta />
             </div>
           </div>
@@ -86,6 +105,7 @@ export default function TripDetailView({
       <Footer />
       {/* The section anchors have nothing to jump to without a trip. */}
       {trip && <StickySideAnchor />}
+      {trip && <MobileBookingBar trip={trip} />}
     </div>
   );
 }

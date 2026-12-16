@@ -84,7 +84,8 @@ function TripLinkButton({ href, isPlaying }: { href: string; isPlaying: boolean 
       target="_blank"
       rel="noopener noreferrer"
       style={{ "--trip-link-opacity": isPlaying ? 0.45 : 0.9 } as React.CSSProperties}
-      className="video-trip-link absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium leading-[1.45] text-[#002366] shadow-[0px_2px_8px_rgba(0,0,0,0.12)] transition-opacity duration-200 sm:right-4 sm:top-4"
+      // Phones: an invisible ::after grows the tap area to 44px tall.
+      className="video-trip-link absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium leading-[1.45] text-[#002366] shadow-[0px_2px_8px_rgba(0,0,0,0.12)] transition-opacity duration-200 max-md:after:absolute max-md:after:-inset-1.5 max-md:after:content-[''] sm:right-4 sm:top-4"
     >
       查看行程
       <ExternalLinkIcon />
@@ -96,27 +97,35 @@ function VideoTile({
   video,
   variant,
   className,
+  mobileClassName,
 }: {
   video: VideoItem;
   variant: "featured" | "supporting";
   className: string;
+  /** Phones (< md): the box holding the video and the title under it. */
+  mobileClassName: string;
 }) {
   // `hasStarted` swaps the cover for the player; `isPlaying` follows the player (play / pause / end).
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   return (
-    <div className={`video-tile relative ${className}`}>
-      <VideoCard
-        video={video}
-        variant={variant}
-        hasStarted={hasStarted}
-        onStart={() => {
-          setHasStarted(true);
-          setIsPlaying(true);
-        }}
-        onPlayingChange={setIsPlaying}
-      />
-      {video.linkUrl && <TripLinkButton href={video.linkUrl} isPlaying={isPlaying} />}
+    // From md up the wrapper is `contents`, so the tile lays out exactly as before.
+    <div className={`flex flex-col gap-2.5 md:contents ${mobileClassName}`}>
+      <div className={`video-tile relative ${className}`}>
+        <VideoCard
+          video={video}
+          variant={variant}
+          hasStarted={hasStarted}
+          onStart={() => {
+            setHasStarted(true);
+            setIsPlaying(true);
+          }}
+          onPlayingChange={setIsPlaying}
+        />
+        {video.linkUrl && <TripLinkButton href={video.linkUrl} isPlaying={isPlaying} />}
+      </div>
+      {/* Phones (design): the title sits under the video instead of over it. */}
+      <p className="text-[15px] font-bold leading-[1.5] text-[#1C2433] md:hidden">{video.title}</p>
     </div>
   );
 }
@@ -135,12 +144,12 @@ function VideoCard({
   onPlayingChange: (isPlaying: boolean) => void;
 }) {
   const isFeatured = variant === "featured";
-  const roundedClass = isFeatured ? "rounded-2xl sm:rounded-3xl" : "rounded-2xl";
+  const roundedClass = isFeatured ? "rounded-2xl max-md:rounded-[14px] md:rounded-3xl" : "rounded-2xl max-md:rounded-[14px]";
 
   if (hasStarted && video.source) {
     return (
       <div
-        className={`absolute inset-0 overflow-hidden bg-black shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] ${roundedClass}`}
+        className={`absolute inset-0 overflow-hidden bg-black shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] max-md:shadow-none ${roundedClass}`}
       >
         {video.source.type === "embed" ? (
           <iframe
@@ -179,7 +188,7 @@ function VideoCard({
           onStart();
         }
       }}
-      className={`group absolute inset-0 cursor-pointer overflow-hidden shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] ${roundedClass}`}
+      className={`group absolute inset-0 cursor-pointer overflow-hidden shadow-[0px_8px_24px_0px_rgba(0,35,102,0.1)] max-md:shadow-none ${roundedClass}`}
     >
       {video.thumb ? (
         <Image
@@ -194,23 +203,26 @@ function VideoCard({
           無縮圖
         </div>
       )}
-      <div className="absolute inset-0 bg-[#002366]/10" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/0 to-black/64" />
+      {/* Phones show the title under the video, so the cover needs no darkening. */}
+      <div className="absolute inset-0 bg-[#002366]/10 max-md:hidden" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/0 to-black/64 max-md:hidden" />
 
       <div className="absolute inset-0 flex items-center justify-center">
         <div
-          className={`flex items-center justify-center rounded-full border border-[#E0E3E8]/90 bg-white/90 transition-transform group-hover:scale-110 ${
-            isFeatured ? "h-14 w-14 sm:h-[72px] sm:w-[72px]" : "h-10 w-10"
+          className={`flex items-center justify-center rounded-full border border-[#E0E3E8]/90 bg-white/90 transition-transform group-hover:scale-110 max-md:h-[52px] max-md:w-[52px] max-md:border-0 max-md:bg-white/[0.92] ${
+            isFeatured ? "h-14 w-14 md:h-[72px] md:w-[72px]" : "h-10 w-10"
           }`}
         >
           <PlayIcon
-            className={isFeatured ? "h-4 w-4 sm:h-[18px] sm:w-[16.5px]" : "h-[10px] w-[9px]"}
+            className={`max-md:h-[17px] max-md:w-[15px] max-md:[&_path]:fill-[#0053E0] ${
+              isFeatured ? "h-4 w-4 md:h-[18px] md:w-[16.5px]" : "h-[10px] w-[9px]"
+            }`}
           />
         </div>
       </div>
 
       <div
-        className={`absolute right-4 text-white ${
+        className={`absolute right-4 text-white max-md:hidden ${
           isFeatured ? "bottom-6 left-6 sm:bottom-9 sm:left-9" : "bottom-4 left-4"
         }`}
       >
@@ -234,7 +246,7 @@ export default function VideoLayout({ videos }: { videos: VideoItem[] }) {
 
   if (count === 0) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-[#F3F3F6] text-sm text-[#B45309]">
+      <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-[#F3F3F6] text-sm text-[#B45309] max-md:mx-5 max-md:w-auto">
         尚無旅遊故事影片
       </div>
     );
@@ -242,14 +254,26 @@ export default function VideoLayout({ videos }: { videos: VideoItem[] }) {
 
   if (count === 1) {
     return (
-      <VideoTile video={videos[0]} variant="featured" className="aspect-video w-full" />
+      <VideoTile
+        video={videos[0]}
+        variant="featured"
+        className="aspect-video w-full"
+        mobileClassName="max-md:px-5"
+      />
     );
   }
 
+  // Phones (design): a row of 300px videos that scrolls sideways.
   return (
-    <div className="flex flex-col gap-4 sm:flex-row">
+    <div className="flex flex-col gap-4 max-md:snap-x max-md:snap-mandatory max-md:flex-row max-md:gap-3 max-md:overflow-x-auto max-md:px-5 max-md:[scroll-padding-left:1.25rem] max-md:[scrollbar-width:none] sm:flex-row max-md:[&::-webkit-scrollbar]:hidden">
       {videos.slice(0, MAX_HOME_VIDEOS).map((video) => (
-        <VideoTile key={video.id} video={video} variant="supporting" className="aspect-video flex-1" />
+        <VideoTile
+          key={video.id}
+          video={video}
+          variant="supporting"
+          className="aspect-video flex-1 max-md:flex-none"
+          mobileClassName="max-md:w-[300px] max-md:max-w-[calc(100vw-60px)] max-md:shrink-0 max-md:snap-start"
+        />
       ))}
     </div>
   );
