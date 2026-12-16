@@ -48,11 +48,14 @@ const SECTION_CLASS =
 const HEADER_ROW_CLASS = "flex flex-col gap-6 md:flex-row md:items-center md:gap-6 max-md:gap-2.5";
 const HEADING_CLASS =
   "whitespace-nowrap font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]";
-/** Phones: one row of pill tabs that scrolls sideways; the 4px of padding keeps the 44px tap area unclipped. */
-const TAB_LIST_CLASS =
-  "flex flex-wrap items-center gap-1 max-md:-mx-5 max-md:flex-nowrap max-md:gap-2 max-md:overflow-x-auto max-md:px-5 max-md:py-1 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden";
+/**
+ * Phones: the tabs in two equal columns (2×2 for the usual four), so every title shows in full —
+ * a sideways strip cut 出入境須知 off at the screen edge. Long admin titles wrap inside their cell;
+ * the 2px above and below each 40px tab make a 44px tap area without overlapping the next row.
+ */
+const TAB_LIST_CLASS = "flex flex-wrap items-center gap-1 max-md:grid max-md:grid-cols-2 max-md:gap-2";
 const tabClass = (active: boolean) =>
-  `flex min-h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 py-2 text-center text-sm transition max-md:relative max-md:h-9 max-md:min-h-0 max-md:shrink-0 max-md:whitespace-nowrap max-md:rounded-full max-md:px-4 max-md:py-0 max-md:before:absolute max-md:before:-inset-y-1 max-md:before:inset-x-0 ${
+  `flex min-h-10 cursor-pointer items-center justify-center rounded-[9px] px-3 py-2 text-center text-sm transition max-md:relative max-md:min-w-0 max-md:rounded-[10px] max-md:px-2 max-md:py-1.5 max-md:leading-[1.35] max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere] max-md:before:absolute max-md:before:-inset-y-0.5 max-md:before:inset-x-0 ${
     active
       ? "bg-[#ECF1FA] font-bold text-[#0053E0] max-md:bg-[#0053E0] max-md:text-white"
       : "font-medium text-[#535F71] hover:bg-slate-50 max-md:border max-md:border-[#DCE3EE] max-md:bg-white max-md:font-normal max-md:text-[#3A4557]"

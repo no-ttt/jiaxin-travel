@@ -15,7 +15,8 @@ export default function OtherCountriesCta() {
     >
       <div className="flex max-w-[760px] flex-col gap-2.5 max-md:gap-3">
         <h3 className="font-serif text-xl font-bold text-[#090909] md:text-[23px] max-md:text-[19px] max-md:leading-[1.5] max-md:text-[#0B1E3F]">
-          需要其他國家簽證或特殊證件代辦？
+          {/* Phones: a narrow screen breaks after 簽證, never leaving 「辦？」 or 「？」 alone. */}
+          需要其他國家簽證<wbr />或特殊證件代辦？
         </h3>
         <p className="text-sm leading-[1.65] text-[#535F71] max-md:text-[#4A5568]">
           我們亦提供歐洲、非洲、中南美洲等全球多國簽證諮詢與代辦服務。由專員依您的目的地、身分與出發日期確認最新規範與報價。

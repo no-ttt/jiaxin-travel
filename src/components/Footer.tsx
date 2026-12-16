@@ -82,6 +82,12 @@ const MOBILE = {
   },
 } as const;
 
+/**
+ * Phones: 法定資訊 with the same full-width space on both sides of every ｜. The admin text isn't
+ * consistent (「李秀玲　｜　統一編號」 but 「064000｜　品保」), which shows on the narrow, left-aligned lines.
+ */
+const evenSeparators = (text: string) => text.replace(/[ \t\u3000]*([｜|])[ \t\u3000]*/g, "\u3000$1\u3000");
+
 /** Opens the address in Google Maps (the app on phones that have it). */
 const mapsHref = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -153,7 +159,8 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
           <div
             className={`flex flex-col gap-2 whitespace-pre-line text-sm leading-relaxed ${c.legal} ${m.legal} max-md:order-6 max-md:text-[13px] max-md:leading-[1.75]`}
           >
-            {footer.legal_info}
+            <span className="max-md:hidden">{footer.legal_info}</span>
+            <span className="md:hidden">{evenSeparators(footer.legal_info)}</span>
           </div>
         </div>
 
@@ -207,7 +214,11 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
                       className="flex min-h-11 cursor-pointer items-center gap-2.5 md:hidden"
                     >
                       {content}
-                      <span className={`ml-auto flex shrink-0 items-center gap-0.5 pl-2 text-[13px] font-medium ${c.link} ${m.link}`}>
+                      {/* data-floating-keep-clear: 地圖 sits at the right edge, where the floating LINE button rests. */}
+                      <span
+                        data-floating-keep-clear
+                        className={`ml-auto flex shrink-0 items-center gap-0.5 pl-2 text-[13px] font-medium ${c.link} ${m.link}`}
+                      >
                         地圖
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M7 17L17 7M9 7h8v8" />

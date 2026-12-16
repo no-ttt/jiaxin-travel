@@ -52,7 +52,8 @@ export default function ThemeTripCard({ trip }: { trip: PublicTripCard }) {
             <DepartureDate date={trip.departure_date} dark />
             {externalUrl && <ExternalTripBadge className="border-white/25! bg-white/[0.06]! text-[#D9D4E3]!" />}
           </span>
-          <div className="flex items-baseline gap-1">
+          {/* The floating LINE button never comes to rest on the price (FloatingActions). */}
+          <div data-floating-keep-clear className="flex items-baseline gap-1">
             <span className="text-[13px] leading-6 text-[#14D7B6] max-md:hidden">{prefix} </span>
             <span className="text-[25px] font-semibold leading-8 text-white max-md:text-[22px] max-md:font-bold">
               {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}

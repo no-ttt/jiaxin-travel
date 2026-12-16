@@ -17,8 +17,11 @@ export default function ServiceCta({ external = false }: { external?: boolean })
       <div className="flex max-w-[652px] flex-col gap-2">
         {/* Phones leave out the small English eyebrow. */}
         <span className="text-[11px] font-semibold tracking-[0.1364em] text-[#0053E0] max-md:hidden">SERVICE FIRST</span>
-        <h2 className="font-serif text-xl font-bold text-[#090909] md:text-2xl max-md:text-lg max-md:leading-[1.45] max-md:text-[#0B1E3F]">
-          準備好了嗎？由嘉新專員協助您確認團位與報名資料。
+        {/* Phones wrap only at the <wbr> points and punctuation (keep-all), never inside a word
+            (「協／助」). Larger screens keep the plain text, so their lines are exactly as before. */}
+        <h2 className="font-serif text-xl font-bold text-[#090909] md:text-2xl max-md:text-lg max-md:leading-[1.45] max-md:text-[#0B1E3F] max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]">
+          <span className="md:hidden">準備好了嗎？由嘉新專員<wbr />協助您<wbr />確認團位<wbr />與報名資料。</span>
+          <span className="max-md:hidden">準備好了嗎？由嘉新專員協助您確認團位與報名資料。</span>
         </h2>
         <p className="text-[13px] leading-relaxed text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-[#3A4557]">
           {external ? (

@@ -216,8 +216,14 @@ export default function GuaranteedDeparturePage() {
   // Phones: with no guaranteed trips at all there is nothing to filter, so the filter bar and the
   // 「0 個」 heading give way to one message with what to do next. A failed first load has no count
   // to show either (the filters stay if some were picked, so they can be changed back).
-  const isEmptyCollection = !isPending && !isError && trips.length === 0 && !isFiltered;
+  // While new filters load, the previous (placeholder) result isn't the answer yet: an empty one
+  // must not read as 「no guaranteed trips at all」.
+  const isEmptyCollection = !isPending && !isPlaceholderData && !isError && trips.length === 0 && !isFiltered;
   const failedEmpty = isError && trips.length === 0;
+  // Phones: the filter bar and the heading only appear once the first load says there are trips, so
+  // an empty collection doesn't first show the bar and then pull it away (the skeleton cards and the
+  // empty message take the same place under the hero).
+  const hidePhoneHeader = isPending || isEmptyCollection || failedEmpty;
   const clearFilters = () => {
     setFilters({ ...INITIAL_FILTERS, sort: filters.sort });
     setRegionId(undefined);
@@ -238,7 +244,7 @@ export default function GuaranteedDeparturePage() {
 
           <GuaranteedFilters
             filters={filters}
-            hidePhoneBar={isEmptyCollection || (failedEmpty && !isFiltered)}
+            hidePhoneBar={isPending || isEmptyCollection || (failedEmpty && !isFiltered)}
             regionNames={regions.map((region) => region.name)}
             onChange={(next) => {
               setFilters(next);
@@ -246,12 +252,12 @@ export default function GuaranteedDeparturePage() {
             }}
           />
 
-          <div className={`flex flex-col gap-1 max-md:px-5 max-md:pt-6 ${isEmptyCollection || failedEmpty ? "max-md:hidden" : ""}`}>
+          <div className={`flex flex-col gap-1 max-md:px-5 max-md:pt-6 ${hidePhoneHeader ? "max-md:hidden" : ""}`}>
             <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">
-              {isPending ? (
-                // Phones: no 「0 個」 while the list is still loading.
+              {isPlaceholderData ? (
+                // Phones: the previous count isn't the answer while new filters load.
                 <>
-                  <span className="max-md:hidden">0</span>
+                  <span className="max-md:hidden">{collection?.total ?? 0}</span>
                   <span
                     aria-hidden="true"
                     className="inline-block h-5 w-7 animate-pulse rounded bg-[#E6EBF2] align-[-2px] md:hidden"
@@ -316,13 +322,19 @@ export default function GuaranteedDeparturePage() {
                 </p>
                 <p className="text-sm text-[#535F71]">{isError ? "請稍後再試" : "請試著調整篩選條件"}</p>
               </div>
-              <MobileEmptyState
-                kind={isError ? "error" : isFiltered ? "filtered" : "none"}
-                lineUrl={footer?.line_url}
-                onClearFilters={clearFilters}
-                onRetry={() => refetch()}
-                isRetrying={isFetching}
-              />
+              {/* Phones: an empty previous result has nothing to dim while new filters load (e.g. just
+                  after 清除篩選條件), so the cards' placeholders show until the answer arrives. */}
+              {isPlaceholderData && !isError ? (
+                <TripCardSkeletons />
+              ) : (
+                <MobileEmptyState
+                  kind={isError ? "error" : isFiltered ? "filtered" : "none"}
+                  lineUrl={footer?.line_url}
+                  onClearFilters={clearFilters}
+                  onRetry={() => refetch()}
+                  isRetrying={isFetching}
+                />
+              )}
             </>
           )}
         </div>

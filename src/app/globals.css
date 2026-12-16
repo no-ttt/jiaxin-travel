@@ -96,6 +96,15 @@ html:has([data-scroll-lock]) {
     main :is(h1, h2):not([class*="line-clamp"]) {
       text-wrap-style: balance;
     }
+    /* 標題不把詞拆開（「武／隆」「北極／圈」「纜／車」）：只在空白和標點（、，・｜～】）後換行。
+       overflow-wrap 明寫 anywhere（和 body 一樣），不用 break-word：一整串沒有標點、比一行還長的字
+       仍會從中間斷開，而且最小寬度（min-content）和原本相同；break-word 會讓最小寬度變成整串字的寬度，
+       flex 裡的標題（區塊標題、圖示＋標題）遇到這種字會撐出容器外。
+       有行數限制（line-clamp）的卡片標題不套用：只在標點換行會讓看得到的兩行變短，天數等資訊被切掉。 */
+    main :is(h1, h2, h3):not([class*="line-clamp"]) {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
     a[href^="tel:"] {
       white-space: nowrap;
     }

@@ -90,7 +90,7 @@ export function DepartureDate({
       </span>
       <span
         className={`text-sm leading-none ${dark ? "text-[#A29DB0]" : "text-[#5B6574]"}${
-          compact ? " max-md:text-xs max-md:text-[#5B6577]" : ""
+          compact ? " max-md:text-[13px] max-md:text-[#5B6577]" : ""
         }`}
       >
         出發

@@ -16,11 +16,13 @@ export default function PopularSearch({ keywords }: { keywords: string[] }) {
         {keywords.length > 0 ? (
           // Design (Figma 270:3212): four equal columns, so keywords line up; phones wrap pills.
           // A pill is 34px tall; its invisible ::after stretches the tap area to 44px.
+          // data-floating-keep-clear: the phone's floating LINE button never comes to rest on a pill.
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 max-md:flex max-md:flex-wrap max-md:gap-2 sm:grid-cols-4">
             {keywords.map((label, i) => (
               <Link
                 key={`${label}-${i}`}
                 href={buildSearchHref({ destination: label })}
+                data-floating-keep-clear
                 className="min-w-0 cursor-pointer justify-self-start rounded-2xl px-3 py-1 text-base uppercase text-black transition hover:bg-slate-100 max-md:relative max-md:flex max-md:h-[34px] max-md:items-center max-md:rounded-full max-md:border max-md:border-[#DCE3EE] max-md:px-3.5 max-md:py-0 max-md:text-[13px] max-md:text-[#3A4557] max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-[5px] max-md:after:content-['']"
               >
                 {label}

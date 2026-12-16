@@ -49,7 +49,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
 /** Closing by Esc or the backdrop dismisses without consent; only 「我知道了」 acknowledges. */
 function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () => void; onClose: () => void }) {
   const { data: footer } = useFooter();
-  const contacts = [footer?.phone && `電話 ${footer.phone}`, footer?.email && `Email ${footer.email}`].filter(Boolean);
+  const phone = footer?.phone;
+  const email = footer?.email;
+  const contacts = [phone && `電話 ${phone}`, email && `Email ${email}`].filter(Boolean);
   // 「我知道了」 unlocks once the notice has been scrolled to the end (or fits without scrolling).
   const bodyRef = useRef<HTMLDivElement>(null);
   const [readToEnd, setReadToEnd] = useState(false);
@@ -123,7 +125,30 @@ function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () =>
               ))}
             </section>
           ))}
-          {contacts.length > 0 && <p>如需行使上述權利，請與本公司聯繫：{contacts.join("／")}。</p>}
+          {contacts.length > 0 && (
+            <>
+              <p className="max-md:hidden">如需行使上述權利，請與本公司聯繫：{contacts.join("／")}。</p>
+              {/* Phones: 「電話 03-3373577」 stays on one line and the number is tap-to-call; 「Email」
+                  stays with its address (no-break space). Its own paragraph, so the larger screens'
+                  line above keeps its exact text and look. */}
+              <p className="md:hidden">
+                如需行使上述權利，請與本公司聯繫：
+                {phone && (
+                  <span className="whitespace-nowrap">
+                    電話{" "}
+                    <a
+                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                      className="text-[#0053E0] underline underline-offset-2"
+                    >
+                      {phone}
+                    </a>
+                  </span>
+                )}
+                {phone && email && "／"}
+                {email && `Email\u00A0${email}`}。
+              </p>
+            </>
+          )}
           {/* Phones: until the end is reached, a fade and 「繼續閱讀」 pinned to the bottom of the text
               say there is more (the button below stays off until then). -bottom-5／-mb-5 cancel the
               text box's 20px bottom padding (sticky offsets count from inside it). */}

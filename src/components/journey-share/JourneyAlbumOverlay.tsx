@@ -117,24 +117,27 @@ export default function JourneyAlbumOverlay({
 
   let album = photos.length > 0 ? photos : coverPhoto;
   // Phones: the card of a story whose cover is a video says 「影片」, so its album opens on that
-  // video (put first when the album doesn't contain it). Otherwise, and on md+, on the first photo.
-  let startIndex = 0;
+  // video — moved to the front (1 / N, the rest in their own order after it, so it doesn't open on
+  // what looks like the last photo), or added in front when the album doesn't contain it.
+  // md+ keeps the album's own order. Every album opens on its first item.
   const cover = story?.cover;
   if (opensOnCoverVideo && cover?.isVideo && photos.length > 0) {
     const coverIndex = photos.findIndex(
       (photo) => photo.isVideo && (photo.mediaId === cover.mediaId || photo.videoUrl === cover.videoUrl),
     );
-    if (coverIndex >= 0) startIndex = coverIndex;
-    else album = [...coverPhoto, ...photos];
+    album =
+      coverIndex >= 0
+        ? [photos[coverIndex], ...photos.slice(0, coverIndex), ...photos.slice(coverIndex + 1)]
+        : [...coverPhoto, ...photos];
   }
-  const activeIndex = Math.min(pickedIndex ?? startIndex, Math.max(album.length - 1, 0));
+  const activeIndex = Math.min(pickedIndex ?? 0, Math.max(album.length - 1, 0));
 
   // Same rule as the arrow buttons: nothing to switch to with fewer than two photos.
   const goPrev = () => {
-    if (album.length > 1) setPickedIndex((i) => ((i ?? startIndex) - 1 + album.length) % album.length);
+    if (album.length > 1) setPickedIndex((i) => ((i ?? 0) - 1 + album.length) % album.length);
   };
   const goNext = () => {
-    if (album.length > 1) setPickedIndex((i) => ((i ?? startIndex) + 1) % album.length);
+    if (album.length > 1) setPickedIndex((i) => ((i ?? 0) + 1) % album.length);
   };
 
   // Touch swipe (phones／tablets): left = next, right = previous; mostly-vertical moves are ignored.
@@ -183,7 +186,7 @@ export default function JourneyAlbumOverlay({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, album.length, startIndex]);
+  }, [isOpen, album.length]);
 
   if (!isOpen || !story) return null;
 

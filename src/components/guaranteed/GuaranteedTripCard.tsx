@@ -28,7 +28,11 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
           保證出團
         </span>
         {trip.departure_date && (
-          <span className="absolute bottom-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-xs font-bold text-[#0B1E3F] md:hidden">
+          // The page's key fact, at the right edge where the floating LINE rests: kept clear of it too.
+          <span
+            data-floating-keep-clear
+            className="absolute bottom-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-lg bg-white/95 px-2.5 text-xs font-bold text-[#0B1E3F] md:hidden"
+          >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0053E0" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="2" />
               <path d="M3 10h18M8 3v4M16 3v4" />
@@ -65,7 +69,8 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
         <span className="max-md:hidden md:contents">
           <DepartureDate date={trip.departure_date} />
         </span>
-        <div className="flex items-baseline gap-1">
+        {/* The floating LINE button never comes to rest on the price (FloatingActions). */}
+        <div data-floating-keep-clear className="flex items-baseline gap-1">
           <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
           <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold">
             {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}

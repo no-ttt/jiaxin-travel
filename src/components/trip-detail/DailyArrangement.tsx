@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { revealTop } from "./revealTop";
 import type { DayPlan, StopType } from "./types";
 
@@ -11,13 +11,16 @@ const LEGEND: { type: StopType; label: string; icon: string }[] = [
   { type: "pass", label: "行車經過", icon: "/images/trip-detail/legend-pass.svg" },
 ];
 
+const legendFor = (type: StopType | undefined) => LEGEND.find((legend) => legend.type === type);
+
 /**
  * Phones: a 行程點's type as a round badge — the legend's icon in brand blue (the legend's gray
  * #AAA is too faint to pick out on a phone). The legend uses the same badge, so the two match.
+ * A type this page doesn't know (e.g. one added in the admin later) gets the plain 景點 pin, the
+ * same default the day's stop list uses, so the timeline never loses a node.
  */
 function StopTypeIcon({ type, className = "" }: { type: StopType; className?: string }) {
-  const icon = LEGEND.find((legend) => legend.type === type)?.icon;
-  if (!icon) return null;
+  const icon = (legendFor(type) ?? LEGEND[0]).icon;
   return (
     <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E8F0FE] ${className}`}>
       <span
@@ -35,6 +38,28 @@ function StopTypeIcon({ type, className = "" }: { type: StopType; className?: st
       />
     </span>
   );
+}
+
+/**
+ * Phones: names wrap only at spaces and punctuation (・、（ …), never inside a word — 「懸崖棧道」
+ * not 「懸崖棧／道」. A run too long for the line still breaks rather than overflowing.
+ */
+const KEEP_WORDS_CLASS = "max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]";
+
+/**
+ * Common endings of a meal name, where a name with no punctuation may wrap on phones (with
+ * KEEP_WORDS_CLASS it otherwise could only break where it runs out of room: 「船上中西式自／助」).
+ */
+const MEAL_WORD = /(?=自助餐|自助|風味餐|料理|套餐|便當|餐盒|合菜|火鍋|[早午晚]餐)/;
+
+/** The meal's name with a break point (<wbr>) before each common ending: 船上中西式／自助. */
+function MealName({ text }: { text: string }) {
+  return text.split(MEAL_WORD).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
 }
 
 /** DayPlan.weekday is "Mon"…; phones show the date as 04/21（三）(design「TripDetail」). */
@@ -59,8 +84,13 @@ function MealRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 max-md:min-w-0 max-md:flex-col max-md:items-start max-md:gap-0.5">
       <InfoLabel mobileTextClass="max-md:text-xs">{label}</InfoLabel>
-      <span className="text-base leading-[1.5] tracking-[-0.011em] text-[#1A1C1E] max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-[#1C2433]">
-        {value}
+      {/* The break points are for phones only: larger screens keep the plain text, whose glyphs
+          would otherwise shift by a fraction of a pixel. */}
+      <span className={`text-base leading-[1.5] tracking-[-0.011em] text-[#1A1C1E] max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-[#1C2433] ${KEEP_WORDS_CLASS}`}>
+        <span className="md:hidden">
+          <MealName text={value} />
+        </span>
+        <span className="max-md:hidden">{value}</span>
       </span>
     </div>
   );
@@ -146,7 +176,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
             </span>
           )}
           {/* Open, the stops are listed below: one line keeps the stuck header short. */}
-          <span className={`text-sm font-bold leading-[1.5] ${open ? "line-clamp-1" : "line-clamp-2"}`}>
+          <span className={`text-sm font-bold leading-[1.5] ${KEEP_WORDS_CLASS} ${open ? "line-clamp-1" : "line-clamp-2"}`}>
             {day.stops.map((stop) => stop.name).join("・")}
           </span>
         </span>
@@ -194,7 +224,9 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] max-md:hidden">
                 <Image src="/images/trip-detail/meal-icon.svg" alt="" width={26} height={26} />
               </div>
-              <div className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-2 max-md:grid max-md:grid-cols-3 max-md:items-start max-md:gap-2">
+              {/* Phones: three columns sized by their names (a short 飯店內 leaves room for a long
+                  船上中西式自助餐), so most days fit each meal on one line. */}
+              <div className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-2 max-md:grid max-md:grid-cols-[repeat(3,minmax(0,auto))] max-md:items-start max-md:gap-2">
                 {meals.map((meal) => (
                   <MealRow key={meal.label} label={meal.label} value={meal.value} />
                 ))}
@@ -236,9 +268,9 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
               >
                 {point.type && <StopTypeIcon type={point.type} className="absolute -left-[13px] top-0 md:hidden" />}
                 <div className="flex flex-1 flex-col gap-2 px-3 py-2 max-md:gap-1.5 max-md:p-0">
-                  <h3 className="text-lg font-bold leading-[1.5] text-black max-md:text-base max-md:text-[#1C2433]">
+                  <h3 className={`text-lg font-bold leading-[1.5] text-black max-md:text-base max-md:text-[#1C2433] ${KEEP_WORDS_CLASS}`}>
                     {point.name}
-                    {point.type && <span className="sr-only">（{LEGEND.find((legend) => legend.type === point.type)?.label}）</span>}
+                    {legendFor(point.type) && <span className="sr-only">（{legendFor(point.type)?.label}）</span>}
                   </h3>
                   {point.description && (
                     <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058] max-md:text-left max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557]">{point.description}</p>

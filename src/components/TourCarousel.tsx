@@ -145,7 +145,8 @@ function TourCard({
           {mobileLayout === "list" && mobileDate}
           {/* Phones: a partner-site trip says so before the tap opens another website. */}
           {tour.externalUrl && <ExternalTripBadge />}
-          <div className={`flex items-baseline gap-1 max-md:gap-0.5 ${m.priceBox}`}>
+          {/* data-floating-keep-clear: the phone's floating LINE button never comes to rest on the price. */}
+          <div data-floating-keep-clear className={`flex items-baseline gap-1 max-md:gap-0.5 ${m.priceBox}`}>
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
             <span className={`text-[25px] font-semibold leading-8 text-[#0053E0] max-md:font-bold max-md:leading-[1.3] ${m.price}`}>
               {tour.price}
@@ -286,9 +287,12 @@ export default function TourCarousel({
     <div className={rootClass}>
       <div className="flex w-full items-end gap-2 max-md:px-5">
         {headingText}
+        {/* 查看更多 sits at the right edge, where the phone's floating LINE button rests: data-floating-keep-clear
+            keeps the button off it. */}
         {moreHref ? (
           <Link
             href={moreHref}
+            data-floating-keep-clear
             // mr-4 matches the carousel's px-4 inset so the button lines up with the cards' right edge.
             // Phones: a plain blue text link (design), still a 44px tap target.
             className="mr-4 hidden h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-slate-50 max-md:mr-0 max-md:flex max-md:gap-1 max-md:border-0 max-md:px-0 max-md:text-[#0053E0] max-md:hover:bg-transparent sm:flex"
@@ -303,6 +307,7 @@ export default function TourCarousel({
           mobileMoreHref && (
             <Link
               href={mobileMoreHref}
+              data-floating-keep-clear
               className="flex h-11 shrink-0 cursor-pointer items-center gap-1 text-sm font-medium text-[#0053E0] md:hidden"
             >
               查看更多

@@ -84,6 +84,8 @@ function TripLinkButton({ href, isPlaying }: { href: string; isPlaying: boolean 
       target="_blank"
       rel="noopener noreferrer"
       style={{ "--trip-link-opacity": isPlaying ? 0.45 : 0.9 } as React.CSSProperties}
+      // Phones: the floating LINE button never rests on this link.
+      data-floating-keep-clear
       // Phones: an invisible ::after grows the tap area past 44px.
       className="video-trip-link absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium leading-[1.45] text-[#002366] shadow-[0px_2px_8px_rgba(0,0,0,0.12)] transition-opacity duration-200 max-md:after:absolute max-md:after:-inset-2 max-md:after:content-[''] sm:right-4 sm:top-4"
     >

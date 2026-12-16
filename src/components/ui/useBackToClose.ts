@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef } from "react";
 
 const KEY = "__overlayOpen";
 const isOverlayEntry = () => Boolean((window.history.state as Record<string, unknown> | null)?.[KEY]);
@@ -16,11 +16,18 @@ const isOverlayEntry = () => Boolean((window.history.state as Record<string, unk
  */
 export function useBackToClose(open: boolean, onClose: () => void): () => void {
   const close = useEffectEvent(onClose);
+  // When the last in-page close stepped back (ms); history.back() lands a moment later, so a second
+  // close in that window (X and Esc together, a double tap) must not step back a second page.
+  const steppedBackAt = useRef(0);
 
   useEffect(() => {
     if (!open || !window.matchMedia("(max-width: 767px)").matches) return;
     // Already on our entry (e.g. React's dev double-run of effects): don't add a second one.
-    if (!isOverlayEntry()) window.history.pushState({ [KEY]: true }, "");
+    if (!isOverlayEntry()) {
+      window.history.pushState({ [KEY]: true }, "");
+      // A new entry: a close right after reopening is a real close, not a repeat of the last one.
+      steppedBackAt.current = 0;
+    }
     const onPopState = () => {
       if (!isOverlayEntry()) close();
     };
@@ -29,7 +36,13 @@ export function useBackToClose(open: boolean, onClose: () => void): () => void {
   }, [open]);
 
   return useCallback(() => {
-    if (isOverlayEntry()) window.history.back();
-    else onClose();
+    if (!isOverlayEntry()) {
+      onClose();
+      return;
+    }
+    const now = performance.now();
+    if (now - steppedBackAt.current < 1000) return;
+    steppedBackAt.current = now;
+    window.history.back();
   }, [onClose]);
 }

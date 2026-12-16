@@ -2,16 +2,66 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Spinner from "@/components/ui/Spinner";
+import LineIcon from "@/components/ui/LineIcon";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
+import { useFooter } from "@/lib/api/hooks/useCms";
 import type { PublicCollection } from "@/lib/api/types/collection";
 import ThemeHero from "./ThemeHero";
 import ThemeTripCard from "./ThemeTripCard";
 import { DEFAULT_BUTTON_COLOR } from "./colors";
 import { useCollectionPages } from "./useCollectionPages";
+
+const MOBILE_BUTTON =
+  "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-bold text-white transition active:opacity-90";
+
+/**
+ * Phones: a theme without trips says what to do next instead of ending there — every trip (in the
+ * theme's button color, like its 「查看更多行程」), or LINE for upcoming departures. Same wording as
+ * the search page's empty category.
+ */
+function MobileEmptyState({ buttonColor }: { buttonColor: string }) {
+  const { data: footer } = useFooter();
+  const lineUrl = footer?.line_url;
+  return (
+    <div className="flex flex-col items-center rounded-2xl border border-[#292433] bg-[#14111A] px-5 py-8 text-center md:hidden">
+      <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-white/[0.08]">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14D7B6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M3 10h18M8 3v4M16 3v4" />
+        </svg>
+      </span>
+      <p className="mt-4 text-[17px] font-bold leading-[1.45] text-white">此主題目前尚無行程</p>
+      {/* Each phrase stays on one line, so the lines break between phrases. */}
+      <p className="mt-2 text-sm leading-[1.75] text-[#A29DB0]">
+        {(lineUrl
+          ? ["先看看其他行程，", "或用 LINE 詢問最新出團消息。"]
+          : ["新行程上架後會更新在這裡，", "先看看其他行程吧。"]
+        ).map((phrase) => (
+          <span key={phrase} className="inline-block">
+            {phrase}
+          </span>
+        ))}
+      </p>
+      {/* The floating LINE／回到頂部 step aside while these buttons are at the bottom of the screen. */}
+      <div data-floating-avoid className="mt-5 flex w-full flex-col gap-2.5">
+        <Link href="/search" className={MOBILE_BUTTON} style={{ backgroundColor: buttonColor }}>
+          看全部行程
+        </Link>
+        {lineUrl && (
+          <a href={lineUrl} target="_blank" rel="noopener noreferrer" className={`${MOBILE_BUTTON} bg-[#06C755]`}>
+            <LineIcon size={24} textColor="#06C755" className="text-white" />
+            LINE 詢問最新出團
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Theme collection page body. `collection` is the server-rendered first page; null renders the
@@ -59,7 +109,10 @@ export default function ThemeCollectionView({
                   ))}
                 </div>
               ) : (
-                <p className="py-16 text-center text-base text-[#A29DB0]">此主題目前尚無行程，敬請期待。</p>
+                <>
+                  <p className="py-16 text-center text-base text-[#A29DB0] max-md:hidden">此主題目前尚無行程，敬請期待。</p>
+                  <MobileEmptyState buttonColor={collection.button_color ?? DEFAULT_BUTTON_COLOR} />
+                </>
               )}
 
               {hasMore && (

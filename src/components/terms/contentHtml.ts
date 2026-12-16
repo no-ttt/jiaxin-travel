@@ -5,11 +5,11 @@ import { colorListMarkers } from "@/lib/listMarkerColor";
  * Phones: long text is 15px with a 1.75 line height, for readers who go through the terms word by word.
  * Phones also ignore a font-size pasted into the editor's HTML (inline `style`), so one article keeps one size;
  * larger screens still show it as before.
- * Phone numbers become tap-to-call links (see formatContentHtml); they and long numbers such as bank
- * accounts never break across lines on phones. On larger screens they look and behave as before.
+ * Phone numbers become tap-to-call links on phones (see formatNumbers); they and long numbers such as
+ * bank accounts never break across lines there. Larger screens get the number as plain text, as before.
  */
 export const PHONE_LINK_CLASS =
-  "max-md:[&_a[data-tel]]:whitespace-nowrap max-md:[&_[data-nobreak]]:whitespace-nowrap md:[&_a[data-tel]]:pointer-events-none md:[&_a[data-tel]]:text-inherit md:[&_a[data-tel]]:no-underline";
+  "max-md:[&_a[data-tel]]:whitespace-nowrap max-md:[&_[data-nobreak]]:whitespace-nowrap";
 
 const INLINE_SIZE_CLASS = "max-md:[&_[style*=font-size]]:text-[length:inherit]!";
 
@@ -34,8 +34,16 @@ const DIGIT_GROUPS = String.raw`\d+(?:-\d+){2,}`;
 const NUMBER = new RegExp(String.raw`(?<![\w\-/.])(?:(${PHONE})|${DIGIT_GROUPS})(?![\w-])`, "g");
 
 /**
- * In the text (not in tags or existing links): phone numbers become `tel:` links, other long numbers
- * are wrapped so they do not break.
+ * A phone number twice: a `tel:` link for phones and the plain number for larger screens. Each copy
+ * is display:none on the other side (`!` beats the rich-text styles), so a desktop keyboard or screen
+ * reader never meets the link — the page reads and tabs exactly as it did before the links existed.
+ */
+const phoneHtml = (phone: string) =>
+  `<a href="tel:${phone.replace(/\D/g, "")}" data-tel class="md:hidden!">${phone}</a><span data-tel-text class="max-md:hidden!">${phone}</span>`;
+
+/**
+ * In the text (not in tags or existing links): phone numbers become phone-only `tel:` links, other
+ * long numbers are wrapped so they do not break.
  */
 export function formatNumbers(html: string): string {
   let linkDepth = 0;
@@ -49,9 +57,7 @@ export function formatNumbers(html: string): string {
       }
       if (linkDepth > 0) return part;
       return part.replace(NUMBER, (match, phone?: string) =>
-        phone
-          ? `<a href="tel:${phone.replace(/\D/g, "")}" data-tel>${phone}</a>`
-          : `<span data-nobreak>${match}</span>`,
+        phone ? phoneHtml(phone) : `<span data-nobreak>${match}</span>`,
       );
     })
     .join("");

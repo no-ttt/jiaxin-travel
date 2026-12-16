@@ -67,8 +67,11 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
           <div className="flex w-full max-w-[1200px] flex-col gap-10 max-md:gap-4">
             <div className="flex flex-col gap-1.5">
               <h2 className={SECTION_TITLE_CLASS}>護照代辦</h2>
-              <p className={SECTION_INTRO_CLASS}>
-                先比較辦理天數與費用，點擊「查看詳情」確認所需文件。
+              {/* Phones: most passport cards offer LINE instead of 查看詳情 (they have no details).
+                  Two even lines split at the comma, not a stray 「辦理。」 on its own. */}
+              <p className={`${SECTION_INTRO_CLASS} max-md:text-balance max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]`}>
+                <span className="md:hidden">先比較辦理天數與費用，再查看詳情或用 LINE 詢問辦理。</span>
+                <span className="max-md:hidden">先比較辦理天數與費用，點擊「查看詳情」確認所需文件。</span>
               </p>
             </div>
             {visaServices && (

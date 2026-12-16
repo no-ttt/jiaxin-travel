@@ -158,17 +158,13 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     const observer = new ResizeObserver(fit);
     observer.observe(scroller);
 
-    let frame: number;
+    let frame = 0;
     const speed = 0.5;
     // Tracked here because the browser may round scrollLeft, swallowing sub-pixel steps.
     let position = scroller.scrollLeft;
-    // Phones: no auto-scroll (text that moves while it's being read is hard to follow); the row is
-    // swiped by hand, card by card. Wider screens keep auto-scrolling as before: their row takes no
-    // pointer input, so it is the only way to see every card.
-    const phone = window.matchMedia("(max-width: 767px)");
 
     const step = () => {
-      if (!pausedRef.current && !phone.matches) {
+      if (!pausedRef.current) {
         const width = setWidth();
         // Someone else moved the row (a swipe): carry on from there.
         if (Math.abs(scroller.scrollLeft - position) > 2) position = scroller.scrollLeft;
@@ -180,9 +176,27 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
       frame = requestAnimationFrame(step);
     };
 
-    frame = requestAnimationFrame(step);
-    return () => {
+    // Phones: no auto-scroll (text that moves while it's being read is hard to follow), so no frame
+    // loop either; the row is swiped by hand, card by card. Wider screens keep auto-scrolling as
+    // before: their row takes no pointer input, so it is the only way to see every card. Crossing md
+    // (rotating a tablet, resizing a window) starts or stops the loop.
+    const phone = window.matchMedia("(max-width: 767px)");
+    const stopLoop = () => {
       cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const syncLoop = () => {
+      if (phone.matches) stopLoop();
+      else if (!frame) {
+        position = scroller.scrollLeft;
+        frame = requestAnimationFrame(step);
+      }
+    };
+    syncLoop();
+    phone.addEventListener("change", syncLoop);
+    return () => {
+      phone.removeEventListener("change", syncLoop);
+      stopLoop();
       observer.disconnect();
     };
   }, [testimonials.length]);
@@ -226,12 +240,13 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
         // (items-start); an opened card spills into the 300px bottom padding, which the matching negative
         // margin keeps out of the layout (clicks pass through it to the footer).
         // Phones: no hover-open, so no spill room; cards share one height and the row is swiped by hand,
-        // snapping card by card, with page marks below.
+        // snapping card by card, with page marks below. Once a review is opened (看全文) every card keeps
+        // its own height, so the others don't stretch into tall empty boxes beside it.
         <div className="flex flex-col max-md:gap-1">
           <div
             ref={scrollerRef}
             onScroll={handleScroll}
-            className="pointer-events-none -mb-[300px] -mt-8 flex items-start gap-8 overflow-x-hidden pb-[300px] pt-8 pl-4 [scrollbar-width:none] max-md:pointer-events-auto max-md:m-0 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:items-stretch max-md:gap-3 max-md:overflow-x-auto max-md:py-0 max-md:pl-5 max-md:pr-5 md:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
+            className="pointer-events-none -mb-[300px] -mt-8 flex items-start gap-8 overflow-x-hidden pb-[300px] pt-8 pl-4 [scrollbar-width:none] max-md:pointer-events-auto max-md:m-0 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:items-stretch max-md:gap-3 max-md:overflow-x-auto max-md:py-0 max-md:pl-5 max-md:pr-5 max-md:has-[[aria-expanded=true]]:items-start md:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
           >
             {loop.map((testimonial, i) => (
               <TestimonialCard

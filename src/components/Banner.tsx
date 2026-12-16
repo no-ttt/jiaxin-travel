@@ -299,7 +299,11 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                 <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white max-md:line-clamp-3 max-md:break-keep max-md:text-[26px] max-md:leading-[1.35] max-md:tracking-normal max-md:[text-wrap:balance] max-md:[@container(max-height:299px)]:line-clamp-2 md:text-4xl lg:text-[52px]">
                   {slide.title}
                 </h1>
-                <p className="mt-3 max-w-[620px] text-sm text-white/95 max-md:mt-2 max-md:line-clamp-2 max-md:leading-[1.6] max-md:text-white max-md:[text-wrap:pretty] max-md:[@container(max-height:299px)]:line-clamp-1 md:text-base lg:text-lg">
+                {/* Phones: when the subtitle runs to two lines it breaks between phrases (keep-all: at
+                    punctuation and spaces only) into balanced lines, never leaving 「回憶。」 alone on the
+                    second; break-word still wraps a phrase too long for a line. Cut to one line (short
+                    photo), it keeps breaking anywhere, so that line holds as much as fits. */}
+                <p className="mt-3 max-w-[620px] text-sm text-white/95 max-md:mt-2 max-md:line-clamp-2 max-md:leading-[1.6] max-md:text-white max-md:[overflow-wrap:break-word] max-md:[text-wrap:balance] max-md:[@container(min-height:300px)]:[word-break:keep-all] max-md:[@container(max-height:299px)]:line-clamp-1 md:text-base lg:text-lg">
                   {slide.subtitle}
                 </p>
               </div>

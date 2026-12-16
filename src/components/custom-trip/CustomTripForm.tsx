@@ -2,7 +2,7 @@
 
 import PrivacyConsentCheckbox from "@/components/ui/PrivacyConsentCheckbox";
 import SubmittedDialog from "@/components/ui/SubmittedDialog";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useId, useState, useSyncExternalStore } from "react";
 import Dropdown from "@/components/ui/Dropdown";
 import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 import TurnstileWidget from "@/components/ui/TurnstileWidget";
@@ -283,6 +283,8 @@ export default function CustomTripForm({
   const [error, setError] = useState<string | null>(null);
   const handleToken = useCallback((token: string | null) => setTurnstileToken(token), []);
   const lineIdText = useLineIdText();
+  // Unique per form, so the phone option group's aria-labelledby can't point at another copy's label.
+  const flightOptionLabelId = useId();
 
   const toggleCompanionNeed = (need: CompanionNeed) => {
     setCompanionNeeds((prev) => {
@@ -413,6 +415,7 @@ export default function CustomTripForm({
                 <input type="hidden" name="departureDate" value={departureDate} />
                 <DatePicker
                   mode="single"
+                  title="選擇出發日期"
                   value={departureDate}
                   min={toIsoDate(new Date())}
                   onChange={setDepartureDate}
@@ -477,7 +480,7 @@ export default function CustomTripForm({
               </Field>
               <div className="flex flex-1 flex-col gap-2.5 max-md:gap-2">
                 <span
-                  id="flight-option-label"
+                  id={flightOptionLabelId}
                   className={`text-[15px] font-medium text-[#090909] max-md:leading-[1.5] ${MOBILE_LABEL_CLASS}`}
                 >
                   機票包含方式
@@ -496,7 +499,7 @@ export default function CustomTripForm({
                 </div>
                 {/* Phones: one-of-two, so two toggle buttons rather than checkboxes; tapping the chosen
                     one again clears it (undecided is a valid answer). */}
-                <div role="group" aria-labelledby="flight-option-label" className="grid grid-cols-2 gap-3 md:hidden">
+                <div role="group" aria-labelledby={flightOptionLabelId} className="grid grid-cols-2 gap-3 md:hidden">
                   {FLIGHT_OPTIONS.map((option) => {
                     const selected = includesFlight === option.value;
                     return (

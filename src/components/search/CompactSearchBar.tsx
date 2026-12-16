@@ -207,8 +207,9 @@ export default function CompactSearchBar({
             triggerClassName="flex h-[42px] w-full cursor-pointer items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] text-left data-[open]:border-[#0053E0] max-md:h-11"
           >
             <Image src="/images/calendar-icon.svg" alt="" width={18} height={18} className="shrink-0" />
+            {/* Phones: 16px like the text boxes and 天數 beside it, and the homepage's 「選擇日期」. */}
             <span
-              className={`min-w-0 flex-1 truncate text-sm ${
+              className={`min-w-0 flex-1 truncate text-sm max-md:text-base ${
                 query.startDate ? "text-[#090909] max-md:text-[#1C2433]" : "text-[#888888] max-md:text-[#6B7588]"
               }`}
             >
@@ -224,7 +225,10 @@ export default function CompactSearchBar({
                   </>
                 )
               ) : (
-                "選擇出發日期區間"
+                <>
+                  <span className="max-md:hidden">選擇出發日期區間</span>
+                  <span className="md:hidden">選擇日期</span>
+                </>
               )}
             </span>
           </DatePicker>

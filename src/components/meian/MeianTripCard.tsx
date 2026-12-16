@@ -56,7 +56,8 @@ export default function MeianTripCard({ trip }: { trip: PublicTripCard }) {
           <DepartureDate date={trip.departure_date} compactOnMobile />
           {externalUrl && <ExternalTripBadge />}
         </span>
-        <div className="flex items-baseline gap-1">
+        {/* The floating LINE button never comes to rest on the price (FloatingActions). */}
+        <div data-floating-keep-clear className="flex items-baseline gap-1">
           <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
           <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-[22px] max-md:font-bold">
             {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}
