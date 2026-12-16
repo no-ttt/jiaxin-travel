@@ -7,16 +7,16 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
-import { collectionsApi } from "@/lib/api/endpoints/collections";
 import type { PublicCollection } from "@/lib/api/types/collection";
-import type { PublicTripCard } from "@/lib/api/types/trip";
 import ThemeHero from "./ThemeHero";
 import ThemeTripCard from "./ThemeTripCard";
 import { DEFAULT_BUTTON_COLOR } from "./colors";
+import { useCollectionPages } from "./useCollectionPages";
 
 /**
  * Theme collection page body. `collection` is the server-rendered first page; null renders the
- * not-found / load-failed message. 「查看更多行程」 loads the following pages in the browser.
+ * not-found / load-failed message. 「查看更多行程」 loads the following pages in the browser; they are
+ * kept when the visitor opens a trip and comes Back (useCollectionPages).
  */
 export default function ThemeCollectionView({
   collection,
@@ -29,34 +29,7 @@ export default function ThemeCollectionView({
   failed?: boolean;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [trips, setTrips] = useState<PublicTripCard[]>(collection?.items ?? []);
-  const [page, setPage] = useState(collection?.page ?? 1);
-  // Latest total from the API: trips removed after the page rendered shrink it, so the button hides.
-  const [total, setTotal] = useState(collection?.total ?? 0);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
-
-  const hasMore = collection !== null && trips.length < total;
-
-  const loadMore = async () => {
-    if (!collection) return;
-    setIsLoadingMore(true);
-    setLoadMoreFailed(false);
-    try {
-      const next = await collectionsApi.publicGet(collection.slug, { page: page + 1 });
-      setTrips((prev) => {
-        const seen = new Set(prev.map((trip) => trip.trip_code));
-        return [...prev, ...next.items.filter((trip) => !seen.has(trip.trip_code))];
-      });
-      setPage(next.page);
-      // An empty page means nothing is left, whatever the total says.
-      setTotal(next.items.length === 0 ? trips.length : next.total);
-    } catch {
-      setLoadMoreFailed(true);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
+  const { trips, total, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection);
 
   return (
     <div className="flex flex-1 flex-col bg-[#0B090F]">
@@ -90,15 +63,17 @@ export default function ThemeCollectionView({
               )}
 
               {hasMore && (
+                // Phones: the same full-width 48px「查看更多行程」 (count above, ↓) on every list page.
                 <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
                   <span className="text-[13px] text-[#A29DB0] md:hidden">
                     已顯示 {trips.length} / {total} 個行程
                   </span>
                   <button
                     type="button"
+                    data-floating-avoid
                     onClick={loadMore}
                     disabled={isLoadingMore}
-                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:px-[22px] max-md:font-bold"
+                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-12 max-md:w-full max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
                     style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
                   >
                     {isLoadingMore ? <Spinner /> : "查看更多行程"}

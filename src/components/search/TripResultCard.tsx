@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { priceAffixes } from "@/lib/currency";
-import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
+import { CARD_SHADOW, DepartureDate, ExternalTripBadge, TripCardLink } from "@/components/trip-card/TripCardParts";
 
 export type TripResult = {
   /** Trip code — the detail page route segment. */
@@ -14,6 +14,8 @@ export type TripResult = {
   externalUrl?: string | null;
   /** Next departure (YYYY-MM-DD), shown as 「出發」. */
   departureDate?: string | null;
+  /** Trip length in days; phones show 「・N 天」 beside the date. */
+  durationDays?: number | null;
 };
 
 export default function TripResultCard({ trip }: { trip: TripResult }) {
@@ -40,19 +42,30 @@ export default function TripResultCard({ trip }: { trip: TripResult }) {
           <h3 className="text-xl font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-[15px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#1C2433]">
             {trip.title}
           </h3>
-          <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:text-[13px] max-md:text-[#5B6577] max-md:empty:hidden">
+          <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:text-[#5B6577] max-md:empty:hidden">
             {trip.description}
           </p>
+          {/* Phones: say up front that this card leaves for the partner's site (new tab). */}
+          {trip.externalUrl && <ExternalTripBadge className="mt-1.5 self-start" />}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] pt-3 max-md:items-baseline max-md:border-[#EEF1F6] max-md:pt-2.5">
           {/* Same details as the desktop card; phones drop the TWD prefix, like the homepage cards. */}
-          <DepartureDate date={trip.departureDate} compactOnMobile />
+          {/* Phones: 「2026/12/16 出發・5 天」; from md the wrapper drops out and the row is as before. */}
+          <span className="flex min-w-0 items-baseline whitespace-nowrap md:contents">
+            <DepartureDate date={trip.departureDate} compactOnMobile />
+            {trip.durationDays != null && trip.durationDays > 0 && (
+              <span className="text-[13px] font-medium leading-none text-[#3A4557] md:hidden">
+                {trip.departureDate ? "・" : ""}
+                {trip.durationDays} 天
+              </span>
+            )}
+          </span>
           <div className="flex items-baseline gap-1">
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
             <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold max-md:leading-7">
               {trip.price}
             </span>
-            <span className="text-[13px] leading-6 text-[#002366] max-md:text-xs max-md:text-[#5B6577]">{suffix}</span>
+            <span className="text-[13px] leading-6 text-[#002366] max-md:text-[#5B6577]">{suffix}</span>
           </div>
         </div>
       </div>

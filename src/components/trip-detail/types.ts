@@ -41,6 +41,8 @@ export type DayPoint = {
   image: string | null;
   /** 圖片註解 shown under the photo. */
   caption: string;
+  /** 入內參觀／下車拍照／行車經過 (後台「景點類型」); unset when the API has no point details. */
+  type?: StopType;
 };
 
 export type DayPlan = {

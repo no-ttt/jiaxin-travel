@@ -48,7 +48,7 @@ export default function VisaHero() {
         <path d="M8.8 10.5h6.4M12 7.3c-1 .9-1.5 2-1.5 3.2s.5 2.3 1.5 3.2M12 7.3c1 .9 1.5 2 1.5 3.2s-.5 2.3-1.5 3.2M9 17h6" />
       </svg>
       <div className="relative flex w-full max-w-[800px] flex-col gap-2 md:gap-4">
-        <span className="text-[11px] font-semibold tracking-[0.18em] text-[#B8D6FF] md:hidden">PASSPORT &amp; VISA</span>
+        <span className="text-xs font-semibold tracking-[0.18em] text-[#B8D6FF] md:hidden">PASSPORT &amp; VISA</span>
         <h1 className="font-serif text-3xl font-bold text-white md:text-4xl lg:text-[48px] lg:leading-[64px] max-md:text-[28px] max-md:leading-[1.35]">
           護照及簽證代辦服務
         </h1>

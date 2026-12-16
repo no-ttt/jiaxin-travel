@@ -65,6 +65,7 @@ function toDays(api: PublicTripDetail): DayPlan[] {
         description: point.description?.trim() ?? "",
         image: mediaUrl(point.media, "card"),
         caption: point.media_caption?.trim() ?? "",
+        type: "kind" in point ? point.kind : undefined,
       }))
       .filter((point) => point.name),
   }));

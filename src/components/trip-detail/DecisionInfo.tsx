@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { colorListMarkers } from "@/lib/listMarkerColor";
+import { priceAffixes } from "@/lib/currency";
 import type { TripDetail } from "./types";
 
 /** Editor output often ends with blank paragraphs (extra Enter presses); they'd add empty lines above the price. */
@@ -54,7 +55,7 @@ function MobileCover({ trip }: { trip: TripDetail }) {
         </span>
       </div>
       <div className="flex items-center justify-between gap-3 px-5 pt-5 md:hidden">
-        <span className="min-w-0 text-xs tracking-[0.04em] text-[#5B6577]">團號：{trip.groupCode}</span>
+        <span className="min-w-0 text-[13px] tracking-[0.04em] text-[#5B6577]">團號：{trip.groupCode}</span>
         {trip.status && (
           <span className="flex h-6 shrink-0 items-center rounded-full bg-[#FFF1E8] px-2.5 text-xs font-bold text-[#B13C08]">
             {trip.status}
@@ -66,9 +67,11 @@ function MobileCover({ trip }: { trip: TripDetail }) {
 }
 
 function MobileSummary({ trip }: { trip: TripDetail }) {
+  // Written as on the search and home cards ("76,000 元起"), not the desktop "$ 76,000 售價".
+  const { suffix } = priceAffixes(trip.currency);
   return (
     <div className="flex flex-col gap-3 px-5 pb-6 pt-3 md:hidden">
-      <div className="flex flex-wrap gap-2 text-xs text-[#3A4557]">
+      <div className="flex flex-wrap gap-2 text-[13px] text-[#3A4557]">
         <span className="flex min-h-7 items-center rounded-lg bg-[#EEF3FA] px-2.5 py-1">
           {trip.startDate} {trip.departureCity}出發
         </span>
@@ -92,13 +95,13 @@ function MobileSummary({ trip }: { trip: TripDetail }) {
 
       <div className="mt-0.5 flex items-end justify-between gap-3 rounded-xl bg-[#F3F6FB] px-4 py-3.5">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-xs text-[#5B6577]">售價</span>
-          <span className="flex items-baseline gap-1 text-[#0053E0]">
-            <span className="text-base font-bold">$</span>
-            <span className="text-[26px] font-bold leading-[1.2]">{trip.price}</span>
+          <span className="text-[13px] text-[#5B6577]">售價</span>
+          <span className="flex items-baseline gap-1">
+            <span className="text-[26px] font-bold leading-[1.2] text-[#0053E0]">{trip.price}</span>
+            {trip.price !== "—" && <span className="text-sm text-[#3A4557]">{suffix}</span>}
           </span>
         </div>
-        <span className="shrink-0 pb-1 text-[13px] text-[#3A4557]">
+        <span className="shrink-0 pb-1 text-sm text-[#3A4557]">
           訂金 <span className="font-bold">{trip.deposit}</span>/人
         </span>
       </div>

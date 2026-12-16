@@ -52,6 +52,8 @@ export default function FilterPanel({
   const drag = useRef<{ startY: number; dy: number } | null>(null);
   const [dragY, setDragY] = useState(0);
   const close = useEffectEvent(() => onSheetClose?.());
+  // The sheet's choices match no trips (once the count for them has loaded).
+  const noMatch = previewCount === 0 && !previewLoading;
 
   // Focus moves into the open sheet, Tab stays inside, Esc closes, and focus returns to 篩選 after.
   // The background scroll is locked by data-scroll-lock (globals.css).
@@ -197,14 +199,18 @@ export default function FilterPanel({
           >
             清除全部條件
           </button>
+          {/* Choices that match nothing can't be applied (the label says why); the user loosens them first. */}
           <button
             type="button"
             onClick={onSheetApply}
+            disabled={noMatch}
             aria-busy={previewLoading || undefined}
-            className="flex h-12 min-w-0 flex-[2] cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] px-2 text-[15px] font-bold text-white md:hidden"
+            className="flex h-12 min-w-0 flex-[2] cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] px-2 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#E3E8F0] disabled:text-[#5B6577] md:hidden"
           >
             {previewCount == null ? (
               "顯示結果"
+            ) : noMatch ? (
+              "沒有符合的行程"
             ) : (
               <span className={previewLoading ? "opacity-70" : undefined}>
                 顯示<span className="mx-1">{previewCount.toLocaleString()}</span>筆結果

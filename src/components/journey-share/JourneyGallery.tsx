@@ -59,17 +59,28 @@ export default function JourneyGallery({ stories }: { stories: JourneyStory[] })
       <JourneyAlbumOverlay story={openStory} onClose={() => setOpenStory(null)} />
 
       {hasMore && (
-        <button
-          type="button"
-          onClick={() => setVisibleCount((count) => Math.min(count + LOAD_MORE_COUNT, stories.length))}
-          className="flex w-full max-w-[1200px] cursor-pointer items-center justify-center gap-[18px] py-6 max-md:gap-3 max-md:py-1"
-        >
-          <span className="h-px flex-1 max-w-[280px] bg-[#E0E3E8] max-md:max-w-none max-md:bg-[#DCE3EE]" />
-          <span className="text-sm font-semibold tracking-[0.0357em] text-[#535F71] transition hover:text-[#0053E0] max-md:flex max-md:h-11 max-md:items-center max-md:rounded-full max-md:border max-md:border-[#DCE3EE] max-md:bg-white max-md:px-5 max-md:font-medium max-md:tracking-normal max-md:text-[#1C2433]">
-            更多旅程故事 ↓
+        // Phones: the same full-width 48px load-more (count above, ↓) as the trip list pages.
+        <div className="flex w-full flex-col items-center gap-2.5 md:contents">
+          <span className="text-[13px] text-[#5B6577] md:hidden">
+            已顯示 {visibleStories.length} / {stories.length} 則旅程
           </span>
-          <span className="h-px flex-1 max-w-[280px] bg-[#E0E3E8] max-md:max-w-none max-md:bg-[#DCE3EE]" />
-        </button>
+          <button
+            type="button"
+            data-floating-avoid
+            onClick={() => setVisibleCount((count) => Math.min(count + LOAD_MORE_COUNT, stories.length))}
+            className="flex w-full max-w-[1200px] cursor-pointer items-center justify-center gap-[18px] py-6 max-md:h-12 max-md:gap-2 max-md:rounded-xl max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:py-0 max-md:text-[#0053E0] max-md:transition max-md:active:bg-[#EEF4FF]"
+          >
+            <span className="h-px flex-1 max-w-[280px] bg-[#E0E3E8] max-md:hidden" />
+            <span className="text-sm font-semibold tracking-[0.0357em] text-[#535F71] transition hover:text-[#0053E0] max-md:hidden">
+              更多旅程故事 ↓
+            </span>
+            <span className="text-[15px] font-bold md:hidden">查看更多旅程故事</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="md:hidden">
+              <path d="M7 4V10M4.5 7.5L7 10L9.5 7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="h-px flex-1 max-w-[280px] bg-[#E0E3E8] max-md:hidden" />
+          </button>
+        </div>
       )}
 
       <div className="flex w-full max-w-[1200px] flex-col items-center justify-between gap-5 rounded-[20px] bg-[#DBE8FF] px-6 py-7 max-md:mt-4 max-md:items-stretch max-md:gap-4 max-md:rounded-2xl max-md:bg-[#E8F0FE] max-md:p-5 md:flex-row md:px-[28px]">
@@ -77,7 +88,7 @@ export default function JourneyGallery({ stories }: { stories: JourneyStory[] })
           <h3 className="font-serif text-xl font-bold text-[#090909] max-md:text-lg max-md:leading-[1.45] max-md:text-[#0B1E3F] md:text-2xl">
             下一張合照，也許就有你。
           </h3>
-          <p className="text-sm leading-[1.5] text-[#535F71] max-md:text-[13px] max-md:leading-[1.7] max-md:text-[#3A4557] md:text-base">
+          <p className="text-sm leading-[1.5] text-[#535F71] max-md:leading-[1.7] max-md:text-[#3A4557] md:text-base">
             想知道哪一趟旅程適合你？可以直接從旅程分享找到靈感，再與專員聊聊。
           </p>
         </div>

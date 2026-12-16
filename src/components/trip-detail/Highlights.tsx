@@ -7,16 +7,10 @@ import type { FeatureBlock, SpecItem, TripDetail } from "./types";
 import { colorListMarkers } from "@/lib/listMarkerColor";
 
 /**
- * Phones (design「TripDetail」), when a trip has several feature cards: a row of 300px cards that
- * scrolls sideways and snaps, edge to edge. Printing keeps the stacked cards.
- */
-const ROW_CLASS =
-  "max-md:print:gap-3.5 max-md:not-print:-mx-5 max-md:not-print:flex-row max-md:not-print:gap-3 max-md:not-print:overflow-x-auto max-md:not-print:snap-x max-md:not-print:snap-mandatory max-md:not-print:scroll-px-5 max-md:not-print:px-5 max-md:not-print:[scrollbar-width:none] max-md:not-print:[&::-webkit-scrollbar]:hidden";
-const ROW_CARD_CLASS =
-  "max-md:not-print:w-[300px] max-md:not-print:max-w-[82vw] max-md:not-print:shrink-0 max-md:not-print:snap-start";
-/**
- * In the row the text is cut to 4 lines (design) and 展開全文 shows the rest. The editor's blank
- * lines between paragraphs are skipped there, so the 4 lines aren't spent on empty space.
+ * Phones, when a trip has several feature cards: the cards stack (no sideways row — a swipe on a
+ * card's photos then only ever changes the photo), and each card's text is cut to 4 lines with
+ * 展開全文 for the rest. The editor's blank lines between paragraphs are skipped while cut, so the
+ * 4 lines aren't spent on empty space.
  */
 const CLAMP_CLASS = "max-md:not-print:line-clamp-4 max-md:not-print:[&_p[data-blank]]:hidden";
 
@@ -55,7 +49,7 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
-function FeatureCard({ block, inRow }: { block: FeatureBlock; inRow: boolean }) {
+function FeatureCard({ block, clampOnPhone }: { block: FeatureBlock; clampOnPhone: boolean }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -64,12 +58,12 @@ function FeatureCard({ block, inRow }: { block: FeatureBlock; inRow: boolean }) 
   // The clamp only applies below 768px, so wider screens never measure as clamped (no button).
   useEffect(() => {
     const body = bodyRef.current;
-    if (!inRow || !body || expanded) return;
+    if (!clampOnPhone || !body || expanded) return;
     // ResizeObserver also reports once right away, so this covers the first measurement.
     const observer = new ResizeObserver(() => setClamped(body.scrollHeight > body.clientHeight + 1));
     observer.observe(body);
     return () => observer.disconnect();
-  }, [inRow, expanded]);
+  }, [clampOnPhone, expanded]);
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
@@ -77,18 +71,18 @@ function FeatureCard({ block, inRow }: { block: FeatureBlock; inRow: boolean }) 
     if (expanded) requestAnimationFrame(() => revealTop(cardRef.current, 12));
   };
 
-  const clampClass = inRow && !expanded ? CLAMP_CLASS : "";
+  const clampClass = clampOnPhone && !expanded ? CLAMP_CLASS : "";
 
   return (
-    <SectionCard ref={cardRef} className={inRow ? ROW_CARD_CLASS : ""}>
+    <SectionCard ref={cardRef}>
       <SectionHeader title={block.title} />
       {block.bodyHtml !== undefined ? (
         // Rich text authored in the admin editor (行程特色).
-        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:leading-[1.7] max-md:text-[#4A5568] ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(inRow ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
+        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:text-[#3A4557] ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(clampOnPhone ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
       ) : (
         <div ref={bodyRef} className={`flex flex-col gap-5 ${clampClass}`}>
           {block.paragraphs.map((p, i) => (
-            <p key={i} className="whitespace-pre-line text-sm leading-[1.75] text-[#535F71]">
+            <p key={i} className="whitespace-pre-line text-sm leading-[1.75] text-[#535F71] max-md:text-[15px] max-md:text-[#3A4557]">
               {p}
             </p>
           ))}
@@ -123,7 +117,7 @@ function FeatureCard({ block, inRow }: { block: FeatureBlock; inRow: boolean }) 
           images={block.images}
           caption={block.caption}
           captions={block.captions}
-          compact={inRow}
+          compact={clampOnPhone}
           className="max-md:order-first max-md:-mx-3.5 max-md:-mt-3.5"
         />
       )}
@@ -151,64 +145,33 @@ function SpecCard({ specs, galleryImages }: { specs: SpecItem[]; galleryImages: 
   );
 }
 
+/** Whether 行程特色 has anything to show (external trips and unfilled trips have nothing). */
+export function hasHighlights(trip: TripDetail) {
+  return trip.featureBlocks.length > 0 || trip.moreFeatures.length > 0 || trip.specs.length > 0;
+}
+
 export default function Highlights({ trip }: { trip: TripDetail }) {
   const blocks = trip.featureBlocks;
-  const inRow = blocks.length > 1;
-  const rowRef = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
-  // Wide phones can fit two cards side by side: no n / N then, since nothing scrolls.
-  const [rowScrolls, setRowScrolls] = useState(true);
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!inRow || !row) return;
-    const observer = new ResizeObserver(() => setRowScrolls(row.scrollWidth > row.clientWidth + 1));
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [inRow]);
-
-  // n / N in the heading: the card whose left edge is nearest the row's start.
-  const onRowScroll = () => {
-    const row = rowRef.current;
-    if (!row) return;
-    const cards = Array.from(row.children);
-    // At the end of the row the last card can't reach the start (nothing follows it).
-    if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 2) return setCurrent(cards.length - 1);
-    const start = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
-    let nearest = 0;
-    let nearestDistance = Infinity;
-    cards.forEach((card, index) => {
-      const distance = Math.abs(card.getBoundingClientRect().left - start);
-      if (distance < nearestDistance) {
-        nearest = index;
-        nearestDistance = distance;
-      }
-    });
-    setCurrent(nearest);
-  };
+  const clampOnPhone = blocks.length > 1;
 
   return (
+    // Phones: an empty section is left out (with its shortcut in the section bar), rather than a
+    // bare heading that looks like missing data. Tablet / desktop are unchanged.
     <section
       id="highlights"
-      className="flex scroll-mt-28 flex-col gap-5 py-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
+      className={`flex scroll-mt-28 flex-col gap-5 py-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6 ${
+        hasHighlights(trip) ? "" : "max-md:hidden"
+      }`}
     >
       {/* Printing: the heading stays on the page of the first card. */}
       <div className="flex items-baseline justify-between gap-3 print:break-after-avoid">
         <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">行程特色</h2>
-        {inRow && rowScrolls && (
-          <span aria-hidden="true" className="shrink-0 text-xs text-[#5B6577] md:hidden print:hidden">
-            {current + 1} / {blocks.length}
-          </span>
-        )}
       </div>
 
       {blocks.length > 0 && (
-        <div
-          ref={rowRef}
-          onScroll={inRow ? onRowScroll : undefined}
-          className={`flex flex-col gap-5 ${inRow ? ROW_CLASS : "max-md:gap-3.5"}`}
-        >
+        <div className="flex flex-col gap-5 max-md:gap-3.5">
           {blocks.map((block) => (
-            <FeatureCard key={block.id} block={block} inRow={inRow} />
+            <FeatureCard key={block.id} block={block} clampOnPhone={clampOnPhone} />
           ))}
         </div>
       )}

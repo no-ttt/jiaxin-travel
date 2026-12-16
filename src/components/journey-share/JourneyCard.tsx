@@ -124,7 +124,7 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         <>
           <span className="text-sm font-bold leading-[1.45] text-[#1C2433] md:hidden">{story.title}</span>
           {story.rating && (
-            <span className="text-xs tracking-[1px] text-[#C98F00] md:hidden">{story.rating}</span>
+            <span className="text-[13px] tracking-[1px] text-[#C98F00] md:hidden">{story.rating}</span>
           )}
         </>
       )}
@@ -132,7 +132,7 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         // Also the button's description (read even where this copy is hidden on md+).
         <span
           id={quoteId}
-          className={`line-clamp-2 text-[13px] leading-[1.6] text-[#4A5568] md:hidden ${isHero ? "-mt-1" : ""}`}
+          className={`line-clamp-2 text-sm leading-[1.6] text-[#4A5568] md:hidden ${isHero ? "-mt-1" : ""}`}
         >
           {story.quote}
         </span>

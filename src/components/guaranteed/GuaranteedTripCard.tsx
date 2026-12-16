@@ -1,17 +1,18 @@
 import { priceAffixes } from "@/lib/currency";
 import type { PublicTripCard } from "@/lib/api/types/trip";
-import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
+import { CARD_SHADOW, DepartureDate, ExternalTripBadge, TripCardLink } from "@/components/trip-card/TripCardParts";
 
 export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
   const { prefix, suffix } = priceAffixes(trip.currency);
   const image = trip.cover ? (trip.cover.variants.card ?? trip.cover.url) : null;
   const departures = trip.departure_count ?? 0;
+  const externalUrl = trip.trip_type === "external" ? trip.external_url : null;
 
   return (
     // Partner (external) trips have no detail page here; the card opens the partner's page instead.
     <TripCardLink
       tripCode={trip.trip_code}
-      externalUrl={trip.trip_type === "external" ? trip.external_url : null}
+      externalUrl={externalUrl}
       className={`flex w-full max-w-[360px] cursor-pointer flex-col overflow-hidden rounded-2xl bg-white max-md:max-w-none max-md:border max-md:border-[#E6EBF2] ${CARD_SHADOW} max-md:shadow-[0_2px_12px_rgba(15,40,90,0.06)]`}
     >
       <div className="relative h-64 w-full shrink-0 bg-[#ECF1FA] max-md:h-[196px]">
@@ -38,7 +39,7 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 px-6 py-5 max-md:gap-2 max-md:p-3.5 max-md:pb-0">
         {(trip.image_summary || trip.badge) && (
-          <div className="flex items-center justify-between gap-2 text-xs text-[#5B6577] md:hidden">
+          <div className="flex items-center justify-between gap-2 text-[13px] text-[#5B6577] md:hidden">
             <span>{trip.image_summary}</span>
             {trip.badge && (
               <span className={`shrink-0 font-bold ${trip.badge === "即將額滿" ? "text-[#B23A0B]" : "text-[#0053E0]"}`}>
@@ -50,13 +51,17 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
         <h3 className="text-lg font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-[15px] max-md:font-bold max-md:leading-[1.5]">
           {trip.product_name}
         </h3>
-        <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:text-[13px] max-md:text-[#5B6577] max-md:empty:hidden">
+        <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:leading-[1.65] max-md:text-[#5B6577] max-md:empty:hidden">
           {trip.description}
         </p>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] px-6 pb-5 pt-3 max-md:mx-3.5 max-md:mt-2 max-md:items-baseline max-md:border-[#EEF1F6] max-md:px-0 max-md:pb-3.5 max-md:pt-2.5">
         {/* Phones show the date on the photo and the number of departures here instead. */}
-        <span className="text-xs text-[#5B6577] md:hidden">{departures > 0 ? `共 ${departures} 個出發日` : ""}</span>
+        {/* Partner trips also say they open another website. */}
+        <span className="flex min-w-0 flex-col items-start gap-1.5 md:hidden">
+          <span className="text-[13px] text-[#5B6577]">{departures > 0 ? `共 ${departures} 個出發日` : ""}</span>
+          {externalUrl && <ExternalTripBadge />}
+        </span>
         <span className="max-md:hidden md:contents">
           <DepartureDate date={trip.departure_date} />
         </span>

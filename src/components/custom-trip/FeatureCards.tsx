@@ -7,8 +7,6 @@ type Feature = {
   description: string;
   bg: string;
   accent: string;
-  /** Solid eyebrow colour on phones. */
-  ink: string;
   icon: string;
   softAccent: string;
 };
@@ -21,7 +19,6 @@ const FEATURES: Feature[] = [
     description: "不合車、不併團，也不安排購物站，保留更多自在探索的時間",
     bg: "#E0EEFA",
     accent: "rgba(33, 122, 229, 0.56)",
-    ink: "#1D5FB8",
     icon: "/images/feature-icon-freedom.svg",
     softAccent: "/images/feature-card-soft-accent-freedom.svg",
   },
@@ -32,7 +29,6 @@ const FEATURES: Feature[] = [
     description: "依團體人數與需求安排，不受一般團體最低人數限制",
     bg: "#DEF2EA",
     accent: "rgba(51, 148, 122, 0.56)",
-    ink: "#1F7A5F",
     icon: "/images/feature-icon-flexible.svg",
     softAccent: "/images/feature-card-soft-accent-flexible.svg",
   },
@@ -43,7 +39,6 @@ const FEATURES: Feature[] = [
     description: "依同行成員與旅行情境調整節奏，旅途中也有專人協助",
     bg: "#FAE9D8",
     accent: "rgba(232, 128, 77, 0.56)",
-    ink: "#A94A17",
     icon: "/images/feature-icon-personal-care.svg",
     softAccent: "/images/feature-card-soft-accent-personal-care.svg",
   },
@@ -54,7 +49,6 @@ const FEATURES: Feature[] = [
     description: "住宿、餐食、交通與體驗皆可依預算和偏好彈性安排",
     bg: "#DAE3F9",
     accent: "rgba(89, 107, 217, 0.56)",
-    ink: "#3F4FB8",
     icon: "/images/feature-icon-tailored.svg",
     softAccent: "/images/feature-card-soft-accent-tailored.svg",
   },
@@ -65,7 +59,6 @@ const FEATURES: Feature[] = [
     description: "由顧問協助整理預算與需求，提供初步規劃方向",
     bg: "#F2E3FD",
     accent: "rgba(156, 99, 199, 0.56)",
-    ink: "#7A3FA6",
     icon: "/images/feature-icon-consultation.svg",
     softAccent: "/images/feature-card-soft-accent-consultation.svg",
   },
@@ -94,16 +87,18 @@ function FeatureCard({ feature }: { feature: Feature }) {
           style={{ backgroundColor: feature.accent }}
         />
         <div className="flex flex-col gap-2 max-md:gap-0.5">
+          {/* Phones: the 10px English eyebrow is dropped (too small to read, and the title says it). */}
           <span
-            className="text-[10px] font-semibold tracking-[0.16em] text-(--accent) max-md:font-bold max-md:text-(--ink)"
-            style={{ "--accent": feature.accent, "--ink": feature.ink } as React.CSSProperties}
+            className="text-[10px] font-semibold tracking-[0.16em] text-(--accent) max-md:hidden"
+            style={{ "--accent": feature.accent } as React.CSSProperties}
           >
             {feature.eyebrow}
           </span>
-          <h3 className="text-lg font-bold text-[#090909] max-md:text-base max-md:text-[#0B1E3F] md:text-[19px]">
+          <h3 className="text-lg font-bold text-[#090909] max-md:text-[17px] max-md:leading-[1.45] max-md:text-[#0B1E3F] md:text-[19px]">
             {feature.title}
           </h3>
-          <p className="text-[13px] leading-[1.58] text-[#535F71] max-md:mt-0.5 max-md:leading-[1.6] max-md:text-[#3A4557]">
+          {/* Phones: supporting text at 14px. */}
+          <p className="text-[13px] leading-[1.58] text-[#535F71] max-md:mt-0.5 max-md:text-sm max-md:leading-[1.65] max-md:text-[#3A4557]">
             {feature.description}
           </p>
         </div>
@@ -116,13 +111,13 @@ export default function FeatureCards() {
   return (
     <section className="flex flex-col items-center gap-16 px-4 pb-10 pt-0 max-md:items-stretch max-md:gap-5 max-md:px-5 max-md:py-9 md:px-8 lg:-mt-40 lg:px-[120px] lg:pb-10 lg:pt-0">
       <div className="flex max-w-[760px] flex-col items-center gap-2 text-center max-md:items-start max-md:gap-1 max-md:text-left">
-        <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:text-[11px] max-md:tracking-[0.16em]">
+        <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
           WHY TRAVEL WITH US
         </span>
         <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">
           客製包團五大優勢
         </h2>
-        <p className="text-sm leading-[1.6] text-[#535F71] max-md:mt-1 max-md:text-[13px] max-md:leading-[1.7] max-md:text-[#4A5568]">
+        <p className="text-sm leading-[1.6] text-[#535F71] max-md:mt-1 max-md:leading-[1.7] max-md:text-[#4A5568]">
           從行程自由度到旅途中需要的協助，依照這一團人的節奏與期待，逐步整理成適合的旅行方式。
         </p>
       </div>

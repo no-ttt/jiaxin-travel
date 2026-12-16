@@ -6,6 +6,7 @@ import { useFooter } from "@/lib/api/hooks/useCms";
 import type { VisaDownload, VisaServiceDetail } from "@/lib/api/types/cms";
 import { isBlankHtml } from "@/lib/html";
 import { colorListMarkers } from "@/lib/listMarkerColor";
+import LineIcon from "@/components/ui/LineIcon";
 import type { ServiceRow } from "./ServiceTable";
 
 /*
@@ -30,8 +31,18 @@ function visibleTabs(detail: VisaServiceDetail): DrawerTab[] {
   return tabs;
 }
 
+/**
+ * Whether 查看詳情 has anything beyond the three key facts and the contact box. Phones skip the
+ * details for a service without any (straight to a LINE button instead), so it never opens onto
+ * an almost empty panel.
+ */
+export const hasDetailTabs = (detail: VisaServiceDetail) => visibleTabs(detail).length > 0;
+
+/** Phones: the notes are read word by word before sending documents, so 15px (as the terms pages). */
 const HTML_CLASS =
-  "text-[13px] leading-[1.6] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:leading-[1.65] max-md:text-[#4A5568]";
+  "text-[13px] leading-[1.6] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:leading-[1.7] max-md:text-[#4A5568]";
+
+const ITEM_TITLE_CLASS = "text-sm font-bold leading-[1.5] text-[#090909] max-md:text-[15px] max-md:text-[#1C2433]";
 
 const TAB_HEADING_CLASS =
   "font-serif text-lg font-bold text-[#090909] md:text-xl max-md:text-[17px] max-md:text-[#0B1E3F]";
@@ -63,7 +74,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
               type="button"
               onClick={() => setActiveTab(tab)}
               aria-pressed={activeTab === tab}
-              className={`flex h-12 w-[200px] max-w-[33.33%] cursor-pointer items-center justify-center px-5 text-sm tracking-[0.0571em] max-md:h-11 max-md:w-auto max-md:max-w-none max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-[13px] max-md:tracking-normal ${
+              className={`flex h-12 w-[200px] max-w-[33.33%] cursor-pointer items-center justify-center px-5 text-sm tracking-[0.0571em] max-md:h-11 max-md:w-auto max-md:max-w-none max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-sm max-md:tracking-normal ${
                 activeTab === tab
                   ? "border-b-[3px] border-[#0053E0] bg-[#ECF1FA] font-bold text-[#002366] max-md:border-b-0 max-md:bg-white max-md:text-[#0053E0] max-md:shadow-[0_1px_3px_rgba(15,40,90,0.12)]"
                   : "font-medium text-[#535F71] hover:text-slate-700 max-md:font-normal max-md:text-[#4A5568]"
@@ -75,7 +86,8 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
         </div>
       )}
 
-      <div>
+      {/* With no tab to show, phones drop this empty box so it adds no second gap above the contact box. */}
+      <div className={activeTab ? undefined : "max-md:hidden"}>
         {activeTab === "documents" && (
           <div className="flex flex-col gap-3">
             <Heading className={TAB_HEADING_CLASS}>
@@ -85,7 +97,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
               <div className="flex flex-col">
                 {row.detail.required_docs.map((doc, i) => (
                   <div key={i} className={ITEM_CLASS}>
-                    <p className="text-sm font-bold leading-[1.5] text-[#090909] max-md:text-[#1C2433]">{doc.title}</p>
+                    <p className={ITEM_TITLE_CLASS}>{doc.title}</p>
                     {!isBlankHtml(doc.body_html) && (
                       <div className={HTML_CLASS} dangerouslySetInnerHTML={{ __html: colorListMarkers(doc.body_html) }} />
                     )}
@@ -109,9 +121,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
             <div className="flex flex-col">
               {row.detail.notice_docs.map((doc, i) => (
                 <div key={i} className={ITEM_CLASS}>
-                  {doc.title && (
-                    <p className="text-sm font-bold leading-[1.5] text-[#090909] max-md:text-[#1C2433]">{doc.title}</p>
-                  )}
+                  {doc.title && <p className={ITEM_TITLE_CLASS}>{doc.title}</p>}
                   {!isBlankHtml(doc.body_html) && (
                     <div className={HTML_CLASS} dangerouslySetInnerHTML={{ __html: colorListMarkers(doc.body_html) }} />
                   )}
@@ -130,7 +140,9 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
               {row.detail.downloads.map((file, i) => (
                 <div key={i} className={ITEM_CLASS}>
                   {file.title && (
-                    <p className="text-sm font-bold leading-[21px] text-[#090909] max-md:text-[#1C2433]">{file.title}</p>
+                    <p className="text-sm font-bold leading-[21px] text-[#090909] max-md:text-[15px] max-md:leading-[1.5] max-md:text-[#1C2433]">
+                      {file.title}
+                    </p>
                   )}
                   {file.description_html ? (
                     <div
@@ -139,7 +151,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
                     />
                   ) : (
                     file.description && (
-                      <p className="text-[13px] leading-[21px] text-[#535F71] max-md:text-[#4A5568]">
+                      <p className="text-[13px] leading-[21px] text-[#535F71] max-md:text-[15px] max-md:leading-[1.7] max-md:text-[#4A5568]">
                         {file.description}
                       </p>
                     )
@@ -154,11 +166,15 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
         )}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[18px] bg-[#ECF1FA] p-5 md:p-[18px_20px] max-md:rounded-[14px] max-md:bg-[#EEF3FB] max-md:p-4">
+      {/* data-floating-avoid: on phones the floating LINE button would cover 電話諮詢 on the right. */}
+      <div
+        data-floating-avoid
+        className="flex flex-col gap-3 rounded-[18px] bg-[#ECF1FA] p-5 md:p-[18px_20px] max-md:rounded-[14px] max-md:bg-[#EEF3FB] max-md:p-4"
+      >
         <Heading className="font-serif text-lg font-bold text-[#090909] max-md:font-sans max-md:text-base max-md:text-[#0B1E3F]">
           準備好資料了嗎？
         </Heading>
-        <p className="text-[13px] leading-[1.55] text-[#535F71] max-md:-mt-2 max-md:leading-[1.6] max-md:text-[#4A5568]">
+        <p className="text-[13px] leading-[1.55] text-[#535F71] max-md:-mt-2 max-md:text-sm max-md:leading-[1.6] max-md:text-[#4A5568]">
           直接聯繫專人幫您核對文件與送件方式。
         </p>
         <div className="flex flex-col gap-4 md:flex-row max-md:grid max-md:grid-cols-2 max-md:gap-2">
@@ -166,9 +182,15 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
             href={footer?.line_url || "#"}
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0053E0] text-[13px] font-bold text-white hover:bg-[#0047c2] max-md:h-11 max-md:gap-1.5 max-md:whitespace-nowrap max-md:px-2 max-md:text-sm ${contactNarrowClass}`}
+            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0053E0] text-[13px] font-bold text-white hover:bg-[#0047c2] max-md:h-11 max-md:gap-1.5 max-md:whitespace-nowrap max-md:bg-[#06C755] max-md:px-2 max-md:text-sm max-md:hover:bg-[#05B04B] ${contactNarrowClass}`}
           >
-            <Image src="/images/visa-chat-icon.svg" alt="" width={18} height={18} className="max-md:size-4" />
+            <Image src="/images/visa-chat-icon.svg" alt="" width={18} height={18} className="max-md:hidden" />
+            {/* Phones: LINE's green with its bubble, as on every LINE button there. */}
+            <LineIcon
+              size={20}
+              textColor="#06C755"
+              className={`shrink-0 text-white md:hidden ${nested ? "max-[23.4375rem]:size-[18px]" : ""}`}
+            />
             LINE 線上預約
           </a>
           <a
@@ -218,7 +240,7 @@ export function QuickFact({
         compact ? "max-[23.4375rem]:px-2" : ""
       }`}
     >
-      <span className="text-xs text-[#535F71] max-md:text-[11px] max-md:text-[#5B6577]">{label}</span>
+      <span className="text-xs text-[#535F71] max-md:text-[13px] max-md:text-[#5B6577]">{label}</span>
       <span
         className={`text-base font-bold text-[#090909] ${
           isAccent

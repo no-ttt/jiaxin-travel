@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeLogoLink from "@/components/HomeLogoLink";
@@ -50,28 +51,49 @@ const PALETTES = {
 } as const;
 
 /**
- * Phones (< 768px) follow the mobile design's light footer whichever the variant (the 主題集合頁
- * design too): these override the palette below 768px. The blocks are restacked with `order` (their
- * wrappers become `display: contents`): logo, contact, social icons, links, legal info, copyright.
+ * Phones (< 768px): these override the palette below 768px. The light footer takes the mobile
+ * design's colors; the dark one (主題集合頁) stays dark there too, so it runs on from the page's dark
+ * layout instead of switching to a light band at the end. The blocks are restacked with `order`
+ * (their wrappers become `display: contents`): logo, contact, social icons, links, legal info, copyright.
  */
 const MOBILE = {
-  footer: "max-md:border-[#E3E8F0] max-md:bg-[#F1F5FA]",
-  logoCard: "max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none",
-  brand: "max-md:text-[#1C2433]",
-  legal: "max-md:text-[#5B6577]",
-  social: "max-md:border max-md:border-[#DCE3EE] max-md:bg-white",
-  contactText: "max-md:text-[#1C2433]",
-  copyright: "max-md:border-[#DCE3EE] max-md:text-[#5B6577]",
-  link: "max-md:text-[#0053E0]",
-};
+  light: {
+    footer: "max-md:border-[#E3E8F0] max-md:bg-[#F1F5FA]",
+    logoCard: "",
+    brand: "max-md:text-[#1C2433]",
+    legal: "max-md:text-[#5B6577]",
+    social: "max-md:border max-md:border-[#DCE3EE] max-md:bg-white",
+    contactText: "max-md:text-[#1C2433]",
+    contactIcon: "#0053E0",
+    copyright: "max-md:border-[#DCE3EE] max-md:text-[#5B6577]",
+    link: "max-md:text-[#0053E0]",
+  },
+  dark: {
+    footer: "",
+    // The logo keeps its dark card, sized down with the logo.
+    logoCard: "max-md:rounded-[10px] max-md:px-3 max-md:py-2",
+    brand: "",
+    legal: "",
+    social: "",
+    contactText: "",
+    contactIcon: "#60A5FA",
+    copyright: "max-md:border-[#334155]",
+    link: "",
+  },
+} as const;
+
+/** Opens the address in Google Maps (the app on phones that have it). */
+const mapsHref = (address: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 export default function Footer({ variant = "light" }: { variant?: keyof typeof PALETTES }) {
   const c = PALETTES[variant];
+  const m = MOBILE[variant];
   const { data: footer } = useFooter();
   const { data: purchaseFlow } = usePurchaseFlow();
 
   // Prefetched in the root layout, so this only happens when the API was down: show the bare frame.
-  if (!footer) return <footer className={`border-t ${c.footer} ${MOBILE.footer}`} />;
+  if (!footer) return <footer className={`border-t ${c.footer} ${m.footer}`} />;
 
   // 訂購流程's 匯款資訊 switched off in the admin: its link would point at nothing.
   const links = footer.links.filter(
@@ -110,12 +132,14 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
 
   return (
     <footer
-      className={`flex break-inside-avoid flex-col items-center gap-3 border-t px-4 py-8 md:px-8 lg:px-[120px] ${c.footer} ${MOBILE.footer} max-md:items-stretch max-md:gap-5 max-md:px-5 max-md:pb-[calc(28px+env(safe-area-inset-bottom))]`}
+      // Phones: the bottom padding keeps the last lines clear of the floating LINE button once
+      // scrolled to the end (--floating-clearance, globals.css).
+      className={`flex break-inside-avoid flex-col items-center gap-3 border-t px-4 py-8 md:px-8 lg:px-[120px] ${c.footer} ${m.footer} max-md:items-stretch max-md:gap-5 max-md:px-5 max-md:pb-[calc(var(--floating-clearance,28px)+env(safe-area-inset-bottom))]`}
     >
       <div className="flex w-full max-w-[1200px] flex-col gap-10 lg:flex-row lg:justify-between max-md:contents">
         <div className="flex flex-col gap-3 max-md:contents">
           {logoUrl && (
-            <HomeLogoLink className={`flex w-fit cursor-pointer items-center gap-1 ${c.logoCard} ${MOBILE.logoCard} max-md:order-1`}>
+            <HomeLogoLink className={`flex w-fit cursor-pointer items-center gap-1 ${c.logoCard} ${m.logoCard} max-md:order-1`}>
               {/* Design: the logo group sits in a 210×65 box, aligned left (136×42 on phones). */}
               <span className="relative h-[65px] w-[210px] shrink-0 max-md:h-[42px] max-md:w-[136px]">
                 <Image src={logoUrl} alt={footer.brand_name_zh} fill className="object-contain object-left" />
@@ -123,11 +147,11 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
             </HomeLogoLink>
           )}
           <div className="flex items-center gap-2 max-md:order-2 max-md:-mt-2 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0">
-            <span className={`font-serif text-lg font-bold ${c.brand} ${MOBILE.brand} max-md:text-base`}>{footer.brand_name_zh}</span>
-            <span className={`text-lg font-semibold ${c.brand} ${MOBILE.brand} max-md:text-base`}>{footer.brand_name_en}</span>
+            <span className={`font-serif text-lg font-bold ${c.brand} ${m.brand} max-md:text-base`}>{footer.brand_name_zh}</span>
+            <span className={`text-lg font-semibold ${c.brand} ${m.brand} max-md:text-base`}>{footer.brand_name_en}</span>
           </div>
           <div
-            className={`flex flex-col gap-2 whitespace-pre-line text-sm leading-relaxed ${c.legal} ${MOBILE.legal} max-md:order-6 max-md:text-xs max-md:leading-[1.8]`}
+            className={`flex flex-col gap-2 whitespace-pre-line text-sm leading-relaxed ${c.legal} ${m.legal} max-md:order-6 max-md:text-[13px] max-md:leading-[1.75]`}
           >
             {footer.legal_info}
           </div>
@@ -143,7 +167,7 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
                   target="_blank"
                   rel="noreferrer"
                   aria-label={social.label}
-                  className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ${c.social} ${MOBILE.social} max-md:h-11 max-md:w-11`}
+                  className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full ${c.social} ${m.social} max-md:h-11 max-md:w-11`}
                 >
                   <Image src={social.icon} alt="" width={48} height={48} className="max-md:h-[42px] max-md:w-[42px]" />
                 </a>
@@ -156,19 +180,42 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
               const content = (
                 <>
                   <Image src={item.icon} alt="" width={20} height={20} className={`${c.contactIcon} max-md:hidden`} />
-                  <ContactIcon id={item.id} />
-                  <span className={`text-sm ${c.contactText} ${MOBILE.contactText}`}>{item.text}</span>
+                  <ContactIcon id={item.id} stroke={m.contactIcon} />
+                  <span className={`text-sm ${c.contactText} ${m.contactText}`}>{item.text}</span>
                 </>
               );
               // Phones: each row is a 44px tap target.
-              return item.href ? (
-                <a key={item.id} href={item.href} className="flex cursor-pointer items-center gap-3 max-md:min-h-11 max-md:gap-2.5">
-                  {content}
-                </a>
-              ) : (
-                <div key={item.id} className="flex items-center gap-3 max-md:min-h-11 max-md:gap-2.5">
-                  {content}
-                </div>
+              if (item.href) {
+                return (
+                  <a key={item.id} href={item.href} className="flex cursor-pointer items-center gap-3 max-md:min-h-11 max-md:gap-2.5">
+                    {content}
+                  </a>
+                );
+              }
+              // The address: plain text on tablet / desktop; on phones a link that opens the map.
+              return (
+                <Fragment key={item.id}>
+                  <div className={`flex items-center gap-3 max-md:min-h-11 max-md:gap-2.5 ${item.text ? "max-md:hidden" : ""}`}>
+                    {content}
+                  </div>
+                  {item.text && (
+                    <a
+                      href={mapsHref(item.text)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.text}（在 Google 地圖開啟）`}
+                      className="flex min-h-11 cursor-pointer items-center gap-2.5 md:hidden"
+                    >
+                      {content}
+                      <span className={`ml-auto flex shrink-0 items-center gap-0.5 pl-2 text-[13px] font-medium ${c.link} ${m.link}`}>
+                        地圖
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M7 17L17 7M9 7h8v8" />
+                        </svg>
+                      </span>
+                    </a>
+                  )}
+                </Fragment>
               );
             })}
           </div>
@@ -178,7 +225,7 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
       <div className={`h-px w-full max-w-[1200px] ${c.divider} max-md:hidden`} />
 
       <div className="flex w-full max-w-[1200px] flex-col items-center gap-4 py-4 sm:flex-row sm:justify-between max-md:contents">
-        <span className={`text-sm ${c.copyright} ${MOBILE.copyright} max-md:order-7 max-md:border-t max-md:pt-4 max-md:text-[11px]`}>
+        <span className={`text-sm ${c.copyright} ${m.copyright} max-md:order-7 max-md:border-t max-md:pt-4 max-md:text-xs`}>
           {footer.copyright}
         </span>
         <div className="flex items-center gap-5 max-md:order-5 max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-0">
@@ -187,7 +234,7 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
               {i > 0 && <span className={`h-3.5 w-px ${c.linkDivider} max-md:hidden`} />}
               <Link
                 href={link.url}
-                className={`cursor-pointer text-sm font-medium ${c.link} ${MOBILE.link} max-md:-my-3 max-md:py-3`}
+                className={`cursor-pointer text-sm font-medium ${c.link} ${m.link} max-md:-my-3 max-md:py-3`}
               >
                 {link.label}
               </Link>
@@ -199,8 +246,8 @@ export default function Footer({ variant = "light" }: { variant?: keyof typeof P
   );
 }
 
-/** Phones: the mobile design's 18px blue line icons for the contact rows. */
-function ContactIcon({ id }: { id: string }) {
+/** Phones: the mobile design's 18px line icons for the contact rows (blue; light blue on the dark footer). */
+function ContactIcon({ id, stroke }: { id: string; stroke: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -208,7 +255,7 @@ function ContactIcon({ id }: { id: string }) {
       height="18"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#0053E0"
+      stroke={stroke}
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"

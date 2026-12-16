@@ -17,10 +17,10 @@ function StandardCard({ standard }: { standard: Standard }) {
           {standard.icon && <Image src={standard.icon} alt="" fill className="object-contain" />}
         </div>
         <div className="flex flex-col items-center gap-2 text-center max-md:min-w-0 max-md:items-start max-md:gap-1 max-md:text-left">
-          <h3 className="text-xl font-medium text-[#090909] max-md:text-[15px] max-md:font-bold max-md:text-[#1C2433]">
+          <h3 className="text-xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:text-[#1C2433]">
             {standard.title}
           </h3>
-          <p className="text-base leading-relaxed text-[#535F71] max-md:text-[13px] max-md:leading-[1.7] max-md:text-[#4A5568]">
+          <p className="text-base leading-relaxed text-[#535F71] max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#4A5568]">
             {standard.description}
           </p>
         </div>
@@ -33,7 +33,9 @@ export default function OurStandards({ standards }: { standards: Standard[] }) {
   return (
     <section className="bg-[#F3F3F6] px-4 py-12 max-md:bg-[#F3F6FB] max-md:px-5 max-md:py-8 md:px-8 lg:px-[120px]">
       <div className="flex flex-col items-stretch gap-16 max-md:gap-4">
-        <div className="flex flex-col items-center gap-4 max-md:items-start">
+        <div className="flex flex-col items-center gap-4 max-md:items-start max-md:gap-1">
+          {/* Phones: an English eyebrow like every other home section (the desktop design has the bar instead). */}
+          <span className="text-xs font-semibold tracking-[0.16em] text-[#0053E0] md:hidden">OUR PROMISE</span>
           <h2 className="font-serif text-3xl font-bold text-[#1A1C1E] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">
             嘉新旅遊的堅持
           </h2>

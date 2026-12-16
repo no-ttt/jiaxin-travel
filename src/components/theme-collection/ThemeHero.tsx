@@ -34,12 +34,33 @@ export default function ThemeHero({
       </div>
 
       {collection.tag_text && (
-        <div
-          className="relative flex h-12 min-w-[184px] shrink-0 items-center justify-center rounded-xl px-5 max-md:h-10 max-md:min-w-0 max-md:rounded-[10px] max-md:px-4"
-          style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
-        >
-          <span className="text-[13px] font-medium leading-[1.4em] text-white max-md:font-bold">{collection.tag_text}</span>
-        </div>
+        <>
+          <div
+            className="relative flex h-12 min-w-[184px] shrink-0 items-center justify-center rounded-xl px-5 max-md:hidden"
+            style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
+          >
+            <span className="text-[13px] font-medium leading-[1.4em] text-white">{collection.tag_text}</span>
+          </div>
+          {/* Phones: a solid button-colored block above the list reads as a button (and does nothing
+              when tapped), so the selling point is an outlined label here instead. */}
+          <p className="relative flex min-h-8 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3 py-1 text-[13px] font-medium leading-[1.4] text-white md:hidden">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#14D7B6"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {collection.tag_text}
+          </p>
+        </>
       )}
     </div>
   );

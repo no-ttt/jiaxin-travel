@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import { useHomepage } from "@/lib/api/hooks/useCms";
 import type { Homepage, HomepageTripCard, PublicMedia } from "@/lib/api/types/cms";
 import { videoSrc } from "@/lib/api/types/media";
+import { buildSearchHref } from "@/components/search/searchUrl";
 
 function mediaUrl(media: PublicMedia | null, variant?: "hero" | "card" | "thumb"): string | null {
   if (!media) return null;
@@ -22,6 +23,15 @@ function mediaUrl(media: PublicMedia | null, variant?: "hero" | "card" | "thumb"
 /** 「查看更多」 target per featured section key; per the design only 保證出團 has one. */
 const MORE_HREF: Record<string, string> = {
   guaranteed: "/collections/guaranteed",
+};
+
+/**
+ * Phones only: 「查看更多」 for the sections the desktop design leaves without one, so a short row
+ * (one or two trips) still leads on to the rest of that category.
+ */
+const MOBILE_MORE_HREF: Record<string, string> = {
+  premium: buildSearchHref({ zone: "premium" }),
+  theme: buildSearchHref({ zone: "theme_travel" }),
 };
 
 /** Phone layout per featured section (mobile design): 保證出團 is a list, the rest scroll sideways. */
@@ -44,6 +54,7 @@ function toTour(trip: HomepageTripCard): Tour {
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
     departureDate: trip.departure_date ?? null,
+    durationDays: trip.duration_days,
   };
 }
 
@@ -127,7 +138,7 @@ export default function HomeView({
                 </span>
                 {/* Phones split the same label into an eyebrow and a serif title, like the other sections. */}
                 <div className="flex flex-col gap-1 px-5 md:hidden">
-                  <span className="text-[11px] font-semibold tracking-[0.16em] text-[#0053E0]">TRAVEL STORIES</span>
+                  <span className="text-xs font-semibold tracking-[0.16em] text-[#0053E0]">TRAVEL STORIES</span>
                   <h2 className="font-serif text-[22px] font-bold leading-[1.35] text-[#0B1E3F]">旅程影像</h2>
                 </div>
                 <VideoLayout videos={videos} />
@@ -140,6 +151,7 @@ export default function HomeView({
                   title={section.title}
                   tours={section.trips.map(toTour)}
                   moreHref={MORE_HREF[section.key]}
+                  mobileMoreHref={MOBILE_MORE_HREF[section.key]}
                   mobileLayout={MOBILE_LAYOUT[section.key]}
                   className={MOBILE_SECTION_CLASS[section.key]}
                 />

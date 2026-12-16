@@ -6,6 +6,8 @@ export type JourneyLayout = "hero" | "tall" | "small" | "wide";
 
 /** An image, or a video with an optional poster (its generated thumbnail). */
 export type JourneyVisual = {
+  /** The media file's id: tells which album item is the story's cover. */
+  mediaId: string;
   isVideo: boolean;
   /** Image URL, or the video's poster when it has one. */
   imageUrl: string | null;
@@ -35,9 +37,9 @@ const LAYOUT_CYCLE: JourneyLayout[] = ["hero", "tall", "small", "wide", "wide", 
 export function toVisual(media: PublicMedia | null | undefined, variant: "card" | "hero"): JourneyVisual | null {
   if (!media) return null;
   if (media.kind === "video") {
-    return { isVideo: true, imageUrl: media.variants.thumb ?? null, videoUrl: videoSrc(media) };
+    return { mediaId: media.id, isVideo: true, imageUrl: media.variants.thumb ?? null, videoUrl: videoSrc(media) };
   }
-  return { isVideo: false, imageUrl: media.variants[variant] ?? media.url, videoUrl: null };
+  return { mediaId: media.id, isVideo: false, imageUrl: media.variants[variant] ?? media.url, videoUrl: null };
 }
 
 function toStory(journey: PublicJourney, index: number): JourneyStory {

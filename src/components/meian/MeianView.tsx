@@ -7,9 +7,8 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
-import { collectionsApi } from "@/lib/api/endpoints/collections";
+import { useCollectionPages } from "@/components/theme-collection/useCollectionPages";
 import type { PublicCollection } from "@/lib/api/types/collection";
-import type { PublicTripCard } from "@/lib/api/types/trip";
 import MeianHero from "./MeianHero";
 import MeianTripCard from "./MeianTripCard";
 import MeianInquirySection from "./MeianInquirySection";
@@ -18,7 +17,8 @@ const DEFAULT_BUTTON_COLOR = "#52B2A6";
 
 /**
  * 美安專區 page body. `collection` is the server-rendered first page (null when the API failed);
- * 「查看更多行程」 loads the following pages in the browser and hides once everything is shown.
+ * 「查看更多行程」 loads the following pages in the browser and hides once everything is shown. Loaded
+ * pages are kept when the visitor opens a trip and comes Back (useCollectionPages).
  */
 export default function MeianView({
   collection,
@@ -28,34 +28,8 @@ export default function MeianView({
   pageSize: number;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [trips, setTrips] = useState<PublicTripCard[]>(collection?.items ?? []);
-  const [page, setPage] = useState(collection?.page ?? 1);
-  const [total, setTotal] = useState(collection?.total ?? 0);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
-
-  const hasMore = collection !== null && trips.length < total;
+  const { trips, total, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection, pageSize);
   const hasTrips = trips.length > 0 || hasMore;
-
-  const loadMore = async () => {
-    if (!collection) return;
-    setIsLoadingMore(true);
-    setLoadMoreFailed(false);
-    try {
-      const next = await collectionsApi.publicGet(collection.slug, { page: page + 1, limit: pageSize });
-      setTrips((prev) => {
-        const seen = new Set(prev.map((trip) => trip.trip_code));
-        return [...prev, ...next.items.filter((trip) => !seen.has(trip.trip_code))];
-      });
-      setPage(next.page);
-      // An empty page means nothing is left, whatever the total says.
-      setTotal(next.items.length === 0 ? trips.length : next.total);
-    } catch {
-      setLoadMoreFailed(true);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
 
   return (
     <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-[#FAFBFD]">
@@ -88,19 +62,27 @@ export default function MeianView({
             )}
 
             {hasMore && (
+              // Phones: the same full-width 48px「查看更多行程」 (count above, ↓ — the list grows here,
+              // it doesn't go to another page) on every list page.
               <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
                 <span className="text-[13px] text-[#5B6577] md:hidden">
                   已顯示 {trips.length} / {total} 個行程
                 </span>
                 <button
                   type="button"
+                  data-floating-avoid
                   onClick={loadMore}
                   disabled={isLoadingMore}
-                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:border-0 max-md:px-[22px] max-md:font-bold"
+                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-12 max-md:w-full max-md:border-0 max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
                   style={{ backgroundColor: collection?.button_color ?? DEFAULT_BUTTON_COLOR }}
                 >
                   {isLoadingMore ? <Spinner /> : "查看更多行程"}
-                  {!isLoadingMore && <Image src="/images/more-arrow-icon.svg" alt="" width={14} height={14} />}
+                  {!isLoadingMore && (
+                    <>
+                      <Image src="/images/more-arrow-icon.svg" alt="" width={14} height={14} className="max-md:hidden" />
+                      <Image src="/images/more-arrow-down-icon.svg" alt="" width={14} height={14} className="md:hidden" />
+                    </>
+                  )}
                 </button>
                 {loadMoreFailed && <p className="text-sm text-[#F97066]">載入失敗，請再試一次</p>}
               </div>

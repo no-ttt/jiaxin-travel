@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import HomeLogoLink from "@/components/HomeLogoLink";
 import { FloatingBackToTop, FloatingLineButton } from "@/components/FloatingActions";
 import { useFooter } from "@/lib/api/hooks/useCms";
@@ -18,6 +19,26 @@ const MOBILE_FOCUS =
 
 /** Search entry (header magnifier, mobile menu): the search page opens its search bar with 目的地 focused. */
 export const SEARCH_ENTRY_HREF = "/search?focus=1";
+
+/**
+ * Click handler for the search entry links. On the search page itself it keeps the current search
+ * (conditions, filters, sort) and only reopens the bar at the top of the page, instead of starting
+ * over at SEARCH_ENTRY_HREF. Modified clicks (new tab etc.) are left to the browser.
+ */
+export function useSearchEntryClick() {
+  const router = useRouter();
+  const pathname = usePathname();
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== "/search" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    const params = new URLSearchParams(window.location.search);
+    params.set("focus", "1");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    router.replace(`/search?${params}`, { scroll: false });
+  };
+}
 
 /** `tel:` link for the phone number from 網站頁尾設定 (digits and + only). */
 export const toTelHref = (phone: string | null | undefined) =>
@@ -35,6 +56,7 @@ export default function Header({
   const { data: footer } = useFooter();
   const telHref = toTelHref(footer?.phone);
   const lineHref = footer?.line_url ?? undefined;
+  const onSearchEntryClick = useSearchEntryClick();
 
   useEffect(() => {
     const header = headerRef.current;
@@ -128,6 +150,7 @@ export default function Header({
           {/* Phones: search and the menu button sit on the right (the LINE link becomes the floating button). */}
           <Link
             href={SEARCH_ENTRY_HREF}
+            onClick={onSearchEntryClick}
             aria-label="搜尋行程"
             className={`flex h-11 w-11 cursor-pointer items-center justify-center md:hidden ${MOBILE_FOCUS}`}
           >

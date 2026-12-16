@@ -31,21 +31,24 @@ function FlightRow({ flight }: { flight: FlightLeg }) {
   );
 }
 
-/** Phones (< 768px, design「TripDetail」): one card per leg instead of the wide table. */
+/** Phones (< 768px, design「TripDetail」): one card per leg instead of the wide table. Airport names
+ * and the airline are 13px, the smallest size phones use for information. */
 function FlightCard({ flight }: { flight: FlightLeg }) {
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-[#E3E8F0] p-3.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         <span className="text-[#3A4557]">{flight.date}</span>
-        <span className="ml-auto text-xs text-[#5B6577]">
+        <span className="ml-auto text-[#5B6577]">
           {flight.airline} {flight.flightNumber}
         </span>
       </div>
-      <div className="grid grid-cols-3 items-start gap-2">
+      {/* The plane column is a fixed 56px so the times get the room: "＋1 07:20" stays on one line
+          down to 360px wide. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-start gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="sr-only">起飛</span>
-          <span className="text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.departTime}</span>
-          <span className="text-xs leading-[1.5] text-[#5B6577]">{flight.departCity}</span>
+          <span className="whitespace-nowrap text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.departTime}</span>
+          <span className="text-[13px] leading-[1.5] text-[#3A4557]">{flight.departCity}</span>
         </div>
         <div className="flex items-center gap-1 pt-3" aria-hidden="true">
           <span className="flex-1 border-t border-dashed border-[#B8C4D6]" />
@@ -56,15 +59,15 @@ function FlightCard({ flight }: { flight: FlightLeg }) {
         </div>
         <div className="flex min-w-0 flex-col items-end gap-1 text-right">
           <span className="sr-only">抵達</span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex flex-wrap items-center justify-end gap-x-1.5">
             {flight.nextDay && (
-              <span className="flex h-5 items-center rounded-full bg-[#ECF1FA] px-1.5 text-[11px] font-medium text-[#0053E0]">
+              <span className="flex h-5 items-center whitespace-nowrap rounded-full bg-[#ECF1FA] px-1.5 text-xs font-medium text-[#0053E0]">
                 ＋1
               </span>
             )}
-            <span className="text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.arriveTime}</span>
+            <span className="whitespace-nowrap text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.arriveTime}</span>
           </span>
-          <span className="text-xs leading-[1.5] text-[#5B6577]">{flight.arriveCity}</span>
+          <span className="text-[13px] leading-[1.5] text-[#3A4557]">{flight.arriveCity}</span>
         </div>
       </div>
     </li>
@@ -81,7 +84,7 @@ export default function FlightInfo({ flights, note }: { flights: FlightLeg[]; no
       <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">航程資訊</h2>
       {/* 後台「航程備註」; nothing is shown when it's empty. Phones show it under the flights. */}
       {note?.trim() && (
-        <p className="flex min-h-[42px] items-center whitespace-pre-line text-[13px] text-[#535F71] max-md:order-last max-md:min-h-0 max-md:text-xs max-md:leading-[1.6]">
+        <p className="flex min-h-[42px] items-center whitespace-pre-line text-[13px] text-[#535F71] max-md:order-last max-md:min-h-0 max-md:leading-[1.6]">
           {note.trim()}
         </p>
       )}

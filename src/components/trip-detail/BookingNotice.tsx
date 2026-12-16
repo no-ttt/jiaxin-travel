@@ -14,8 +14,33 @@ const PLACEHOLDER_CONTENT: Record<Exclude<Tab, "行前必讀">, string> = {
   出入境須知: "海關申報、行李限重與免稅規定，請參考各國海關最新公告，專員亦會於出發前提醒。",
 };
 
+/** Phones: 15px like the other long reading text; the intro line the banner already says is hidden. */
 const RICH_TEXT_CLASS =
-  "text-sm leading-relaxed text-[#333] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:leading-[1.7] max-md:text-[#3A4557]";
+  "text-sm leading-relaxed text-[#333] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557] max-md:[&_p[data-notice-intro]]:hidden";
+
+/** The fixed banner above every tab. */
+const NOTICE_INTRO = "為確保您有一趟美好的旅行，報名前請務必詳閱以下內容";
+const comparable = (text: string) => text.replace(/[\s★。：:！!]/g, "");
+
+/**
+ * The admin's notice text usually opens with the banner's sentence too. Marks that opening
+ * paragraph (the first one with any text) so phones can skip the repeat.
+ */
+function markRepeatedIntro(html: string): string {
+  let seenText = false;
+  return html.replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi, (paragraph, attributes: string, inner: string) => {
+    if (seenText) return paragraph;
+    const text = inner.replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").trim();
+    if (!text) return paragraph;
+    seenText = true;
+    return comparable(text) === comparable(NOTICE_INTRO) ? `<p data-notice-intro${attributes}>${inner}</p>` : paragraph;
+  });
+}
+
+/** Whether 訂購須知 has any text (external trips have no tabs at all). */
+export function hasNotice(trip: TripDetail) {
+  return !trip.noticeTabs || trip.noticeTabs.some((tab) => tab.cards.length > 0);
+}
 
 // Phones (design「TripDetail」): 8px divider above, 20px side padding, smaller heading.
 const SECTION_CLASS =
@@ -77,10 +102,11 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
   };
 
   return (
+    // Phones: without any text the section is left out (a heading over an empty panel looks broken).
     <section
       ref={sectionRef}
       id="notice"
-      className={`${SECTION_CLASS} ${hasContent ? "print:break-before-page" : ""}`}
+      className={`${SECTION_CLASS} ${hasContent ? "print:break-before-page" : "max-md:hidden"}`}
     >
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
@@ -100,9 +126,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
 
       <div className={BODY_CLASS}>
         <div className="rounded-[10px] border border-[#E0E3E8] bg-[#ECF1FA] px-3.5 py-2.5">
-          <p className="text-[13px] leading-relaxed text-[#333]">
-            ★ 為確保您有一趟美好的旅行，報名前請務必詳閱以下內容
-          </p>
+          <p className="text-[13px] leading-relaxed text-[#333] max-md:text-sm">★ {NOTICE_INTRO}</p>
         </div>
         {active && active.cards.length > 0 && (
           <div className="relative">
@@ -121,7 +145,9 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
                   )}
                   <div
                     className={RICH_TEXT_CLASS}
-                    dangerouslySetInnerHTML={{ __html: colorListMarkers(card.bodyHtml) }}
+                    dangerouslySetInnerHTML={{
+                      __html: colorListMarkers(index === 0 ? markRepeatedIntro(card.bodyHtml) : card.bodyHtml),
+                    }}
                   />
                 </div>
               ))}

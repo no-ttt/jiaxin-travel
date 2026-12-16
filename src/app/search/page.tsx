@@ -20,6 +20,7 @@ import { usePublicTripSearch } from "@/lib/api/hooks/useTrips";
 import type { PublicTripCard } from "@/lib/api/types/trip";
 import Pagination from "@/components/search/Pagination";
 import CustomTripCta from "@/components/search/CustomTripCta";
+import { MobileEmptyState, MobileResultSkeleton } from "@/components/search/MobileSearchStatus";
 import { codesToLabels, filtersToApiParams, labelsToCodes } from "@/components/search/filters";
 import FloatingActions from "@/components/FloatingActions";
 
@@ -51,6 +52,7 @@ function toTripResult(trip: PublicTripCard): TripResult {
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
     departureDate: trip.departure_date ?? null,
+    durationDays: trip.duration_days,
   };
 }
 
@@ -127,7 +129,7 @@ function SearchPageContent() {
   };
   // Region／subcategory matching needs the navigation; wait for it when there is text to match.
   const needsNavigation = Boolean(applied.destination || applied.keyword) && isNavLoading;
-  const { data, isFetching, isError } = usePublicTripSearch(params, { enabled: !needsNavigation });
+  const { data, isFetching, isError, refetch } = usePublicTripSearch(params, { enabled: !needsNavigation });
   // Result count for the sheet's draft. Same params as the search after applying (page 1), so
   // 顯示 N 筆結果 then shows from the cache.
   const preview = usePublicTripSearch(
@@ -148,6 +150,14 @@ function SearchPageContent() {
     [applied.destination, applied.keyword, themeName, premiumSubcategoryName].filter(Boolean).join("・") ||
     (applied.zone ? ZONE_LABELS[applied.zone] : "") ||
     "全部行程";
+  // Phones: the category the visitor arrived with (選單／首頁分頁), shown on the search bar and kept
+  // by a new search from it until removed there.
+  const scopeLabel = [applied.zone ? ZONE_LABELS[applied.zone] : "", themeName, premiumSubcategoryName]
+    .filter(Boolean)
+    .join("・");
+  const typedText = [applied.destination.trim(), applied.keyword.trim()].filter(Boolean).join("・");
+  // No results and not loading／failed: the empty state (phones say why and offer a way on).
+  const isEmpty = results.length === 0 && !isSearching && !isError;
 
   const toggleFilter = (option: string) => {
     const next = new Set(selectedFilters);
@@ -169,10 +179,17 @@ function SearchPageContent() {
     setFilterDraft(null);
   };
 
-  const handleSearch = () => {
-    // A search from the bar is a new search: drop the category the visitor arrived with (選單的
-    // 嘉新主推／海外團體／主題). The page has no control showing or removing it, so keeping it would
-    // silently narrow the results (e.g. 嘉新主推 + 日本 → 0 筆 with nothing on screen saying why).
+  // Phones: drop the dates and 篩選 but keep what was typed (the empty state's 清除… button).
+  const clearNarrowing = () =>
+    updateUrl({ dateFrom: "", dateTo: "", filters: labelsToCodes(new Set()), page: 1 });
+  // Phones: the same search over every trip (the empty state's 從全部行程中搜尋).
+  const clearScope = () => updateUrl({ zone: "", themeId: null, premiumSubcategoryId: null, page: 1 });
+
+  const handleSearch = ({ keepScope = false }: { keepScope?: boolean } = {}) => {
+    // Desktop／tablet: a search from the bar is a new search: drop the category the visitor arrived
+    // with (選單的嘉新主推／海外團體／主題). That bar has no control showing or removing it, so keeping it
+    // would silently narrow the results (e.g. 嘉新主推 + 日本 → 0 筆 with nothing on screen saying why).
+    // Phones show it on the bar as a removable chip, so it stays unless removed there (keepScope).
     updateUrl({
       destination: query.destination,
       keyword: query.keyword,
@@ -183,9 +200,7 @@ function SearchPageContent() {
         ...applied.filters,
         durations: labelsToCodes(new Set(query.duration ? [query.duration] : [])).durations,
       },
-      zone: "",
-      themeId: null,
-      premiumSubcategoryId: null,
+      ...(keepScope ? {} : { zone: "", themeId: null, premiumSubcategoryId: null }),
       page: 1,
     });
   };
@@ -206,6 +221,7 @@ function SearchPageContent() {
             applied={queryFromUrl(applied)}
             onChange={setQuery}
             onSearch={handleSearch}
+            scopeLabel={scopeLabel}
             focusDestination={searchParams.get("focus") === "1"}
           />
         </div>
@@ -217,6 +233,11 @@ function SearchPageContent() {
           <SearchSummary
             destination={summaryLabel}
             resultCount={total}
+            mobileCountStatus={
+              results.length > 0 ? undefined : isSearching ? "loading" : isError ? "error" : undefined
+            }
+            // Phones: with nothing found and no 篩選 to loosen, 排序／篩選 have nothing to act on.
+            hideToolsOnMobile={isEmpty && selectedFilters.size === 0}
             activeFilters={Array.from(selectedFilters)}
             onRemoveFilter={toggleFilter}
             onClearFilters={clearFilters}
@@ -272,19 +293,45 @@ function SearchPageContent() {
               )}
               {results.length > 0 ? (
                 results.map((trip) => <TripResultCard key={trip.id} trip={trip} />)
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C3C6D6] bg-white py-16 text-center">
-                  {isSearching ? (
+              ) : isSearching ? (
+                <>
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C3C6D6] bg-white py-16 text-center max-md:hidden">
                     <div className="flex flex-col items-center gap-3" role="status">
                       <Spinner />
                       <p className="text-sm text-[#94969C]">搜尋中…</p>
                     </div>
-                  ) : isError ? (
-                    <p className="text-base font-medium text-[#090909]">搜尋失敗，請稍後再試</p>
+                  </div>
+                  {/* Phones: card-shaped placeholders instead of a spinner in an empty box. */}
+                  <MobileResultSkeleton />
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#C3C6D6] bg-white py-16 text-center max-md:border-solid max-md:border-[#E6EBF2] max-md:px-5 max-md:py-8">
+                  {isError ? (
+                    <>
+                      <p className="text-base font-medium text-[#090909]">搜尋失敗，請稍後再試</p>
+                      <button
+                        type="button"
+                        onClick={() => void refetch()}
+                        className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-[#DCE3EE] bg-white text-[15px] font-bold text-[#1C2433] md:hidden"
+                      >
+                        重新搜尋
+                      </button>
+                    </>
                   ) : (
                     <>
-                      <p className="text-base font-medium text-[#090909]">找不到符合條件的行程</p>
-                      <p className="text-sm text-[#535F71]">請試著調整篩選條件</p>
+                      <p className="text-base font-medium text-[#090909] max-md:hidden">找不到符合條件的行程</p>
+                      <p className="text-sm text-[#535F71] max-md:hidden">請試著調整篩選條件</p>
+                      <MobileEmptyState
+                        text={typedText}
+                        scopeLabel={scopeLabel}
+                        hasDates={Boolean(applied.dateFrom || applied.dateTo)}
+                        hasFilters={selectedFilters.size > 0}
+                        canShowAll={Boolean(
+                          typedText || applied.zone || applied.themeId != null || applied.premiumSubcategoryId != null,
+                        )}
+                        onClearNarrowing={clearNarrowing}
+                        onClearScope={clearScope}
+                      />
                     </>
                   )}
                 </div>

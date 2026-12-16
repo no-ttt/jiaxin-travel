@@ -9,18 +9,6 @@ const GAP = 12;
 const SWIPE_THRESHOLD = 40;
 
 /**
- * True when a row the carousel sits in scrolls sideways itself (the phone 行程特色 cards): a
- * horizontal swipe then moves that row, not the photos (the arrows still do).
- */
-function insideSideScroller(element: HTMLElement) {
-  for (let node = element.parentElement; node; node = node.parentElement) {
-    const { overflowX } = getComputedStyle(node);
-    if ((overflowX === "auto" || overflowX === "scroll") && node.scrollWidth > node.clientWidth) return true;
-  }
-  return false;
-}
-
-/**
  * Phones (< 768px): one full-width 3:2 slide at a time (swipe or arrows), counter at the bottom
  * right; `compact` makes it 5:3 (300×180 in the design's feature cards). Tablet / desktop keep the
  * centred 600px slide with its neighbours peeking in.
@@ -40,9 +28,9 @@ export default function ImageCarousel({
   compact?: boolean;
 }) {
   const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const activeCaption = captions ? (captions[index] ?? "") : caption;
-  const captionClass = "text-[13px] text-[#535F71] max-md:px-3.5 max-md:text-center max-md:text-xs max-md:leading-[1.6]";
+  const captionClass = "text-[13px] text-[#535F71] max-md:px-3.5 max-md:text-center max-md:leading-[1.6]";
   const mobileAspect = compact ? "max-md:aspect-[5/3]" : "max-md:aspect-[3/2]";
 
   if (images.length === 1) {
@@ -59,11 +47,13 @@ export default function ImageCarousel({
   const goTo = (next: number) => setIndex((next + images.length) % images.length);
 
   const onTouchEnd = (event: React.TouchEvent) => {
-    const startX = touchStartX.current;
-    touchStartX.current = null;
-    if (startX === null || insideSideScroller(event.currentTarget as HTMLElement)) return;
-    const dx = event.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) >= SWIPE_THRESHOLD) goTo(dx < 0 ? index + 1 : index - 1);
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    // A mostly-vertical drag is the page scrolling, not a swipe.
+    if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) goTo(dx < 0 ? index + 1 : index - 1);
   };
 
   return (
@@ -71,7 +61,7 @@ export default function ImageCarousel({
       <div
         className={`relative h-[400px] w-full max-w-[876px] overflow-hidden [contain:size] ${mobileAspect} max-md:h-auto`}
         onTouchStart={(event) => {
-          touchStartX.current = event.touches[0].clientX;
+          touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
         }}
         onTouchEnd={onTouchEnd}
       >

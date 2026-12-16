@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { priceAffixes } from "@/lib/currency";
-import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
+import { CARD_SHADOW, DepartureDate, ExternalTripBadge, TripCardLink } from "@/components/trip-card/TripCardParts";
 
 export type Tour = {
   id: string;
@@ -18,6 +18,8 @@ export type Tour = {
   externalUrl?: string | null;
   /** Next departure (YYYY-MM-DD), shown as 「出發」. */
   departureDate?: string | null;
+  /** Trip length in days; phones show it beside the departure date. */
+  durationDays?: number | null;
 };
 
 /**
@@ -59,8 +61,8 @@ const MOBILE_CARD: Record<
     sizes: "272px",
     body: "max-md:gap-2 max-md:p-3.5",
     title: "max-md:h-[45px] max-md:text-[15px]",
-    footer: "max-md:justify-end max-md:border-[#EEF1F6] max-md:pt-2.5",
-    priceBox: "",
+    footer: "max-md:flex-wrap max-md:justify-end max-md:gap-x-2 max-md:gap-y-1.5 max-md:border-[#EEF1F6] max-md:pt-2.5",
+    priceBox: "max-md:ml-auto",
     price: "max-md:text-xl",
   },
   list: {
@@ -75,18 +77,41 @@ const MOBILE_CARD: Record<
   },
 };
 
-function TourCard({ tour, width, mobileLayout }: { tour: Tour; width: string; mobileLayout: MobileLayout }) {
+function TourCard({
+  tour,
+  width,
+  mobileLayout,
+  fullWidthOnMobile = false,
+}: {
+  tour: Tour;
+  width: string;
+  mobileLayout: MobileLayout;
+  /** Phones: a lone card in a sideways row takes the full width instead of 272px. */
+  fullWidthOnMobile?: boolean;
+}) {
   const { prefix, suffix } = priceAffixes(tour.currency);
   const m = MOBILE_CARD[mobileLayout];
-  // Phones show the departure date as a small gray line (design) instead of DepartureDate.
-  const mobileDate = tour.departureDate ? (
-    <span className="text-xs leading-[1.5] text-[#5B6577] md:hidden">{slashDate(tour.departureDate)} 出發</span>
+  const wide = fullWidthOnMobile && mobileLayout === "scroll";
+  // Phones show the departure date and length as one small line (design) instead of DepartureDate:
+  // 「2027/04/21 出發・9 天」. The list layout gives it a row of its own above the price.
+  const meta = [
+    tour.departureDate ? `${slashDate(tour.departureDate)} 出發` : "",
+    tour.durationDays ? `${tour.durationDays} 天` : "",
+  ]
+    .filter(Boolean)
+    .join("・");
+  const mobileDate = meta ? (
+    <span className={`text-[13px] leading-[1.5] text-[#3A4557] md:hidden ${mobileLayout === "list" ? "basis-full" : ""}`}>
+      {meta}
+    </span>
   ) : null;
   return (
     <TripCardLink
       tripCode={tour.id}
       externalUrl={tour.externalUrl}
-      className={`flex w-(--card-width) min-w-0 shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ${CARD_SHADOW} ${m.card}`}
+      className={`flex w-(--card-width) min-w-0 shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ${CARD_SHADOW} ${m.card} ${
+        wide ? "max-md:w-full" : ""
+      }`}
       style={{ "--card-width": width } as React.CSSProperties}
     >
       <div className={`relative h-[180px] w-full md:h-[256px] ${m.image}`}>
@@ -95,7 +120,7 @@ function TourCard({ tour, width, mobileLayout }: { tour: Tour; width: string; mo
             src={tour.image}
             alt={tour.title}
             fill
-            sizes={`(max-width: 767px) ${m.sizes}, (min-width: 1024px) 33vw, 50vw`}
+            sizes={`(max-width: 767px) ${wide ? "100vw" : m.sizes}, (min-width: 1024px) 33vw, 50vw`}
             className="object-cover"
           />
         ) : (
@@ -118,6 +143,8 @@ function TourCard({ tour, width, mobileLayout }: { tour: Tour; width: string; mo
             <DepartureDate date={tour.departureDate} />
           </div>
           {mobileLayout === "list" && mobileDate}
+          {/* Phones: a partner-site trip says so before the tap opens another website. */}
+          {tour.externalUrl && <ExternalTripBadge />}
           <div className={`flex items-baseline gap-1 max-md:gap-0.5 ${m.priceBox}`}>
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
             <span className={`text-[25px] font-semibold leading-8 text-[#0053E0] max-md:font-bold max-md:leading-[1.3] ${m.price}`}>
@@ -167,6 +194,7 @@ export default function TourCarousel({
   title,
   tours,
   moreHref,
+  mobileMoreHref,
   mobileLayout = "scroll",
   className = "",
 }: {
@@ -174,6 +202,8 @@ export default function TourCarousel({
   title: string;
   tours: Tour[];
   moreHref?: string;
+  /** Phones only: a 「查看更多」 link where the desktop design has none (ignored when `moreHref` is set). */
+  mobileMoreHref?: string;
   /** How the cards lay out on phones (< md). */
   mobileLayout?: MobileLayout;
   /** Extra classes on the root, e.g. a phone-only section background. */
@@ -203,7 +233,7 @@ export default function TourCarousel({
   const rootClass = `flex flex-col items-center gap-6 max-md:items-stretch max-md:gap-4 max-md:py-7 ${className}`;
   const headingText = (
     <div className="flex flex-1 flex-col gap-2 max-md:gap-1">
-      <span className="text-sm font-bold uppercase tracking-[0.15em] text-[#0053E0] max-md:text-[11px] max-md:font-semibold max-md:tracking-[0.16em]">
+      <span className="text-sm font-bold uppercase tracking-[0.15em] text-[#0053E0] max-md:text-xs max-md:font-semibold max-md:tracking-[0.16em]">
         {eyebrow}
       </span>
       <h2 className="font-serif text-3xl font-bold text-[#1A1C1E] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">
@@ -256,12 +286,12 @@ export default function TourCarousel({
     <div className={rootClass}>
       <div className="flex w-full items-end gap-2 max-md:px-5">
         {headingText}
-        {moreHref && (
+        {moreHref ? (
           <Link
             href={moreHref}
             // mr-4 matches the carousel's px-4 inset so the button lines up with the cards' right edge.
             // Phones: a plain blue text link (design), still a 44px tap target.
-            className="mr-4 hidden h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-slate-50 max-md:mr-0 max-md:flex max-md:gap-1 max-md:border-0 max-md:px-0 max-md:text-[13px] max-md:text-[#0053E0] max-md:hover:bg-transparent sm:flex"
+            className="mr-4 hidden h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-slate-50 max-md:mr-0 max-md:flex max-md:gap-1 max-md:border-0 max-md:px-0 max-md:text-[#0053E0] max-md:hover:bg-transparent sm:flex"
           >
             查看更多
             <Image src="/images/arrow-right-icon.svg" alt="" width={14} height={14} className="max-md:hidden" />
@@ -269,6 +299,16 @@ export default function TourCarousel({
               →
             </span>
           </Link>
+        ) : (
+          mobileMoreHref && (
+            <Link
+              href={mobileMoreHref}
+              className="flex h-11 shrink-0 cursor-pointer items-center gap-1 text-sm font-medium text-[#0053E0] md:hidden"
+            >
+              查看更多
+              <span aria-hidden="true">→</span>
+            </Link>
+          )
         )}
       </div>
 
@@ -297,6 +337,7 @@ export default function TourCarousel({
                   tour={tour}
                   width={cardWidth(cardsPerPage)}
                   mobileLayout={mobileLayout}
+                  fullWidthOnMobile={tours.length === 1}
                 />
               ))}
             </div>

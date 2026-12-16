@@ -53,6 +53,9 @@ export default function Dropdown({
   return (
     <div ref={containerRef} className="relative">
       {name && <input type="hidden" name={name} value={value} />}
+      {/* Phones (form／search fields): 16px text like the text boxes beside them; the placeholder is
+          the same light grey as theirs (#6B7588) and a chosen value is dark, so an empty dropdown
+          doesn't read as already filled in. Form dropdowns also share the text boxes' tint and border. */}
       <button
         type="button"
         disabled={disabled}
@@ -61,9 +64,13 @@ export default function Dropdown({
           label
             ? "h-[52px] rounded-xl bg-white pl-3.5 pr-3"
             : compact
-              ? "h-[42px] rounded-[10px] bg-[#FAFAFA] px-[13px]"
-              : "h-12 rounded-xl bg-[#FAFAFA] px-4"
-        } ${isOpen ? "border-[1.5px] border-[#0053E0]" : "border-[#E0E3E8] focus-visible:border-[#0053E0]"}`}
+              ? "h-[42px] rounded-[10px] bg-[#FAFAFA] px-[13px] max-md:text-base"
+              : "h-12 rounded-xl bg-[#FAFAFA] px-4 max-md:bg-[#F7F9FC] max-md:text-base"
+        } ${
+          isOpen
+            ? "border-[1.5px] border-[#0053E0]"
+            : `border-[#E0E3E8] focus-visible:border-[#0053E0] ${label || compact ? "" : "max-md:border-[#C9D2DF]"}`
+        }`}
       >
         {label ? (
           // Filter-bar field (design): small label above the selected value.
@@ -72,7 +79,15 @@ export default function Dropdown({
             <span className="truncate font-medium text-[#090909]">{value || placeholder}</span>
           </span>
         ) : (
-          <span className={`truncate ${value ? "text-[#0A0A0C]" : compact ? "text-[#888888]" : "text-[#535F71]"}`}>{value || placeholder}</span>
+          <span
+            className={`truncate ${
+              value
+                ? "text-[#0A0A0C] max-md:text-[#1C2433]"
+                : `${compact ? "text-[#888888]" : "text-[#535F71]"} max-md:text-[#6B7588]`
+            }`}
+          >
+            {value || placeholder}
+          </span>
         )}
         {label ? (
           <svg
@@ -125,7 +140,7 @@ export default function Dropdown({
                 onChange("");
                 setIsOpen(false);
               }}
-              className={`flex h-11 w-full shrink-0 cursor-pointer items-center rounded-lg px-4 text-left text-sm transition md:hidden ${
+              className={`flex h-11 w-full shrink-0 cursor-pointer items-center rounded-lg px-4 text-left text-base transition md:hidden ${
                 value ? "text-[#0A0A0C] hover:bg-[#F5F6F8]" : "bg-[#ECF1FA] text-[#0053E0]"
               }`}
             >
@@ -142,7 +157,8 @@ export default function Dropdown({
                   onChange(option);
                   setIsOpen(false);
                 }}
-                className={`flex h-11 w-full shrink-0 cursor-pointer items-center rounded-lg px-4 text-left text-sm transition ${
+                // Phones: options at 16px, the same size as the field's text.
+                className={`flex h-11 w-full shrink-0 cursor-pointer items-center rounded-lg px-4 text-left text-sm transition max-md:text-base ${
                   isSelected ? "bg-[#ECF1FA] text-[#0053E0]" : "text-[#0A0A0C] hover:bg-[#F5F6F8]"
                 }`}
               >

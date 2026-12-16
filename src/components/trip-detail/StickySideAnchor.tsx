@@ -142,11 +142,12 @@ async function printWithAllImages() {
   window.print();
 }
 
+/** `phoneLabel`: the phone section bar uses each section's own heading (the flights one is 航程資訊). */
 const ANCHORS = [
-  { id: "flights", label: "航班資訊", Icon: FlightIcon },
-  { id: "highlights", label: "行程特色", Icon: HighlightsIcon },
-  { id: "daily", label: "每日安排", Icon: DailyIcon },
-  { id: "notice", label: "訂購須知", Icon: NoticeIcon },
+  { id: "flights", label: "航班資訊", phoneLabel: "航程資訊", Icon: FlightIcon },
+  { id: "highlights", label: "行程特色", phoneLabel: "行程特色", Icon: HighlightsIcon },
+  { id: "daily", label: "每日安排", phoneLabel: "每日安排", Icon: DailyIcon },
+  { id: "notice", label: "訂購須知", phoneLabel: "訂購須知", Icon: NoticeIcon },
 ] as const;
 
 function AnchorButton({
@@ -266,7 +267,7 @@ export function MobileSectionNav({ ids }: { ids: string[] }) {
               active ? "font-bold text-[#0053E0]" : "font-medium text-[#3A4557]"
             }`}
           >
-            {anchor.label}
+            {anchor.phoneLabel}
             <span
               aria-hidden="true"
               className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full ${active ? "bg-[#0053E0]" : "bg-transparent"}`}

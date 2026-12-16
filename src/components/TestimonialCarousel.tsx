@@ -35,15 +35,36 @@ function StarRating({ rating }: { rating: number }) {
 function TestimonialCard({
   testimonial,
   onHoverChange,
+  isLoopCopy,
 }: {
   testimonial: Testimonial;
   onHoverChange: (hovered: boolean) => void;
+  /** A repeat for the wide screens' endless loop; phones (no auto-scroll) show each review once. */
+  isLoopCopy: boolean;
 }) {
+  // Phones can't hover, so a review cut short gets a 「看全文」 button instead.
+  const quoteRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [isCut, setIsCut] = useState(false);
+  useEffect(() => {
+    const quote = quoteRef.current;
+    if (!quote || expanded) return;
+    const observer = new ResizeObserver(() => setIsCut(quote.scrollHeight > quote.clientHeight + 1));
+    observer.observe(quote);
+    return () => observer.disconnect();
+  }, [expanded]);
+
   // The slot keeps the 180px footprint; on wider screens the card sits on top of it, so opening it
   // overlaps what lies below instead of pushing the footer down.
-  // Phones (mobile design): a 296px card, no big photo, the review cut to five lines, no hover-open.
+  // Phones (mobile design): a 296px card, no big photo, the review cut to five lines, no hover-open;
+  // cards snap into place as the row is swiped.
   return (
-    <div className="relative w-[calc(100vw-48px)] max-w-[560px] shrink-0 max-md:flex max-md:w-[296px] max-md:max-w-[calc(100vw-60px)] md:h-[180px] md:w-[560px]">
+    <div
+      aria-hidden={isLoopCopy || undefined}
+      className={`relative w-[calc(100vw-48px)] max-w-[560px] shrink-0 max-md:flex max-md:w-[296px] max-md:max-w-[calc(100vw-60px)] max-md:snap-start md:h-[180px] md:w-[560px] ${
+        isLoopCopy ? "max-md:hidden" : ""
+      }`}
+    >
       <div
         onMouseEnter={() => onHoverChange(true)}
         onMouseLeave={() => onHoverChange(false)}
@@ -61,9 +82,26 @@ function TestimonialCard({
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 max-md:gap-2.5">
           <StarRating rating={testimonial.rating} />
-          <p className="line-clamp-2 text-base leading-[1.4] text-[#090909] max-md:line-clamp-5 max-md:text-sm max-md:leading-[1.75] max-md:text-[#3A4557] md:group-hover:line-clamp-none">
-            {testimonial.quote}
-          </p>
+          <div className="flex flex-col items-start max-md:gap-1">
+            <p
+              ref={quoteRef}
+              className={`line-clamp-2 text-base leading-[1.4] text-[#090909] max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557] md:group-hover:line-clamp-none ${
+                expanded ? "max-md:line-clamp-none" : "max-md:line-clamp-5"
+              }`}
+            >
+              {testimonial.quote}
+            </p>
+            {(isCut || expanded) && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((open) => !open)}
+                className="-my-2.5 flex h-11 cursor-pointer items-center text-sm font-bold text-[#0053E0] md:hidden"
+              >
+                {expanded ? "收合" : "看全文"}
+              </button>
+            )}
+          </div>
           <div className="h-px w-full bg-[#E0E3E8] max-md:mt-auto max-md:bg-[#EEF1F6]" />
           {/* Phones show the reviewer's photo as a small avatar beside the name; from md up the
               wrapper is `contents`, so the name block lays out as before. */}
@@ -77,7 +115,7 @@ function TestimonialCard({
               <span className="text-[15px] font-medium text-[#090909] max-md:text-sm max-md:font-bold max-md:text-[#1C2433]">
                 {testimonial.name}
               </span>
-              <span className="text-[13px] leading-[1.5] text-[#535F71] max-md:text-xs max-md:text-[#5B6577]">
+              <span className="text-[13px] leading-[1.5] text-[#535F71] max-md:text-[#5B6577]">
                 {testimonial.meta}
               </span>
             </div>
@@ -87,9 +125,6 @@ function TestimonialCard({
     </div>
   );
 }
-
-/** After a swipe, how long (ms) the auto-scroll waits before moving again. */
-const TOUCH_RESUME_DELAY = 3000;
 
 export default function TestimonialCarousel({ testimonials }: { testimonials: Testimonial[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -103,24 +138,6 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || testimonials.length === 0) return;
-
-    // Phones can swipe the row: a touch pauses the auto-scroll, which picks up again from wherever
-    // the swipe (and its momentum) left it a moment after the finger lifts.
-    let touching = false;
-    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
-    const onTouchStart = () => {
-      touching = true;
-      clearTimeout(resumeTimer);
-    };
-    const onTouchEnd = () => {
-      clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => {
-        touching = false;
-      }, TOUCH_RESUME_DELAY);
-    };
-    scroller.addEventListener("touchstart", onTouchStart, { passive: true });
-    scroller.addEventListener("touchend", onTouchEnd);
-    scroller.addEventListener("touchcancel", onTouchEnd);
 
     // Distance from the first card to the first card of the second copy (includes the gap).
     const setWidth = () => {
@@ -145,12 +162,13 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     const speed = 0.5;
     // Tracked here because the browser may round scrollLeft, swallowing sub-pixel steps.
     let position = scroller.scrollLeft;
-    // Phones with 「減少動態效果」: no auto-scroll; the row is swiped by hand instead. Wider screens keep
-    // auto-scrolling as before: their row takes no pointer input, so it is the only way to see every card.
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce) and (max-width: 767px)");
+    // Phones: no auto-scroll (text that moves while it's being read is hard to follow); the row is
+    // swiped by hand, card by card. Wider screens keep auto-scrolling as before: their row takes no
+    // pointer input, so it is the only way to see every card.
+    const phone = window.matchMedia("(max-width: 767px)");
 
     const step = () => {
-      if (!pausedRef.current && !touching && !reducedMotion.matches) {
+      if (!pausedRef.current && !phone.matches) {
         const width = setWidth();
         // Someone else moved the row (a swipe): carry on from there.
         if (Math.abs(scroller.scrollLeft - position) > 2) position = scroller.scrollLeft;
@@ -166,18 +184,36 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      clearTimeout(resumeTimer);
-      scroller.removeEventListener("touchstart", onTouchStart);
-      scroller.removeEventListener("touchend", onTouchEnd);
-      scroller.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [testimonials.length]);
+
+  // Phones: which review the row is on, for the page marks under it.
+  const [activeCard, setActiveCard] = useState(0);
+  const cardAt = (index: number) => scrollerRef.current?.children[index] as HTMLElement | undefined;
+  const handleScroll = () => {
+    const scroller = scrollerRef.current;
+    const first = cardAt(0);
+    const second = cardAt(1);
+    if (!scroller || !first || !second || !window.matchMedia("(max-width: 767px)").matches) return;
+    const step = second.offsetLeft - first.offsetLeft;
+    // At the end of the row the last card can't reach the left edge: count it as reached.
+    const atEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+    const index = atEnd ? testimonials.length - 1 : Math.round(scroller.scrollLeft / step);
+    setActiveCard(Math.min(testimonials.length - 1, Math.max(0, index)));
+  };
+  const goToCard = (index: number) => {
+    const scroller = scrollerRef.current;
+    const card = cardAt(index);
+    const first = cardAt(0);
+    if (!scroller || !card || !first) return;
+    scroller.scrollTo({ left: card.offsetLeft - first.offsetLeft, behavior: "smooth" });
+  };
 
   return (
     // Phones: transparent, so the page's own band shows (white on the home page, light blue on 關於我們).
     <section className="relative z-10 flex flex-col gap-8 bg-white py-12 max-md:gap-4 max-md:bg-transparent max-md:py-8 lg:py-24">
       <div className="flex flex-col gap-2 px-4 max-md:gap-1 max-md:px-5 md:px-8 lg:px-[120px]">
-        <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0] max-md:text-[11px] max-md:font-semibold max-md:tracking-[0.16em]">
+        <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0] max-md:text-xs max-md:font-semibold max-md:tracking-[0.16em]">
           Client Testimonials
         </span>
         <h2 className="font-serif text-3xl font-bold text-[#121926] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
@@ -189,20 +225,45 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
         // Full width so cards scroll out at the window's left edge. Cards keep their own height
         // (items-start); an opened card spills into the 300px bottom padding, which the matching negative
         // margin keeps out of the layout (clicks pass through it to the footer).
-        // Phones: no hover-open, so no spill room; cards share one height and the row can be swiped.
-        <div
-          ref={scrollerRef}
-          className="pointer-events-none -mb-[300px] -mt-8 flex items-start gap-8 overflow-x-hidden pb-[300px] pt-8 pl-4 [scrollbar-width:none] max-md:pointer-events-auto max-md:m-0 max-md:items-stretch max-md:gap-3 max-md:overflow-x-auto max-md:py-0 max-md:pl-5 md:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
-        >
-          {loop.map((testimonial, i) => (
-            <TestimonialCard
-              key={`${testimonial.id}-${i}`}
-              testimonial={testimonial}
-              onHoverChange={(hovered) => {
-                pausedRef.current = hovered;
-              }}
-            />
-          ))}
+        // Phones: no hover-open, so no spill room; cards share one height and the row is swiped by hand,
+        // snapping card by card, with page marks below.
+        <div className="flex flex-col max-md:gap-1">
+          <div
+            ref={scrollerRef}
+            onScroll={handleScroll}
+            className="pointer-events-none -mb-[300px] -mt-8 flex items-start gap-8 overflow-x-hidden pb-[300px] pt-8 pl-4 [scrollbar-width:none] max-md:pointer-events-auto max-md:m-0 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:items-stretch max-md:gap-3 max-md:overflow-x-auto max-md:py-0 max-md:pl-5 max-md:pr-5 md:pl-8 lg:pl-[120px] [&::-webkit-scrollbar]:hidden"
+          >
+            {loop.map((testimonial, i) => (
+              <TestimonialCard
+                key={`${testimonial.id}-${i}`}
+                testimonial={testimonial}
+                isLoopCopy={i >= testimonials.length}
+                onHoverChange={(hovered) => {
+                  pausedRef.current = hovered;
+                }}
+              />
+            ))}
+          </div>
+          {testimonials.length > 1 && (
+            <div className="flex justify-center md:hidden">
+              {testimonials.map((testimonial, i) => (
+                <button
+                  key={testimonial.id}
+                  type="button"
+                  aria-label={`第 ${i + 1} 則好評，共 ${testimonials.length} 則`}
+                  aria-current={i === activeCard || undefined}
+                  onClick={() => goToCard(i)}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center"
+                >
+                  <span
+                    className={`h-[3px] rounded-full transition-all ${
+                      i === activeCard ? "w-[22px] bg-[#0053E0]" : "w-2.5 bg-[#C9D2DF]"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <p className="px-4 text-sm text-[#B45309] max-md:px-5 md:px-8 lg:px-[120px]">尚無客戶好評資料</p>

@@ -1,8 +1,7 @@
 import type { PurchaseFlowPage } from "@/lib/api/types/cms";
 import { isBlankHtml } from "@/lib/html";
-import { BODY_HTML_CLASS, REMINDER_HTML_CLASS } from "./contentHtml";
+import { BODY_HTML_CLASS, PHONE_LINK_CLASS, REMINDER_HTML_CLASS, formatContentHtml } from "./contentHtml";
 import CopyAccountButton from "./CopyAccountButton";
-import { colorListMarkers } from "@/lib/listMarkerColor";
 import { CONTENT_CARD_CLASS, PAGE_INTRO_CLASS, PAGE_TITLE_CLASS, SECTION_TITLE_CLASS } from "./styles";
 
 export default function BookingProcessContent({ page }: { page: PurchaseFlowPage }) {
@@ -35,13 +34,13 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
                     {!isLast && <span className="mt-1.5 w-0.5 flex-1 bg-[#D6E2F7]" />}
                   </div>
                   <div className={`flex min-w-0 flex-1 flex-col gap-1.5 md:contents ${isLast ? "" : "max-md:pb-6"}`}>
-                    <span className="text-[11px] font-semibold tracking-[0.12em] text-[#0053E0] md:hidden">
+                    <span className="text-xs font-semibold tracking-[0.12em] text-[#0053E0] md:hidden">
                       STEP {index + 1}
                     </span>
                     <h3 className={SECTION_TITLE_CLASS}>{step.title}</h3>
                     <div
                       className={BODY_HTML_CLASS}
-                      dangerouslySetInnerHTML={{ __html: colorListMarkers(step.body_html) }}
+                      dangerouslySetInnerHTML={{ __html: formatContentHtml(step.body_html) }}
                     />
                   </div>
                 </li>
@@ -52,8 +51,11 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
 
         {payment.visible && (
           // Anchor for the footer's 匯款資訊 link (/pages/payment-info); scroll-mt clears the sticky header.
+          // data-floating-avoid: the phone's floating LINE button steps aside while this card (with 複製帳號 on
+          // its right edge) passes the bottom of the screen.
           <div
             id="payment-info"
+            data-floating-avoid
             className="flex scroll-mt-28 flex-col gap-4 rounded-[20px] bg-[#EDF5FF]/60 px-5 py-5 md:px-6 max-md:scroll-mt-[calc(var(--header-height)+65px)] max-md:gap-3 max-md:rounded-[14px] max-md:bg-[#F3F6FB] max-md:p-4"
           >
             <h3 className="text-2xl font-medium text-[#090909] max-md:text-[17px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#0B1E3F]">
@@ -80,8 +82,8 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
             </div>
             {!isBlankHtml(payment.note_html) && (
               <div
-                className="flex flex-col gap-1 text-[13px] leading-[1.65] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline max-md:text-xs max-md:leading-[1.7] max-md:text-[#5B6577]"
-                dangerouslySetInnerHTML={{ __html: colorListMarkers(payment.note_html) }}
+                className={`flex flex-col gap-1 text-[13px] leading-[1.65] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline max-md:text-sm max-md:leading-[1.7] max-md:text-[#5B6577] ${PHONE_LINK_CLASS}`}
+                dangerouslySetInnerHTML={{ __html: formatContentHtml(payment.note_html) }}
               />
             )}
           </div>
@@ -114,7 +116,7 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
             </div>
             <div
               className={REMINDER_HTML_CLASS}
-              dangerouslySetInnerHTML={{ __html: colorListMarkers(page.reminder_html) }}
+              dangerouslySetInnerHTML={{ __html: formatContentHtml(page.reminder_html) }}
             />
           </div>
         )}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePublicJourneyAlbum } from "@/lib/api/hooks/useJourneys";
+import { useBackToClose } from "@/components/ui/useBackToClose";
 import { useModalFocus } from "@/components/ui/useModalFocus";
 import { toAlbumPhotos, type JourneyAlbumPhoto, type JourneyStory } from "./data";
 
@@ -92,29 +93,48 @@ export default function JourneyAlbumOverlay({
   story: JourneyStory | null;
   onClose: () => void;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  /** The photo the visitor moved to; null = still on the one the album opened at. */
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const { data: albumData } = usePublicJourneyAlbum(story?.id ?? null);
   const photos = toAlbumPhotos(albumData);
   // Until the album loads (or when it is empty) the cover stands in as the only photo.
   const coverPhoto: JourneyAlbumPhoto[] = story?.cover
     ? [{ ...story.cover, key: "cover", caption: "", thumbUrl: story.cover.imageUrl }]
     : [];
-  const album = photos.length > 0 ? photos : coverPhoto;
   const isOpen = story !== null;
 
-  // Start from the first photo whenever a different story opens.
+  // Start over whenever a different story opens.
   const [prevStory, setPrevStory] = useState(story);
+  const [opensOnCoverVideo, setOpensOnCoverVideo] = useState(false);
   if (story !== prevStory) {
     setPrevStory(story);
-    if (story) setActiveIndex(0);
+    if (story) {
+      setPickedIndex(null);
+      // Only ever set after a card is tapped (story was null on the server and on hydration).
+      setOpensOnCoverVideo(window.matchMedia("(max-width: 767px)").matches);
+    }
   }
+
+  let album = photos.length > 0 ? photos : coverPhoto;
+  // Phones: the card of a story whose cover is a video says 「影片」, so its album opens on that
+  // video (put first when the album doesn't contain it). Otherwise, and on md+, on the first photo.
+  let startIndex = 0;
+  const cover = story?.cover;
+  if (opensOnCoverVideo && cover?.isVideo && photos.length > 0) {
+    const coverIndex = photos.findIndex(
+      (photo) => photo.isVideo && (photo.mediaId === cover.mediaId || photo.videoUrl === cover.videoUrl),
+    );
+    if (coverIndex >= 0) startIndex = coverIndex;
+    else album = [...coverPhoto, ...photos];
+  }
+  const activeIndex = Math.min(pickedIndex ?? startIndex, Math.max(album.length - 1, 0));
 
   // Same rule as the arrow buttons: nothing to switch to with fewer than two photos.
   const goPrev = () => {
-    if (album.length > 1) setActiveIndex((i) => (i - 1 + album.length) % album.length);
+    if (album.length > 1) setPickedIndex((i) => ((i ?? startIndex) - 1 + album.length) % album.length);
   };
   const goNext = () => {
-    if (album.length > 1) setActiveIndex((i) => (i + 1) % album.length);
+    if (album.length > 1) setPickedIndex((i) => ((i ?? startIndex) + 1) % album.length);
   };
 
   // Touch swipe (phones／tablets): left = next, right = previous; mostly-vertical moves are ignored.
@@ -144,10 +164,14 @@ export default function JourneyAlbumOverlay({
     strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" });
   }, [activeIndex, isOpen]);
 
+  // Phones: the full-screen album reads as a page of its own, so Back closes it (not the whole page).
+  // The X and Esc go through the same history step.
+  const requestClose = useBackToClose(isOpen, onClose);
+
   // Focus moves to the close button, Tab stays inside, Esc closes, and focus returns to the card.
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useModalFocus(dialogRef, isOpen, onClose, closeRef);
+  useModalFocus(dialogRef, isOpen, requestClose, closeRef);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -159,7 +183,7 @@ export default function JourneyAlbumOverlay({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, album.length]);
+  }, [isOpen, album.length, startIndex]);
 
   if (!isOpen || !story) return null;
 
@@ -190,7 +214,7 @@ export default function JourneyAlbumOverlay({
             {title}
           </h2>
           {album.length > 1 && (
-            <span className="text-xs text-[#AEB8C8] md:hidden">
+            <span className="text-[13px] text-[#AEB8C8] md:hidden">
               {activeIndex + 1} / {album.length}
             </span>
           )}
@@ -210,7 +234,7 @@ export default function JourneyAlbumOverlay({
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="關閉"
             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/[0.18] bg-[rgba(137,165,250,0.2)] transition hover:bg-[rgba(137,165,250,0.32)] max-md:border-0 max-md:bg-white/[0.12]"
           >
@@ -307,9 +331,11 @@ export default function JourneyAlbumOverlay({
           )}
         </div>
         {album.length > 1 && (
-          <span className="text-[11px] text-[#ABCCFF] max-md:text-xs max-md:text-[#AEB8C8] md:shrink-0 md:text-right">
-            左右鍵或 Swipe 滑動
-          </span>
+          <>
+            <span className="text-[11px] text-[#ABCCFF] max-md:hidden md:shrink-0 md:text-right">左右鍵或 Swipe 滑動</span>
+            {/* Phones: no arrow keys, and plain words instead of 「Swipe」. */}
+            <span className="text-[13px] text-[#AEB8C8] md:hidden">左右滑動，或點下方小圖切換</span>
+          </>
         )}
       </div>
 
@@ -325,7 +351,7 @@ export default function JourneyAlbumOverlay({
               <button
                 key={photo.key}
                 type="button"
-                onClick={() => setActiveIndex(index)}
+                onClick={() => setPickedIndex(index)}
                 aria-label={`第 ${index + 1} 張`}
                 aria-current={isActive}
                 className={`relative size-[60px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-white/10 ${

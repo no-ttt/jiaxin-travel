@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,7 +8,15 @@ import {
   themeCollectionHref,
 } from "@/components/search/searchUrl";
 import HomeLogoLink from "@/components/HomeLogoLink";
-import { NAV_ITEMS, PhoneIcon, SEARCH_ENTRY_HREF, SITE_MENU_ID, toTelHref } from "@/components/Header";
+import LineIcon from "@/components/ui/LineIcon";
+import {
+  NAV_ITEMS,
+  PhoneIcon,
+  SEARCH_ENTRY_HREF,
+  SITE_MENU_ID,
+  toTelHref,
+  useSearchEntryClick,
+} from "@/components/Header";
 import { useFooter, useNavigation } from "@/lib/api/hooks/useCms";
 import type { Navigation, NavCategoryPublic } from "@/lib/api/types/cms";
 
@@ -381,7 +389,10 @@ const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus
 const ROW_CLASS =
   "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 border-b border-[#EEF1F6] bg-white px-5 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0]";
 
-/** Phones: the list part of the full-screen menu (search entry, categories, 關於我們, contact). */
+/**
+ * Phones: the body of the full-screen menu: a scrolling list (search entry, categories, 關於我們)
+ * over a contact bar (電話, LINE) that stays in view however short the screen is.
+ */
 function MobileMenuBody({
   navigation,
   isOpen,
@@ -394,6 +405,7 @@ function MobileMenuBody({
   const { data: footer } = useFooter();
   const telHref = toTelHref(footer?.phone);
   const lineHref = footer?.line_url ?? undefined;
+  const onSearchEntryClick = useSearchEntryClick();
 
   // Each opening starts with every submenu folded (like the desktop sidebar), so all categories show at once.
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -403,148 +415,205 @@ function MobileMenuBody({
     if (isOpen) setOpenKey(null);
   }
 
+  // ...and at the top of the list, wherever it was scrolled to last time.
+  const listRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (isOpen && listRef.current) listRef.current.scrollTop = 0;
+  }, [isOpen]);
+
+  // Opening or folding a category keeps the tapped row under the finger (a submenu folding above it
+  // would otherwise pull it up, off the screen), then scrolls its opened submenu into view as far as
+  // that goes without pushing the row off the top.
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+  const tapRef = useRef<{ key: string; top: number } | null>(null);
+  const toggleCategory = (key: string) => {
+    const row = rowRefs.current.get(key);
+    tapRef.current = row ? { key, top: row.getBoundingClientRect().top } : null;
+    setOpenKey((current) => (current === key ? null : key));
+  };
+  useLayoutEffect(() => {
+    const tap = tapRef.current;
+    tapRef.current = null;
+    const list = listRef.current;
+    const row = tap && rowRefs.current.get(tap.key);
+    if (!tap || !list || !row) return;
+    list.scrollTop += row.getBoundingClientRect().top - tap.top;
+    const panel = row.nextElementSibling;
+    if (openKey !== tap.key || !panel) return;
+    const listBox = list.getBoundingClientRect();
+    const hiddenBelow = panel.getBoundingClientRect().bottom - listBox.bottom;
+    const roomAbove = row.getBoundingClientRect().top - listBox.top;
+    if (hiddenBelow > 0 && roomAbove > 0) {
+      list.scrollBy({
+        top: Math.min(hiddenBelow, roomAbove),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    }
+  }, [openKey]);
+
+  const hasContact = Boolean(telHref || lineHref);
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:hidden">
-      <div className="px-5 pb-2 pt-4">
-        <Link
-          href={SEARCH_ENTRY_HREF}
-          onClick={onClose}
-          className={`flex h-11 items-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-3 text-sm text-[#5B6577] ${FOCUS_RING}`}
-        >
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" strokeWidth="1.8" strokeLinecap="round" className="shrink-0">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          搜尋目的地或關鍵字
-        </Link>
-      </div>
-
-      <ul className="flex flex-col text-base font-medium text-[#1C2433]">
-        {navigation.categories.map((category) => {
-          const options = category.submenu_enabled ? flyoutOptionsFor(category.key, navigation) : [];
-          const href = category.redirect_url;
-
-          if (options.length > 0) {
-            const isExpanded = openKey === category.key;
-            const panelId = `${SITE_MENU_ID}-${category.key}`;
-            return (
-              <li key={category.key}>
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  aria-controls={panelId}
-                  onClick={() => setOpenKey(isExpanded ? null : category.key)}
-                  className={`${ROW_CLASS} ${isExpanded ? "font-bold text-[#0053E0]" : ""}`}
-                >
-                  {category.display_name}
-                  <Chevron direction={isExpanded ? "up" : "down"} active={isExpanded} />
-                </button>
-                <div
-                  id={panelId}
-                  hidden={!isExpanded}
-                  className="flex flex-col gap-2.5 border-b border-[#EEF1F6] bg-[#F3F6FB] px-5 pb-[18px] pt-3.5"
-                >
-                  {SUBMENU_HEADINGS[category.key] && (
-                    <span className="text-xs font-medium text-[#5B6577]">{SUBMENU_HEADINGS[category.key]}</span>
-                  )}
-                  <ul className="grid grid-cols-2 gap-2 text-sm font-normal">
-                    {options.map((option) => (
-                      <li key={option.label} className="min-w-0">
-                        <Link
-                          href={option.href}
-                          onClick={onClose}
-                          className={`flex min-h-11 items-center rounded-[10px] border border-[#E3E8F0] bg-white px-3 py-2 leading-snug hover:text-[#0053E0] ${FOCUS_RING}`}
-                        >
-                          {option.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {href?.startsWith("/") && (
-                    <Link
-                      href={href}
-                      onClick={onClose}
-                      className={`flex min-h-11 items-center self-start rounded text-sm font-medium text-[#0053E0] ${FOCUS_RING}`}
-                    >
-                      查看全部{category.display_name} →
-                    </Link>
-                  )}
-                </div>
-              </li>
-            );
-          }
-
-          if (href && isExternalHref(href)) {
-            return (
-              <li key={category.key}>
-                <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose} className={ROW_CLASS}>
-                  {category.display_name}
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal text-[#5B6577]">
-                    另開網站
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A94A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                    </svg>
-                  </span>
-                </a>
-              </li>
-            );
-          }
-
-          return (
-            <li key={category.key}>
-              {href?.startsWith("/") ? (
-                <Link href={href} onClick={onClose} className={ROW_CLASS}>
-                  {category.display_name}
-                  <Chevron direction="right" />
-                </Link>
-              ) : (
-                <a href={href || "#"} onClick={onClose} className={ROW_CLASS}>
-                  {category.display_name}
-                  <Chevron direction="right" />
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="flex grow flex-col gap-4 bg-[#F3F6FB] px-5 pb-[calc(28px+env(safe-area-inset-bottom))] pt-3">
-        {NAV_ITEMS.map((item) => (
+    <div className="flex min-h-0 flex-1 flex-col md:hidden">
+      {/* overflow-anchor: none: the rows are kept in place by hand above, not by the browser. */}
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [overflow-anchor:none]">
+        <div className="px-5 pb-2 pt-4">
           <Link
-            key={item.href}
-            href={item.href}
-            onClick={onClose}
-            className={`flex min-h-11 items-center justify-between rounded text-[15px] font-medium text-[#1C2433] ${FOCUS_RING}`}
+            href={SEARCH_ENTRY_HREF}
+            onClick={(event) => {
+              onSearchEntryClick(event);
+              onClose?.();
+            }}
+            className={`flex h-11 items-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-3 text-sm text-[#5B6577] ${FOCUS_RING}`}
           >
-            {item.label}
-            <Chevron direction="right" />
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" strokeWidth="1.8" strokeLinecap="round" className="shrink-0">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            搜尋目的地或關鍵字
           </Link>
-        ))}
-        {(telHref || lineHref) && (
-          <div className="grid grid-cols-2 gap-2.5">
-            {telHref && (
-              <a
-                href={telHref}
-                className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
-              >
-                <PhoneIcon size={16} stroke="#0053E0" className="shrink-0" />
-                {footer?.phone}
-              </a>
-            )}
-            {lineHref && (
-              <a
-                href={lineHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
-              >
-                <span className="text-xs font-extrabold">LINE</span>
-                線上諮詢
-              </a>
-            )}
-          </div>
-        )}
+        </div>
+
+        <ul className="flex flex-col text-base font-medium text-[#1C2433]">
+          {navigation.categories.map((category) => {
+            const options = category.submenu_enabled ? flyoutOptionsFor(category.key, navigation) : [];
+            const href = category.redirect_url;
+
+            if (options.length > 0) {
+              const isExpanded = openKey === category.key;
+              const panelId = `${SITE_MENU_ID}-${category.key}`;
+              return (
+                <li key={category.key}>
+                  <button
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(category.key, el);
+                      else rowRefs.current.delete(category.key);
+                    }}
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    onClick={() => toggleCategory(category.key)}
+                    className={`${ROW_CLASS} ${isExpanded ? "font-bold text-[#0053E0]" : ""}`}
+                  >
+                    {category.display_name}
+                    <Chevron direction={isExpanded ? "up" : "down"} active={isExpanded} />
+                  </button>
+                  <div
+                    id={panelId}
+                    hidden={!isExpanded}
+                    className="flex flex-col gap-2.5 border-b border-[#EEF1F6] bg-[#F3F6FB] px-5 pb-[18px] pt-3.5"
+                  >
+                    {SUBMENU_HEADINGS[category.key] && (
+                      <span className="text-xs font-medium text-[#5B6577]">{SUBMENU_HEADINGS[category.key]}</span>
+                    )}
+                    <ul className="grid grid-cols-2 gap-2 text-sm font-normal">
+                      {options.map((option) => (
+                        <li key={option.label} className="min-w-0">
+                          <Link
+                            href={option.href}
+                            onClick={onClose}
+                            className={`flex min-h-11 items-center rounded-[10px] border border-[#E3E8F0] bg-white px-3 py-2 leading-snug hover:text-[#0053E0] ${FOCUS_RING}`}
+                          >
+                            {option.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {href?.startsWith("/") && (
+                      <Link
+                        href={href}
+                        onClick={onClose}
+                        className={`flex min-h-11 items-center self-start rounded text-sm font-medium text-[#0053E0] ${FOCUS_RING}`}
+                      >
+                        查看全部{category.display_name} →
+                      </Link>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+
+            if (href && isExternalHref(href)) {
+              return (
+                <li key={category.key}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose} className={ROW_CLASS}>
+                    {category.display_name}
+                    <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal text-[#5B6577]">
+                      另開網站
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A94A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+              );
+            }
+
+            return (
+              <li key={category.key}>
+                {href?.startsWith("/") ? (
+                  <Link href={href} onClick={onClose} className={ROW_CLASS}>
+                    {category.display_name}
+                    <Chevron direction="right" />
+                  </Link>
+                ) : (
+                  <a href={href || "#"} onClick={onClose} className={ROW_CLASS}>
+                    {category.display_name}
+                    <Chevron direction="right" />
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div
+          className={`flex grow flex-col gap-4 bg-[#F3F6FB] px-5 pt-3 ${
+            hasContact ? "pb-4" : "pb-[calc(28px+env(safe-area-inset-bottom))]"
+          }`}
+        >
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onClose}
+              className={`flex min-h-11 items-center justify-between rounded text-[15px] font-medium text-[#1C2433] ${FOCUS_RING}`}
+            >
+              {item.label}
+              <Chevron direction="right" />
+            </Link>
+          ))}
+        </div>
       </div>
+      {hasContact && (
+        <div
+          className={`grid shrink-0 gap-2.5 border-t border-[#E6EBF2] bg-white px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 ${
+            telHref && lineHref ? "grid-cols-2" : "grid-cols-1"
+          }`}
+        >
+          {telHref && (
+            <a
+              href={telHref}
+              className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
+            >
+              <PhoneIcon size={16} stroke="#0053E0" className="shrink-0" />
+              {footer?.phone}
+            </a>
+          )}
+          {lineHref && (
+            <a
+              href={lineHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
+            >
+              <LineIcon size={24} className="shrink-0 text-white" />
+              <span className="sr-only">LINE </span>
+              線上諮詢
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }

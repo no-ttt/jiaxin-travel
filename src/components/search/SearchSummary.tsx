@@ -15,6 +15,8 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function SearchSummary({
   destination,
   resultCount,
+  mobileCountStatus,
+  hideToolsOnMobile = false,
   activeFilters,
   onRemoveFilter,
   onClearFilters,
@@ -24,6 +26,13 @@ export default function SearchSummary({
 }: {
   destination: string;
   resultCount: number;
+  /**
+   * Phones: the list is still loading (say 搜尋中… rather than 「共找到 0 個」) or failed (no count).
+   * Desktop／tablet keep showing the count.
+   */
+  mobileCountStatus?: "loading" | "error";
+  /** Phones: hide 排序／篩選 (e.g. nothing found and no 篩選 to loosen). */
+  hideToolsOnMobile?: boolean;
   activeFilters: string[];
   onRemoveFilter: (filter: string) => void;
   /** Phones: 「清除全部」 after the chips (desktop clears from the side panel). */
@@ -41,7 +50,11 @@ export default function SearchSummary({
         <h1 className="text-[28px] font-bold text-[#090909] max-md:font-serif max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F]">
           搜尋結果：{destination}
         </h1>
-        <p className="text-sm text-[#535F71] max-md:text-[13px] max-md:text-[#5B6577]">
+        <p
+          className={`text-sm text-[#535F71] max-md:text-[13px] max-md:text-[#5B6577]${
+            mobileCountStatus ? " max-md:hidden" : ""
+          }`}
+        >
           {/* Phones: with thousands separators, as on the filter sheet's 顯示 N 筆結果 (desktop unchanged). */}
           共找到{" "}
           <span className="max-md:font-semibold max-md:text-[#1C2433]">
@@ -50,6 +63,9 @@ export default function SearchSummary({
           </span>{" "}
           個符合條件的行程
         </p>
+        {mobileCountStatus === "loading" && (
+          <p className="text-[13px] text-[#5B6577] md:hidden">正在搜尋行程…</p>
+        )}
       </div>
 
       <div className="flex flex-col items-end gap-3 max-md:items-stretch">
@@ -83,7 +99,7 @@ export default function SearchSummary({
         )}
 
         {/* Phones: 排序 and 篩選 share a row; from md the wrapper drops out of the layout. */}
-        <div className="flex gap-2.5 md:contents">
+        <div className={`flex gap-2.5 md:contents${hideToolsOnMobile ? " max-md:hidden" : ""}`}>
           <div
             onKeyDown={(event) => {
               if (event.key === "Escape") setSortOpen(false);

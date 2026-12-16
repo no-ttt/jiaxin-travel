@@ -56,9 +56,12 @@ export default function Pagination({
     // Phones: the ::before／::after spacers centre the row but keep 58px on the right clear, so
     // the floating LINE button (54px, 16px from the edge) never covers 下一頁 or a page button.
     // Their negative margins cancel the gap they would add.
+    // Phones drop a single-page row (‹ 1 › with both arrows disabled does nothing); desktop keeps it.
     <nav
       aria-label="分頁"
-      className="flex items-center justify-center gap-2 py-4 max-md:gap-1.5 max-md:py-2 max-md:before:-mr-1.5 max-md:before:flex-1 max-md:before:content-[''] max-md:after:-ml-1.5 max-md:after:min-w-[58px] max-md:after:flex-1 max-md:after:content-['']"
+      className={`flex items-center justify-center gap-2 py-4 max-md:gap-1.5 max-md:py-2 max-md:before:-mr-1.5 max-md:before:flex-1 max-md:before:content-[''] max-md:after:-ml-1.5 max-md:after:min-w-[58px] max-md:after:flex-1 max-md:after:content-['']${
+        pageCount <= 1 ? " max-md:hidden" : ""
+      }`}
     >
       <button
         type="button"
