@@ -228,11 +228,23 @@ export function MobileSectionNav({ ids }: { ids: string[] }) {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll(); // the page may open already scrolled (back navigation, #hash)
-    return () => {
+    const stop = () => {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    // The bar only shows below 768px (md:hidden): track the scroll only while it can be seen.
+    const phone = window.matchMedia("(max-width: 767.98px)");
+    const sync = () => {
+      if (!phone.matches) return stop();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll(); // the page may open already scrolled (back navigation, #hash)
+    };
+    sync();
+    phone.addEventListener("change", sync);
+    return () => {
+      phone.removeEventListener("change", sync);
+      stop();
     };
   }, [idsKey]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import Image from "next/image";
 import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 import Dropdown from "@/components/ui/Dropdown";
@@ -18,17 +18,20 @@ function TextField({
   placeholder,
   value,
   onChange,
+  inputRef,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
     <label className={FIELD_CLASS}>
       <span className={LABEL_CLASS}>{label}</span>
       <div className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] focus-within:border-[#0053E0] max-md:h-11">
         <input
+          ref={inputRef}
           type="text"
           value={value}
           placeholder={placeholder}
@@ -69,14 +72,34 @@ export default function CompactSearchBar({
   applied,
   onChange,
   onSearch,
+  focusDestination = false,
 }: {
   query: SearchQuery;
   /** The search the results are for, summarised on the phone bar (defaults to `query`). */
   applied?: SearchQuery;
   onChange: (query: SearchQuery) => void;
   onSearch: () => void;
+  /** Phones: open the bar with 目的地 focused (the header／menu search links, `?focus=1`). */
+  focusDestination?: boolean;
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(focusDestination);
+  // Arriving at ?focus=1 while already on the page (e.g. the menu's search link) opens it too.
+  const [prevFocusDestination, setPrevFocusDestination] = useState(focusDestination);
+  if (focusDestination !== prevFocusDestination) {
+    setPrevFocusDestination(focusDestination);
+    if (focusDestination) setMobileOpen(true);
+  }
+  const destinationRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!focusDestination) return;
+    // Phones only: the desktop bar is always open and keeps its focus as it was.
+    if (window.matchMedia("(max-width: 767px)").matches) destinationRef.current?.focus();
+    // Drop ?focus=1 once applied, so the next tap on the header／menu search link changes the URL
+    // and opens the bar again (same-URL links do nothing). Next syncs useSearchParams with it.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("focus");
+    window.history.replaceState(null, "", url);
+  }, [focusDestination]);
   const [line1, line2] = summaryLines(applied ?? query);
 
   return (
@@ -109,6 +132,7 @@ export default function CompactSearchBar({
         <TextField
           label="目的地"
           placeholder="輸入國家、地區或城市"
+          inputRef={destinationRef}
           value={query.destination}
           onChange={(destination) => onChange({ ...query, destination })}
         />

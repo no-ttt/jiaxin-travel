@@ -41,11 +41,10 @@ export default function TripDetailView({
     : [];
 
   return (
-    // Phones: keep the page end clear of the fixed bottom bar (72px + home indicator).
+    // Phones: keep the page end clear of the fixed bottom bar. Only its 72px: the footer already pads
+    // the home-indicator inset, which the bar also covers.
     <div
-      className={`flex flex-1 flex-col bg-white ${
-        trip ? "max-md:pb-[calc(72px+env(safe-area-inset-bottom))] print:pb-0" : ""
-      }`}
+      className={`flex flex-1 flex-col bg-white ${trip ? "max-md:pb-[72px] print:pb-0" : ""}`}
     >
       {previewNotice && (
         <div className="bg-[#FFF4E5] px-4 py-2 text-center text-sm font-medium text-[#B45309]">

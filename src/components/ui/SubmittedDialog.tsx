@@ -1,32 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
-/** Design (Figma 2629:3928) 「需求已送出！」 dialog, shown after a form is sent. */
+/**
+ * Design (Figma 2629:3928) 「需求已送出！」 dialog, shown after a form is sent. Focus moves to 確定,
+ * Tab stays inside, Esc closes and focus returns to where it was; the page behind doesn't scroll
+ * (data-scroll-lock, globals.css).
+ */
 export default function SubmittedDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  useModalFocus(panelRef, open, onClose, confirmRef);
 
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4" onClick={onClose}>
+    <div data-scroll-lock className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4" onClick={onClose}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="submitted-dialog-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-[480px] flex-col items-center rounded-[20px] bg-white px-6 pb-10 pt-12 text-center shadow-[0px_12px_36px_4px_rgba(35,70,140,0.18)] sm:px-12"
+        className="relative flex w-full max-w-[480px] flex-col items-center rounded-[20px] bg-white px-6 pb-10 pt-12 text-center outline-none shadow-[0px_12px_36px_4px_rgba(35,70,140,0.18)] sm:px-12"
       >
         <button
           type="button"
@@ -54,6 +53,7 @@ export default function SubmittedDialog({ open, onClose }: { open: boolean; onCl
         </p>
 
         <button
+          ref={confirmRef}
           type="button"
           onClick={onClose}
           className="mt-6 flex h-12 w-40 cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-base font-bold text-white transition hover:bg-[#0044b8]"

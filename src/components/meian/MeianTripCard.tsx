@@ -2,10 +2,7 @@ import { priceAffixes } from "@/lib/currency";
 import type { PublicTripCard } from "@/lib/api/types/trip";
 import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
 
-/** The API also sends how many departures the trip has (not yet in the shared card type). */
-type CardTrip = PublicTripCard & { departure_count?: number | null };
-
-export default function MeianTripCard({ trip }: { trip: CardTrip }) {
+export default function MeianTripCard({ trip }: { trip: PublicTripCard }) {
   const { prefix, suffix } = priceAffixes(trip.currency);
   const image = trip.cover ? (trip.cover.variants.card ?? trip.cover.url) : null;
   const departures = trip.departure_count ?? 0;
@@ -53,9 +50,9 @@ export default function MeianTripCard({ trip }: { trip: CardTrip }) {
         </p>
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] px-6 pb-5 pt-3 max-md:mx-4 max-md:mt-3 max-md:border-[#E3E8F0] max-md:px-0 max-md:pb-4">
-        <DepartureDate date={trip.departure_date} />
+        <DepartureDate date={trip.departure_date} compactOnMobile />
         <div className="flex items-baseline gap-1">
-          <span className="text-[13px] leading-6 text-[#002366] max-md:text-xs max-md:text-[#5B6577]">{prefix} </span>
+          <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
           <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-[22px] max-md:font-bold">
             {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}
           </span>

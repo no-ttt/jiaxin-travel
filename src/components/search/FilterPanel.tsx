@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, type TouchEvent } from "react";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 import { FILTER_SECTIONS } from "./filters";
 
 export const FILTER_PANEL_ID = "search-filter-panel";
@@ -52,51 +53,19 @@ export default function FilterPanel({
   const [dragY, setDragY] = useState(0);
   const close = useEffectEvent(() => onSheetClose?.());
 
+  // Focus moves into the open sheet, Tab stays inside, Esc closes, and focus returns to 篩選 after.
+  // The background scroll is locked by data-scroll-lock (globals.css).
+  useModalFocus(sheetRef, sheetOpen, onSheetClose);
+
   useEffect(() => {
     if (!sheetOpen) return;
-    const sheet = sheetRef.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    sheet?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        close();
-        return;
-      }
-      // Keep Tab inside the sheet while it is open.
-      if (event.key !== "Tab" || !sheet) return;
-      const focusable = Array.from(
-        sheet.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), a[href]"),
-      ).filter((el) => el.getClientRects().length > 0);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     // Turning a phone to a width with the side panel (≥ md) drops the sheet.
     const wide = window.matchMedia("(min-width: 768px)");
     const onWide = () => {
       if (wide.matches) close();
     };
     wide.addEventListener("change", onWide);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
-      wide.removeEventListener("change", onWide);
-      opener?.focus({ preventScroll: true });
-    };
+    return () => wide.removeEventListener("change", onWide);
   }, [sheetOpen]);
 
   // Swipe down on the handle／header to close.
@@ -126,6 +95,7 @@ export default function FilterPanel({
           className="fixed inset-0 z-[60] bg-[rgba(6,18,42,0.56)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none md:hidden"
         />
       )}
+      {/* Phones: the open sheet spans the screen; its side padding keeps clear of a landscape notch. */}
       <div
         ref={sheetRef}
         id={FILTER_PANEL_ID}
@@ -133,6 +103,7 @@ export default function FilterPanel({
         aria-modal={sheetOpen ? true : undefined}
         aria-labelledby={sheetOpen ? TITLE_ID : undefined}
         tabIndex={sheetOpen ? -1 : undefined}
+        data-scroll-lock={sheetOpen || undefined}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -140,7 +111,7 @@ export default function FilterPanel({
         style={dragY > 0 ? { translate: `0 ${dragY}px`, transition: "none" } : undefined}
         className={`flex w-full shrink-0 flex-col lg:w-[252px] gap-[22px] rounded-2xl border border-[#E0E3E8] bg-white px-[22px] pb-5 pt-[22px] shadow-[0px_8px_24px_0px_rgba(5,20,41,0.04)] ${
           sheetOpen
-            ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[60] max-md:max-h-[85dvh] max-md:gap-0 max-md:rounded-b-none max-md:rounded-t-[20px] max-md:border-0 max-md:p-0 max-md:shadow-[0_-8px_30px_rgba(6,18,42,0.2)] max-md:outline-none max-md:transition-[translate] max-md:duration-200 max-md:starting:translate-y-full motion-reduce:transition-none"
+            ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[60] max-md:max-h-[85dvh] max-md:gap-0 max-md:rounded-b-none max-md:rounded-t-[20px] max-md:border-0 max-md:py-0 max-md:pl-[env(safe-area-inset-left)] max-md:pr-[env(safe-area-inset-right)] max-md:shadow-[0_-8px_30px_rgba(6,18,42,0.2)] max-md:outline-none max-md:transition-[translate] max-md:duration-200 max-md:starting:translate-y-full motion-reduce:transition-none"
             : "max-md:hidden"
         }`}
       >

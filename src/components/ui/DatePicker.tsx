@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 /**
  * Site-wide date picker (Figma「Date Range Picker / 日期區間」): a calendar popover with 清除／確認.
  * `mode="range"` picks a start then an end; `mode="single"` picks one day. The choice is a draft
- * until 確認; clicking outside closes it without applying.
+ * until 確認; clicking outside or Esc closes it without applying.
  *
  * The trigger is the caller's (each page styles its own field); pass its content as `children` and
  * its classes as `triggerClassName`.
  *
  * Phones (< 768px): the calendar opens as a bottom sheet over a dimmed page instead (the `max-md:`
  * classes override the popover position set below), with 44px tap targets.
+ *
+ * The panel (and the phone backdrop) render into <body>, so a parent's stacking context (e.g. a
+ * `relative z-10` search card) can't put later page content on top of them. It is a dialog: focus
+ * moves in on open, Tab stays inside, Esc closes and focus returns to the trigger.
  */
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+/** Keyboard focus ring inside the panel (the base styles drop the browser's outline). */
+const FOCUS_RING = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0]";
 const PANEL_WIDTH = 316;
 const PANEL_GAP = 8;
 const VIEWPORT_MARGIN = 16;
@@ -67,6 +75,10 @@ export default function DatePicker(props: DatePickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const monthButtonRef = useRef<HTMLButtonElement>(null);
+
+  useModalFocus(panelRef, isOpen, () => setIsOpen(false), monthButtonRef);
 
   // The panel is `fixed` so table cells / cards with overflow-hidden don't clip it: line it up with
   // the trigger, keep it on screen, and open upwards when there's no room below.
@@ -102,9 +114,11 @@ export default function DatePicker(props: DatePickerProps) {
   useEffect(() => {
     if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      const target = event.target as Node;
+      // The panel and backdrop are portaled out of the container. A tap on the backdrop closes the
+      // sheet on click instead, so the click can't land on whatever is under it once it's gone.
+      if ([containerRef, panelRef, backdropRef].some((ref) => ref.current?.contains(target))) return;
+      setIsOpen(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -161,148 +175,160 @@ export default function DatePicker(props: DatePickerProps) {
         disabled={disabled}
         onClick={() => (isOpen ? setIsOpen(false) : open())}
         className={`${triggerClassName} focus-visible:border-[#0053E0]`}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         data-open={isOpen || undefined}
       >
         {children}
       </button>
 
-      {isOpen && (
-        <div
-          aria-hidden="true"
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-[69] bg-[rgba(11,30,63,0.45)] md:hidden"
-        />
-      )}
+      {isOpen &&
+        createPortal(
+          <div
+            ref={backdropRef}
+            aria-hidden="true"
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-[69] bg-[rgba(11,30,63,0.45)] md:hidden"
+          />,
+          document.body,
+        )}
 
-      {isOpen && (
-        <div
-          ref={panelRef}
-          style={panelStyle}
-          data-date-picker-panel
-          className="fixed z-50 flex flex-col gap-3 rounded-xl border border-[#E0E3E8] bg-white p-4 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)] max-md:inset-x-0! max-md:top-auto! max-md:bottom-0 max-md:z-[70] max-md:max-h-[calc(100dvh-var(--header-height)-8px)] max-md:w-auto! max-md:overflow-y-auto max-md:rounded-none max-md:rounded-t-2xl max-md:border-0 max-md:px-5 max-md:pb-[calc(16px+env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_24px_rgba(13,20,38,0.16)]"
-        >
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setView((current) => (current === "days" ? "months" : "days"))}
-              className="flex cursor-pointer items-center gap-2 text-base font-bold leading-[1.45] text-[#090909] max-md:min-h-11"
-              aria-label="選擇年月"
-            >
-              {view === "days" ? `${year}年${monthIndex + 1}月` : `${year}年`}
-              <Chevron direction={view === "days" ? "down" : "up"} />
-            </button>
-            <div className="flex items-center gap-1">
-              <NavButton
-                label={view === "days" ? "上個月" : "上一年"}
-                direction="left"
-                onClick={() => setMonth(new Date(year, view === "days" ? monthIndex - 1 : monthIndex - 12, 1))}
-              />
-              <NavButton
-                label={view === "days" ? "下個月" : "下一年"}
-                direction="right"
-                onClick={() => setMonth(new Date(year, view === "days" ? monthIndex + 1 : monthIndex + 12, 1))}
-              />
+      {isOpen &&
+        createPortal(
+          <div
+            ref={panelRef}
+            style={panelStyle}
+            role="dialog"
+            aria-modal="true"
+            aria-label={props.mode === "range" ? "選擇出發日期區間" : "選擇日期"}
+            tabIndex={-1}
+            data-date-picker-panel
+            className="fixed z-40 flex flex-col gap-3 rounded-xl border border-[#E0E3E8] bg-white p-4 shadow-[0px_8px_24px_-4px_rgba(13,20,38,0.12)] outline-none max-md:inset-x-0! max-md:top-auto! max-md:bottom-0 max-md:z-[70] max-md:max-h-[calc(100dvh-var(--header-height)-8px)] max-md:w-auto! max-md:overflow-y-auto max-md:rounded-none max-md:rounded-t-2xl max-md:border-0 max-md:pl-[max(20px,env(safe-area-inset-left))] max-md:pr-[max(20px,env(safe-area-inset-right))] max-md:pb-[calc(16px+env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_24px_rgba(13,20,38,0.16)]"
+          >
+            <div className="flex items-center justify-between">
+              <button
+                ref={monthButtonRef}
+                type="button"
+                onClick={() => setView((current) => (current === "days" ? "months" : "days"))}
+                className={`flex cursor-pointer items-center gap-2 rounded-md text-base font-bold leading-[1.45] text-[#090909] max-md:min-h-11 ${FOCUS_RING}`}
+                aria-label="選擇年月"
+              >
+                {view === "days" ? `${year}年${monthIndex + 1}月` : `${year}年`}
+                <Chevron direction={view === "days" ? "down" : "up"} />
+              </button>
+              <div className="flex items-center gap-1">
+                <NavButton
+                  label={view === "days" ? "上個月" : "上一年"}
+                  direction="left"
+                  onClick={() => setMonth(new Date(year, view === "days" ? monthIndex - 1 : monthIndex - 12, 1))}
+                />
+                <NavButton
+                  label={view === "days" ? "下個月" : "下一年"}
+                  direction="right"
+                  onClick={() => setMonth(new Date(year, view === "days" ? monthIndex + 1 : monthIndex + 12, 1))}
+                />
+              </div>
             </div>
-          </div>
 
-          {view === "months" ? (
-            <div className="grid grid-cols-3 gap-2 py-2">
-              {Array.from({ length: 12 }, (_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setMonth(new Date(year, i, 1));
-                    setView("days");
-                  }}
-                  className={`h-10 cursor-pointer rounded-lg text-sm transition max-md:h-11 ${
-                    i === monthIndex ? "bg-[#0053E0] font-bold text-white" : "text-[#0A0A0C] hover:bg-[#F5F6F8]"
-                  }`}
-                >
-                  {i + 1}月
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col">
-              <div className="grid grid-cols-7 text-center text-[13px] leading-[1.45] text-[#535F71]">
-                {WEEKDAYS.map((weekday) => (
-                  <span key={weekday} className="py-2">
-                    {weekday}
-                  </span>
+            {view === "months" ? (
+              <div className="grid grid-cols-3 gap-2 py-2">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => {
+                      setMonth(new Date(year, i, 1));
+                      setView("days");
+                    }}
+                    className={`h-10 cursor-pointer rounded-lg text-sm transition max-md:h-11 ${FOCUS_RING} ${
+                      i === monthIndex ? "bg-[#0053E0] font-bold text-white" : "text-[#0A0A0C] hover:bg-[#F5F6F8]"
+                    }`}
+                  >
+                    {i + 1}月
+                  </button>
                 ))}
               </div>
-              <div className="grid grid-cols-7" onMouseLeave={() => setHovered("")}>
-                {cells.map(({ iso, day, inMonth }) => {
-                  const isStart = iso === draft.from;
-                  const isEnd = Boolean(rangeEnd) && iso === rangeEnd;
-                  const isSelected = isStart || isEnd;
-                  const hasBand = Boolean(draft.from && rangeEnd && rangeEnd > draft.from);
-                  const isBetween = hasBand && iso > draft.from && iso < rangeEnd;
-                  const isBlocked = isOutOfBounds(iso);
-                  return (
-                    <button
-                      key={iso}
-                      type="button"
-                      disabled={isBlocked}
-                      onClick={() => pick(iso)}
-                      onMouseEnter={() => setHovered(iso)}
-                      className="group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed max-md:h-11"
-                    >
-                      {/* Range band: full width between the ends, half width under each end. */}
-                      {hasBand && (isBetween || isSelected) && (
-                        <span
-                          aria-hidden="true"
-                          className={`absolute inset-y-0.5 bg-[#ECF1FA] ${
-                            isBetween ? "inset-x-0" : isStart ? "left-1/2 right-0" : "left-0 right-1/2"
-                          }`}
-                        />
-                      )}
-                      <span
-                        className={`relative flex h-8 w-8 items-center justify-center rounded-full transition max-md:h-10 max-md:w-10 ${
-                          isSelected
-                            ? "bg-[#0053E0] font-medium text-white"
-                            : isBetween
-                              ? "text-[#0053E0]"
-                              : isBlocked || !inMonth
-                                ? "text-[#B0B5BD]"
-                                : "text-[#0A0A0C] group-hover:bg-[#F5F6F8]"
-                        }`}
+            ) : (
+              <div className="flex flex-col">
+                <div className="grid grid-cols-7 text-center text-[13px] leading-[1.45] text-[#535F71]">
+                  {WEEKDAYS.map((weekday) => (
+                    <span key={weekday} className="py-2">
+                      {weekday}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7" onMouseLeave={() => setHovered("")}>
+                  {cells.map(({ iso, day, inMonth }) => {
+                    const isStart = iso === draft.from;
+                    const isEnd = Boolean(rangeEnd) && iso === rangeEnd;
+                    const isSelected = isStart || isEnd;
+                    const hasBand = Boolean(draft.from && rangeEnd && rangeEnd > draft.from);
+                    const isBetween = hasBand && iso > draft.from && iso < rangeEnd;
+                    const isBlocked = isOutOfBounds(iso);
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        disabled={isBlocked}
+                        onClick={() => pick(iso)}
+                        onMouseEnter={() => setHovered(iso)}
+                        className={`group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed max-md:h-11 ${FOCUS_RING}`}
                       >
-                        {day}
-                      </span>
-                    </button>
-                  );
-                })}
+                        {/* Range band: full width between the ends, half width under each end. */}
+                        {hasBand && (isBetween || isSelected) && (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute inset-y-0.5 bg-[#ECF1FA] ${
+                              isBetween ? "inset-x-0" : isStart ? "left-1/2 right-0" : "left-0 right-1/2"
+                            }`}
+                          />
+                        )}
+                        <span
+                          className={`relative flex h-8 w-8 items-center justify-center rounded-full transition max-md:h-10 max-md:w-10 ${
+                            isSelected
+                              ? "bg-[#0053E0] font-medium text-white"
+                              : isBetween
+                                ? "text-[#0053E0]"
+                                : isBlocked || !inMonth
+                                  ? "text-[#B0B5BD]"
+                                  : "text-[#0A0A0C] group-hover:bg-[#F5F6F8]"
+                          }`}
+                        >
+                          {day}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div className="flex items-center justify-between pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setDraft({ from: "", to: "" });
-                apply({ from: "", to: "" });
-                setIsOpen(false);
-              }}
-              className="cursor-pointer text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:-ml-3 max-md:min-h-11 max-md:px-3"
-            >
-              清除
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                apply(draft);
-                setIsOpen(false);
-              }}
-              className="cursor-pointer text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8] max-md:-mr-3 max-md:min-h-11 max-md:px-3"
-            >
-              確認
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft({ from: "", to: "" });
+                  apply({ from: "", to: "" });
+                  setIsOpen(false);
+                }}
+                className={`cursor-pointer rounded-md text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:-ml-3 max-md:min-h-11 max-md:px-3 ${FOCUS_RING}`}
+              >
+                清除
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  apply(draft);
+                  setIsOpen(false);
+                }}
+                className={`cursor-pointer rounded-md text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8] max-md:-mr-3 max-md:min-h-11 max-md:px-3 ${FOCUS_RING}`}
+              >
+                確認
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -321,7 +347,7 @@ function NavButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8] max-md:h-11 max-md:w-11"
+      className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8] max-md:h-11 max-md:w-11 ${FOCUS_RING}`}
     >
       <Chevron direction={direction} />
     </button>

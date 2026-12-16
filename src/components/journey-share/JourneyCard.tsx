@@ -1,3 +1,4 @@
+import { useId } from "react";
 import Image from "next/image";
 import type { JourneyLayout, JourneyStory } from "./data";
 
@@ -27,12 +28,14 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
   const cover = story.cover;
   const mediaClass =
     "object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]";
+  const quoteId = useId();
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={story.title}
+      aria-label={`開啟 ${story.title} 相簿`}
+      aria-describedby={story.quote ? quoteId : undefined}
       className={`group relative w-full cursor-pointer overflow-hidden rounded-3xl border border-white text-left shadow-[0px_8px_20px_0px_rgba(5,18,36,0.08)] transition-shadow duration-300 hover:shadow-[0px_14px_28px_0px_rgba(5,18,36,0.18)] ${ASPECT_BY_LAYOUT[story.layout]} max-md:flex max-md:aspect-auto max-md:flex-col max-md:rounded-none max-md:border-0 max-md:shadow-none lg:aspect-auto lg:h-full ${
         isHero ? "max-md:gap-2.5" : "max-md:gap-1.5"
       }`}
@@ -65,7 +68,11 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         <div className="absolute inset-0 bg-gradient-to-b from-[rgba(3,8,15,0.05)] via-[rgba(3,8,15,0.08)] via-52% to-[rgba(3,8,15,0.78)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-md:hidden" />
 
         {cover?.isVideo && (
-          <div className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white max-md:left-2.5 max-md:top-2.5 max-md:size-[30px] max-md:border-0 max-md:bg-white/95">
+          <div
+            className={`absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white max-md:left-2.5 max-md:top-2.5 max-md:size-[30px] max-md:border-0 max-md:bg-white/95 ${
+              isHero ? "max-md:hidden" : ""
+            }`}
+          >
             <Image
               src="/images/journey-play-badge.svg"
               alt=""
@@ -74,6 +81,17 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
               className="max-md:size-[14px]"
             />
           </div>
+        )}
+        {/* Phones: the hero card labels its video with a "影片" pill instead of the round badge. */}
+        {isHero && cover?.isVideo && (
+          <span className="absolute left-3 top-3 flex h-[30px] items-center gap-1.5 rounded-full bg-white/[0.94] pl-1 pr-2.5 text-xs font-bold text-[#0B1E3F] md:hidden">
+            <span className="flex size-[22px] items-center justify-center rounded-full bg-[#0053E0]">
+              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="#FFFFFF">
+                <path d="M7 4v16l13-8z" />
+              </svg>
+            </span>
+            影片
+          </span>
         )}
 
         {isHero && (
@@ -111,7 +129,9 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         </>
       )}
       {story.quote && (
+        // Also the button's description (read even where this copy is hidden on md+).
         <span
+          id={quoteId}
           className={`line-clamp-2 text-[13px] leading-[1.6] text-[#4A5568] md:hidden ${isHero ? "-mt-1" : ""}`}
         >
           {story.quote}

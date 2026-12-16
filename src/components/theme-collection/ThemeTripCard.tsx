@@ -2,10 +2,7 @@ import { priceAffixes } from "@/lib/currency";
 import type { PublicTripCard } from "@/lib/api/types/trip";
 import { DARK_CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
 
-/** The API also sends how many departures the trip has (not yet in the shared card type). */
-type CardTrip = PublicTripCard & { departure_count?: number | null };
-
-export default function ThemeTripCard({ trip }: { trip: CardTrip }) {
+export default function ThemeTripCard({ trip }: { trip: PublicTripCard }) {
   const { prefix, suffix } = priceAffixes(trip.currency);
   const image = trip.cover ? (trip.cover.variants.card ?? trip.cover.url) : null;
   const departures = trip.departure_count ?? 0;
@@ -51,7 +48,7 @@ export default function ThemeTripCard({ trip }: { trip: CardTrip }) {
         <div className="flex items-center justify-between gap-3 border-t border-[#292433] pt-3">
           <DepartureDate date={trip.departure_date} dark />
           <div className="flex items-baseline gap-1">
-            <span className="text-[13px] leading-6 text-[#14D7B6] max-md:text-xs">{prefix} </span>
+            <span className="text-[13px] leading-6 text-[#14D7B6] max-md:hidden">{prefix} </span>
             <span className="text-[25px] font-semibold leading-8 text-white max-md:text-[22px] max-md:font-bold">
               {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}
             </span>

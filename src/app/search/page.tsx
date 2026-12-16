@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
@@ -51,8 +51,6 @@ function toTripResult(trip: PublicTripCard): TripResult {
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
     departureDate: trip.departure_date ?? null,
-    badge: trip.badge,
-    imageSummary: trip.image_summary,
   };
 }
 
@@ -107,6 +105,16 @@ function SearchPageContent() {
   // push (not replace): each search / filter / sort / page change is a history entry, so 上一頁 steps back through them.
   const updateUrl = (patch: Partial<SearchUrlState>) => {
     router.push(buildSearchHref({ ...applied, ...patch }), { scroll: false });
+  };
+
+  // A new page starts at the top of the results (scroll-margin clears the sticky header), unless
+  // that is already in view. Filters and sort keep the scroll position.
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const changePage = (next: number) => {
+    updateUrl({ page: next });
+    const results = resultsRef.current;
+    const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
+    if (results && results.getBoundingClientRect().top < headerHeight) results.scrollIntoView({ block: "start" });
   };
 
   const { data: navigation, isLoading: isNavLoading } = useNavigation();
@@ -198,10 +206,14 @@ function SearchPageContent() {
             applied={queryFromUrl(applied)}
             onChange={setQuery}
             onSearch={handleSearch}
+            focusDestination={searchParams.get("focus") === "1"}
           />
         </div>
 
-        <div className="mx-4 flex flex-col gap-8 py-10 md:mx-8 lg:mx-[120px] max-md:gap-4 max-md:pb-8 max-md:pt-5">
+        <div
+          ref={resultsRef}
+          className="mx-4 flex scroll-mt-[var(--header-height)] flex-col gap-8 py-10 md:mx-8 lg:mx-[120px] max-md:gap-4 max-md:pb-8 max-md:pt-5"
+        >
           <SearchSummary
             destination={summaryLabel}
             resultCount={total}
@@ -278,7 +290,7 @@ function SearchPageContent() {
                 </div>
               )}
               {results.length > 0 && (
-                <Pagination page={page} pageCount={pageCount} onPageChange={(next) => updateUrl({ page: next })} />
+                <Pagination page={page} pageCount={pageCount} onPageChange={changePage} />
               )}
             </div>
           </div>

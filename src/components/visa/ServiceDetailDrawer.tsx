@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 import type { ServiceRow } from "./ServiceTable";
 import ServiceDetailPanels, { QuickFact } from "./ServiceDetailPanels";
 
@@ -15,23 +16,16 @@ export default function ServiceDetailDrawer({
   row: ServiceRow | null;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    if (!row) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [row, onClose]);
-
   const isOpen = row !== null;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Focus starts on 關閉, Tab stays inside, Esc closes, and focus goes back to the row that opened it.
+  useModalFocus(panelRef, isOpen, onClose, closeButtonRef);
 
   return (
     <div
+      // Always mounted (for the slide-out), so the scroll lock follows isOpen (globals.css).
+      data-scroll-lock={isOpen || undefined}
       className={`fixed inset-0 z-[60] overflow-hidden ${isOpen ? "" : "pointer-events-none"}`}
       aria-hidden={!isOpen}
     >
@@ -43,16 +37,18 @@ export default function ServiceDetailDrawer({
       />
 
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={row?.item}
-        className={`absolute right-0 top-0 flex h-full w-full max-w-[680px] flex-col overflow-y-auto overscroll-contain bg-white transition-transform duration-300 ${
+        tabIndex={-1}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-[680px] flex-col overflow-y-auto overscroll-contain bg-white outline-none transition-transform duration-300 ${
           isOpen ? "translate-x-0 shadow-[-12px_0px_36px_0px_rgba(5,20,41,0.18)]" : "translate-x-full shadow-none"
         }`}
       >
         {row && (
-          <div className="flex flex-col gap-5 px-6 pb-7 pt-8 md:px-10 md:pt-[100px] max-md:gap-4 max-md:px-5 max-md:pb-[calc(32px+env(safe-area-inset-bottom))] max-md:pt-0">
-            <div className="flex items-start justify-between gap-4 max-md:sticky max-md:top-0 max-md:z-10 max-md:-mx-5 max-md:items-center max-md:gap-3 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-white max-md:px-5 max-md:py-3">
+          <div className="flex flex-col gap-5 px-6 pb-7 pt-8 md:px-10 md:pr-[max(40px,env(safe-area-inset-right))] md:pt-[100px] max-md:gap-4 max-md:px-5 max-md:pb-[calc(32px+env(safe-area-inset-bottom))] max-md:pr-[max(20px,env(safe-area-inset-right))] max-md:pt-0">
+            <div className="flex items-start justify-between gap-4 max-md:sticky max-md:top-0 max-md:z-10 max-md:-mx-5 max-md:-mr-[max(20px,env(safe-area-inset-right))] max-md:items-center max-md:gap-3 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-white max-md:px-5 max-md:py-3 max-md:pr-[max(20px,env(safe-area-inset-right))]">
               <div className="flex max-w-[500px] flex-col gap-1.5 max-md:min-w-0 max-md:gap-0.5">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0053E0] max-md:tracking-[0.16em]">
                   {row.kind === "passport" ? "PASSPORT SERVICE" : "VISA SERVICE"}
@@ -62,6 +58,7 @@ export default function ServiceDetailDrawer({
                 </h2>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="關閉"

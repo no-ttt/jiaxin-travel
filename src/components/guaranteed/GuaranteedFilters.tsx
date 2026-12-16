@@ -19,7 +19,9 @@ const SORT_OPTIONS: SortOption[] = ["依出發日期", "價格由低到高", "�
 
 /**
  * Phone filter field (mobile design): label over the value, with the native select laid invisibly
- * on top so tapping opens the phone's own picker.
+ * on top so tapping opens the phone's own picker. Tight 8px padding so the longest values
+ * (「15 天以上」「價格由低到高」) stay on one line at 360px; narrower screens or larger system text
+ * wrap the value (the field grows) instead of cutting it off.
  */
 function MobileSelect({
   label,
@@ -33,10 +35,10 @@ function MobileSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="relative flex h-[52px] min-w-0 items-center justify-between gap-1 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-2.5 focus-within:border-[#0053E0]">
+    <label className="relative flex min-h-[52px] min-w-0 items-center justify-between gap-0.5 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-2 py-1.5 focus-within:border-[#0053E0]">
       <span className="flex min-w-0 flex-col gap-0.5 leading-[1.4]">
-        <span className="truncate text-[11px] text-[#5B6577]">{label}</span>
-        <span className="truncate text-[13px] font-bold text-[#1C2433]">{value}</span>
+        <span className="text-[11px] text-[#5B6577]">{label}</span>
+        <span className="text-[13px] font-bold text-[#1C2433]">{value}</span>
       </span>
       <svg
         width="14"

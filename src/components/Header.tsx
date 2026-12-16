@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeLogoLink from "@/components/HomeLogoLink";
-import { FloatingLineButton } from "@/components/FloatingActions";
+import { FloatingBackToTop, FloatingLineButton } from "@/components/FloatingActions";
 import { useFooter } from "@/lib/api/hooks/useCms";
 
 export const NAV_ITEMS = [{ label: "關於我們", href: "/about" }];
@@ -12,11 +12,14 @@ export const NAV_ITEMS = [{ label: "關於我們", href: "/about" }];
 /** id of <Sidebar />'s menu, for the toggle buttons' aria-controls. */
 export const SITE_MENU_ID = "site-menu";
 
-/** `tel:` link for the phone number from 網站頁尾設定 (digits and + only). */
 /** Phones: keyboard focus ring for the header's icon buttons (the base styles drop the outline). */
 const MOBILE_FOCUS =
   "max-md:rounded-lg max-md:focus-visible:outline-2 max-md:focus-visible:-outline-offset-2 max-md:focus-visible:outline-[#0053E0]";
 
+/** Search entry (header magnifier, mobile menu): the search page opens its search bar with 目的地 focused. */
+export const SEARCH_ENTRY_HREF = "/search?focus=1";
+
+/** `tel:` link for the phone number from 網站頁尾設定 (digits and + only). */
 export const toTelHref = (phone: string | null | undefined) =>
   phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
 
@@ -124,7 +127,7 @@ export default function Header({
           </a>
           {/* Phones: search and the menu button sit on the right (the LINE link becomes the floating button). */}
           <Link
-            href="/search"
+            href={SEARCH_ENTRY_HREF}
             aria-label="搜尋行程"
             className={`flex h-11 w-11 cursor-pointer items-center justify-center md:hidden ${MOBILE_FOCUS}`}
           >
@@ -149,6 +152,7 @@ export default function Header({
         </div>
       </header>
       <FloatingLineButton href={lineHref} />
+      <FloatingBackToTop />
     </>
   );
 }

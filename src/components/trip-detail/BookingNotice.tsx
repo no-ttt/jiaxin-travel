@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { TripDetail } from "./types";
 import { colorListMarkers } from "@/lib/listMarkerColor";
+import { revealTop } from "./revealTop";
 
 const TABS = ["行前必讀", "護照簽證", "旅遊指南", "出入境須知"] as const;
 type Tab = (typeof TABS)[number];
@@ -49,6 +50,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
 
   // Phones: a long tab is cut off under a fade with 展開完整內容 (design「TripDetail」). The panel is
   // only height-limited below 768px, so on wider screens it never overflows and no button shows.
+  const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
@@ -67,8 +69,19 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
     setOverflowing(false);
   };
 
+  const toggleExpanded = () => {
+    setExpanded(!expanded);
+    // Collapsing a long tab from its end would leave the reader in the footer: back to the section
+    // start once the panel has shrunk (React commits the click's update before the next frame).
+    if (expanded) requestAnimationFrame(() => revealTop(sectionRef.current));
+  };
+
   return (
-    <section id="notice" className={`${SECTION_CLASS} ${hasContent ? "print:break-before-page" : ""}`}>
+    <section
+      ref={sectionRef}
+      id="notice"
+      className={`${SECTION_CLASS} ${hasContent ? "print:break-before-page" : ""}`}
+    >
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
         <div className={TAB_LIST_CLASS}>
@@ -125,7 +138,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
           <button
             type="button"
             aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
+            onClick={toggleExpanded}
             className="flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-[#BCD0F5] bg-white text-sm font-medium text-[#0053E0] md:hidden print:hidden"
           >
             {expanded ? "收合內容" : "展開完整內容"}

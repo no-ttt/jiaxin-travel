@@ -9,30 +9,46 @@ const GAP = 12;
 const SWIPE_THRESHOLD = 40;
 
 /**
+ * True when a row the carousel sits in scrolls sideways itself (the phone 行程特色 cards): a
+ * horizontal swipe then moves that row, not the photos (the arrows still do).
+ */
+function insideSideScroller(element: HTMLElement) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowX } = getComputedStyle(node);
+    if ((overflowX === "auto" || overflowX === "scroll") && node.scrollWidth > node.clientWidth) return true;
+  }
+  return false;
+}
+
+/**
  * Phones (< 768px): one full-width 3:2 slide at a time (swipe or arrows), counter at the bottom
- * right. Tablet / desktop keep the centred 600px slide with its neighbours peeking in.
+ * right; `compact` makes it 5:3 (300×180 in the design's feature cards). Tablet / desktop keep the
+ * centred 600px slide with its neighbours peeking in.
  */
 export default function ImageCarousel({
   images,
   caption,
   captions,
   className = "",
+  compact = false,
 }: {
   images: string[];
   caption: string;
   /** Per-image captions; the active slide's caption replaces `caption` when provided. */
   captions?: string[];
   className?: string;
+  compact?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const activeCaption = captions ? (captions[index] ?? "") : caption;
   const captionClass = "text-[13px] text-[#535F71] max-md:px-3.5 max-md:text-center max-md:text-xs max-md:leading-[1.6]";
+  const mobileAspect = compact ? "max-md:aspect-[5/3]" : "max-md:aspect-[3/2]";
 
   if (images.length === 1) {
     return (
       <div className={`flex flex-col items-center gap-2.5 max-md:items-stretch max-md:gap-2 ${className}`}>
-        <div className="relative h-[400px] w-[600px] max-w-full overflow-hidden rounded-2xl max-md:aspect-[3/2] max-md:h-auto max-md:w-full max-md:rounded-none">
+        <div className={`relative h-[400px] w-[600px] max-w-full overflow-hidden rounded-2xl ${mobileAspect} max-md:h-auto max-md:w-full max-md:rounded-none`}>
           <Image src={images[0]} alt="" fill className="object-cover" />
         </div>
         {activeCaption && <p className={captionClass}>{activeCaption}</p>}
@@ -45,7 +61,7 @@ export default function ImageCarousel({
   const onTouchEnd = (event: React.TouchEvent) => {
     const startX = touchStartX.current;
     touchStartX.current = null;
-    if (startX === null) return;
+    if (startX === null || insideSideScroller(event.currentTarget as HTMLElement)) return;
     const dx = event.changedTouches[0].clientX - startX;
     if (Math.abs(dx) >= SWIPE_THRESHOLD) goTo(dx < 0 ? index + 1 : index - 1);
   };
@@ -53,7 +69,7 @@ export default function ImageCarousel({
   return (
     <div className={`flex flex-col items-center gap-2.5 max-md:items-stretch max-md:gap-2 ${className}`}>
       <div
-        className="relative h-[400px] w-full max-w-[876px] overflow-hidden [contain:size] max-md:aspect-[3/2] max-md:h-auto"
+        className={`relative h-[400px] w-full max-w-[876px] overflow-hidden [contain:size] ${mobileAspect} max-md:h-auto`}
         onTouchStart={(event) => {
           touchStartX.current = event.touches[0].clientX;
         }}

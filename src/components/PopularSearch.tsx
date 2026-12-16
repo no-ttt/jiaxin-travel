@@ -4,8 +4,9 @@ import { buildSearchHref } from "@/components/search/searchUrl";
 
 export default function PopularSearch({ keywords }: { keywords: string[] }) {
   return (
-    // Phones (mobile design): no card or photo, just the heading over wrapping pill links.
-    <div className="flex items-stretch gap-6 overflow-hidden rounded-3xl bg-white pl-8 shadow-[4px_4px_40px_0px_rgba(24,72,150,0.15)] max-md:rounded-none max-md:bg-transparent max-md:px-5 max-md:pb-1 max-md:pt-7 max-md:shadow-none">
+    // Phones (mobile design): no card or photo, just the heading over wrapping pill links, moved up
+    // (order-first in the home page's column) to sit right under the search card.
+    <div className="flex items-stretch gap-6 overflow-hidden rounded-3xl bg-white pl-8 shadow-[4px_4px_40px_0px_rgba(24,72,150,0.15)] max-md:order-first max-md:rounded-none max-md:bg-transparent max-md:px-5 max-md:pb-1 max-md:pt-7 max-md:shadow-none">
       <div className="flex w-full max-w-[652px] flex-col gap-5 py-6 max-md:max-w-none max-md:gap-3 max-md:py-0">
         <div className="flex items-center gap-2 max-md:gap-1.5">
           <Image src="/images/bolt-icon.svg" alt="" width={24} height={24} className="max-md:h-[18px] max-md:w-[18px]" />

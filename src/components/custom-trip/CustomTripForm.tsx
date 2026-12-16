@@ -15,6 +15,13 @@ const BUDGET_OPTIONS = ["3 萬以下", "3–5 萬", "5–8 萬", "8–12 萬", "
 const TIME_SLOTS = ["上午（09:00-12:00）", "下午（13:00-17:00）", "晚上（18:00-20:00）"];
 const COMPANION_NEEDS: CompanionNeed[] = ["嬰幼兒", "銀髮長輩", "行動不便者", "寵物同行"];
 
+/**
+ * Phones: same field look as the inquiry form (ContactForm). Text is 16px: iOS Safari zooms the
+ * page into any focused field with smaller text.
+ */
+const MOBILE_FIELD_CLASS =
+  "max-md:border-[#DCE3EE] max-md:bg-[#FAFBFD] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-[#8A94A6]";
+
 function ClipboardListIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -71,7 +78,11 @@ function CheckboxToggle({ checked, onChange }: { checked: boolean; onChange: () 
       type="button"
       role="checkbox"
       aria-checked={checked}
-      onClick={onChange}
+      // The wrapping label toggles on its own click; stop here so a tap／Space on the box toggles once.
+      onClick={(event) => {
+        event.stopPropagation();
+        onChange();
+      }}
       className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border transition ${
         checked ? "border-[#0053E0] bg-[#0053E0]" : "border-[#E0E3E8] bg-white"
       }`}
@@ -162,7 +173,7 @@ function TextInput({
       maxLength={maxLength}
       placeholder={placeholder}
       required={required}
-      className="h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none"
+      className={`h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
     />
   );
 }
@@ -342,9 +353,14 @@ export default function CustomTripForm({
                   value={departureDate}
                   min={toIsoDate(new Date())}
                   onChange={setDepartureDate}
-                  triggerClassName="flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0]"
+                  // Phones: looks like the text fields beside it (same size and colours).
+                  triggerClassName={`flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0] ${MOBILE_FIELD_CLASS}`}
                 >
-                  <span className={`truncate ${departureDate ? "text-[#090909]" : "text-[#888888]"}`}>
+                  <span
+                    className={`truncate ${
+                      departureDate ? "text-[#090909] max-md:text-[#1C2433]" : "text-[#888888] max-md:text-[#8A94A6]"
+                    }`}
+                  >
                     {departureDate ? formatIsoDate(departureDate) : "選擇出發日期"}
                   </span>
                 </DatePicker>
@@ -420,7 +436,7 @@ export default function CustomTripForm({
                 maxLength={300}
                 placeholder="其他需求說明，如：素食、五星住宿、避免紅眼班機（300 字以內）"
                 rows={5}
-                className="w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none"
+                className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6]`}
               />
             </Field>
           </div>

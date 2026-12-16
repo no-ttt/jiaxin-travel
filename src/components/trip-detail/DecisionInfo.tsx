@@ -38,7 +38,17 @@ function MobileCover({ trip }: { trip: TripDetail }) {
   return (
     <>
       <div className="relative h-[260px] w-full md:hidden">
-        <Image src={trip.heroImage} alt={trip.title} fill sizes="100vw" className="object-cover" />
+        {/* The phone page's LCP image: fetch it first. Same file as the desktop card's photo, so wider
+            screens don't download anything extra. */}
+        <Image
+          src={trip.heroImage}
+          alt={trip.title}
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="object-cover"
+        />
         <span className="absolute left-4 top-4 flex h-[26px] items-center rounded-full bg-[rgba(6,18,42,0.62)] px-2.5 text-xs font-medium text-white">
           {trip.departureCity}出發：{trip.durationDays}天
         </span>

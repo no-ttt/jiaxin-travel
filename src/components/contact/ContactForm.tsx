@@ -128,7 +128,15 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
       {trip && (
         <div className="flex flex-col items-stretch gap-4 rounded-xl bg-white p-4 shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] md:flex-row md:items-center max-md:gap-3 max-md:rounded-[14px] max-md:shadow-[0_12px_32px_rgba(20,41,71,0.10)]">
           <div className="relative h-[120px] w-full shrink-0 overflow-hidden rounded-[10px] md:h-[120px] md:w-[170px]">
-            <Image src={trip.heroImage} alt={trip.title} fill className="object-cover" />
+            {/* First-screen image (the page's LCP): fetch it right away. */}
+            <Image
+              src={trip.heroImage}
+              alt={trip.title}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
           </div>
           <div className="flex flex-1 flex-col gap-1">
             <span className="text-xs font-medium text-[#535F71]">您諮詢的行程</span>
@@ -139,9 +147,12 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
               <span>{trip.startDate}出發</span>
               <span className="text-[#E0E3E8]">｜</span>
               <span>團號 {trip.groupCode}</span>
-              <span className="text-[#E0E3E8]">｜</span>
-              <span className="text-[15px] font-bold text-[#0053E0]">
-                {priceAffixes(trip.currency).prefix} {trip.price} {priceAffixes(trip.currency).suffix}
+              {/* Phones: the price gets its own line, so no separator is left dangling at a line end. */}
+              <span className="text-[#E0E3E8] max-md:hidden">｜</span>
+              <span className="text-[15px] font-bold text-[#0053E0] max-md:basis-full">
+                {/* Phones: no TWD before the price, as on the trip page's bar and the cards. */}
+                <span className="max-md:hidden">{priceAffixes(trip.currency).prefix} </span>
+                {trip.price} {priceAffixes(trip.currency).suffix}
               </span>
             </div>
           </div>

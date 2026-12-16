@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFooter } from "@/lib/api/hooks/useCms";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 /**
  * 個人資料蒐集與使用說明（個資法第 8 條告知事項）。
@@ -62,26 +63,24 @@ function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () =>
     return () => window.removeEventListener("resize", checkReadToEnd);
   }, [checkReadToEnd]);
 
-  useEffect(() => {
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [onClose]);
+  // Focus moves into the notice, Tab stays inside, Esc closes, and focus returns to what opened it.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef, true, onClose);
 
+  // data-scroll-lock: the page behind doesn't scroll while the notice is open (globals.css).
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(5,20,41,0.45)] px-4 py-6" onClick={onClose}>
+    <div
+      data-scroll-lock
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(5,20,41,0.45)] px-4 py-6"
+      onClick={onClose}
+    >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="privacy-notice-title"
-        className="flex max-h-full w-full max-w-[640px] flex-col overflow-hidden rounded-[20px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.18)]"
+        tabIndex={-1}
+        className="flex max-h-full outline-none w-full max-w-[640px] flex-col overflow-hidden rounded-[20px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.18)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="border-b border-[#E0E3E8] px-6 py-4 sm:px-8">
@@ -137,7 +136,9 @@ export default function PrivacyConsentCheckbox({ checked, onChange }: PrivacyCon
   }, [onChange]);
 
   return (
-    <label className="flex cursor-pointer items-center gap-2.5">
+    // Phones: the row is at least 44px tall; the notice link's padding makes it a 44px+ tap target
+    // while the negative margin keeps the text lines where they were.
+    <label className="flex cursor-pointer items-center gap-2.5 max-md:min-h-11">
       <input
         type="checkbox"
         checked={checked}
@@ -159,7 +160,7 @@ export default function PrivacyConsentCheckbox({ checked, onChange }: PrivacyCon
             event.preventDefault();
             setOpen(true);
           }}
-          className="cursor-pointer text-[#0053E0] underline underline-offset-2 hover:text-[#0047c2]"
+          className="cursor-pointer text-[#0053E0] underline underline-offset-2 hover:text-[#0047c2] max-md:-my-3 max-md:py-3"
         >
           個人資料蒐集與使用說明
         </button>

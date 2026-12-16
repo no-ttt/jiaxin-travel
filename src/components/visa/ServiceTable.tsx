@@ -52,7 +52,7 @@ export default function ServiceTable({ columns, rows, mobileLayout = "cards" }: 
                   {/* inline-block parts: a narrow screen wraps between them, not mid-word. */}
                   <span className="text-xs leading-[1.5] text-[#5B6577]">
                     <span className="inline-block">效期 {row.validity}・</span>
-                    <span className="inline-block">辦理天數 {row.duration}・</span>
+                    <span className="inline-block">天數 {row.duration}・</span>
                     <span className="inline-block font-medium text-[#0053E0]">{row.fee}</span>
                   </span>
                 </span>
@@ -110,11 +110,12 @@ function ServiceCard({ row }: { row: ServiceRow }) {
 
   const toggle = () => {
     setIsExpanded((open) => !open);
-    // Folding a long card from its bottom button: bring the card's top back into view.
+    // Folding a long card from its bottom button: bring the card's top back into view if it is
+    // above or under the sticky header (scroll-margin-top = header height + 12px).
     const card = cardRef.current;
-    if (isExpanded && card && card.getBoundingClientRect().top < 0) {
-      card.scrollIntoView({ block: "start", behavior: "instant" });
-    }
+    if (!isExpanded || !card) return;
+    const offset = parseFloat(getComputedStyle(card).scrollMarginTop) || 0;
+    if (card.getBoundingClientRect().top < offset) card.scrollIntoView({ block: "start", behavior: "instant" });
   };
 
   return (
@@ -131,9 +132,9 @@ function ServiceCard({ row }: { row: ServiceRow }) {
           </span>
           <h3 className="-mt-1.5 font-serif text-lg font-bold leading-[1.4] text-[#0B1E3F]">{row.item}</h3>
           <div className="grid grid-cols-3 gap-2">
-            <QuickFact label="辦理天數" value={row.duration} />
-            <QuickFact label="代辦費用" value={row.fee} isAccent />
-            <QuickFact label="證件效期" value={row.validity} />
+            <QuickFact label="辦理天數" value={row.duration} compact />
+            <QuickFact label="代辦費用" value={row.fee} isAccent compact />
+            <QuickFact label="證件效期" value={row.validity} compact />
           </div>
         </div>
       ) : (

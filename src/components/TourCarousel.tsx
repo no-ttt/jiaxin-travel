@@ -95,7 +95,7 @@ function TourCard({ tour, width, mobileLayout }: { tour: Tour; width: string; mo
             src={tour.image}
             alt={tour.title}
             fill
-            sizes={`(min-width: 1024px) 33vw, (min-width: 640px) 50vw, ${m.sizes}`}
+            sizes={`(max-width: 767px) ${m.sizes}, (min-width: 1024px) 33vw, 50vw`}
             className="object-cover"
           />
         ) : (

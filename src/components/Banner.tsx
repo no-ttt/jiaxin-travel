@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -112,11 +112,16 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
 
   useEffect(() => {
     if (slides.length === 0) return;
-    const timer = setInterval(goToNext, AUTOPLAY_INTERVAL);
+    // 「減少動態效果」: no autoplay; the arrows, dots and swipe still change slides.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = setInterval(() => {
+      if (!reducedMotion.matches) goToNext();
+    }, AUTOPLAY_INTERVAL);
     return () => clearInterval(timer);
   }, [goToNext, activeIndex, slides.length]);
 
   // Touch swipe (phones hide the arrows); a mostly vertical drag is left to page scrolling.
+  // The hero takes `touch-action: pan-y pinch-zoom`, so a sideways swipe isn't the browser's back gesture.
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
@@ -139,7 +144,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative h-[520px] w-full overflow-hidden max-md:h-[420px] md:h-[560px] lg:h-[640px]"
+        className="relative h-[520px] w-full overflow-hidden max-md:h-[420px] max-md:touch-pan-y max-md:touch-pinch-zoom md:h-[560px] lg:h-[640px]"
       >
         {slides.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#E0E3E8] text-sm text-[#94969C]">
@@ -219,25 +224,35 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
               </svg>
             </button>
 
-            {/* Phones: thin bars at the bottom left (design); a taller invisible hit area keeps them tappable. */}
-            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2 max-md:bottom-[54px] max-md:left-5 max-md:translate-x-0 max-md:gap-1.5">
+            {/* Phones: thin bars at the bottom left (design: left 20, bottom 54). Each button is a
+                transparent 44×44 tap area ending just above the search card (which overlaps the
+                hero's last 40px), its bar 14px up from the button's bottom edge. */}
+            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2 max-md:bottom-10 max-md:left-5 max-md:translate-x-0 max-md:gap-0">
               {slides.map((slide, index) => (
                 <button
                   key={slide.id}
                   type="button"
                   aria-label={`前往第 ${index + 1} 張輪播圖`}
                   onClick={() => setActiveIndex(index)}
-                  className={`h-2 cursor-pointer rounded-full transition-all max-md:relative max-md:h-[3px] max-md:after:absolute max-md:after:-inset-x-[3px] max-md:after:-inset-y-5 max-md:after:content-[''] ${
-                    index === activeIndex ? "w-6 bg-white max-md:w-[22px]" : "w-2 bg-white/50 max-md:w-2.5"
+                  className={`h-2 cursor-pointer rounded-full transition-all max-md:flex max-md:h-11 max-md:w-11 max-md:items-end max-md:rounded-none max-md:bg-transparent max-md:pb-3.5 ${
+                    index === activeIndex ? "w-6 bg-white" : "w-2 bg-white/50"
                   }`}
-                />
+                >
+                  <span
+                    className={`h-[3px] rounded-full transition-all md:hidden ${
+                      index === activeIndex ? "w-[22px] bg-white" : "w-2.5 bg-white/50"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>
         )}
       </div>
 
-      <div className="relative z-10 mx-4 -mt-8 rounded-3xl bg-white shadow-[0px_12px_40px_-12px_rgba(24,72,150,0.1)] max-md:-mt-10 max-md:flex max-md:flex-col max-md:gap-3 max-md:rounded-2xl max-md:p-4 max-md:shadow-[0_10px_30px_rgba(15,40,90,0.14)] md:mx-8 md:-mt-14 lg:mx-[120px] lg:-mt-14">
+      {/* Phones: z-20 keeps the card's popups (天數 list, date sheet) above the video section's z-10
+          「查看行程」 links below it; still under the header (z-50). */}
+      <div className="relative z-10 mx-4 -mt-8 rounded-3xl bg-white shadow-[0px_12px_40px_-12px_rgba(24,72,150,0.1)] max-md:z-20 max-md:-mt-10 max-md:flex max-md:flex-col max-md:gap-3 max-md:rounded-2xl max-md:p-4 max-md:shadow-[0_10px_30px_rgba(15,40,90,0.14)] md:mx-8 md:-mt-14 lg:mx-[120px] lg:-mt-14">
         {/* Tabs share the row evenly (all 6 in one row from md); phones get a row of pills that
             scrolls sideways (the py／-my leaves room for the pills' taller tap area). */}
         <div className="grid grid-cols-3 overflow-hidden rounded-t-3xl border-b border-slate-200 bg-slate-50 max-md:-my-[5px] max-md:flex max-md:gap-1.5 max-md:overflow-x-auto max-md:rounded-none max-md:border-b-0 max-md:bg-transparent max-md:py-[5px] max-md:[scrollbar-width:none] md:grid-cols-6 max-md:[&::-webkit-scrollbar]:hidden">
@@ -484,10 +499,14 @@ function SearchField({
   value?: string;
   onChange?: (value: string) => void;
 }) {
+  const id = useId();
   return (
     <div className={SEARCH_ROW_CLASS}>
-      <span className={SEARCH_LABEL_CLASS}>{label}</span>
+      <label htmlFor={id} className={SEARCH_LABEL_CLASS}>
+        {label}
+      </label>
       <input
+        id={id}
         type="text"
         placeholder={placeholder}
         disabled={disabled}

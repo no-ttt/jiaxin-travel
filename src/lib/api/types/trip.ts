@@ -272,6 +272,8 @@ export type PublicTripCard = {
   external_url: string | null;
   /** Next departure (YYYY-MM-DD); shown on cards as 「出發」. */
   departure_date?: string | null;
+  /** How many departures the trip has; phone collection cards show 「N 個出發日」. */
+  departure_count?: number | null;
 };
 
 export type PublicTripSearchParams = Partial<{

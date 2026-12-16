@@ -145,9 +145,12 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     const speed = 0.5;
     // Tracked here because the browser may round scrollLeft, swallowing sub-pixel steps.
     let position = scroller.scrollLeft;
+    // Phones with 「減少動態效果」: no auto-scroll; the row is swiped by hand instead. Wider screens keep
+    // auto-scrolling as before: their row takes no pointer input, so it is the only way to see every card.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce) and (max-width: 767px)");
 
     const step = () => {
-      if (!pausedRef.current && !touching) {
+      if (!pausedRef.current && !touching && !reducedMotion.matches) {
         const width = setWidth();
         // Someone else moved the row (a swipe): carry on from there.
         if (Math.abs(scroller.scrollLeft - position) > 2) position = scroller.scrollLeft;

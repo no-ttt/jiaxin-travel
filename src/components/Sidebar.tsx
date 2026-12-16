@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,7 +8,7 @@ import {
   themeCollectionHref,
 } from "@/components/search/searchUrl";
 import HomeLogoLink from "@/components/HomeLogoLink";
-import { NAV_ITEMS, PhoneIcon, SITE_MENU_ID, toTelHref } from "@/components/Header";
+import { NAV_ITEMS, PhoneIcon, SEARCH_ENTRY_HREF, SITE_MENU_ID, toTelHref } from "@/components/Header";
 import { useFooter, useNavigation } from "@/lib/api/hooks/useCms";
 import type { Navigation, NavCategoryPublic } from "@/lib/api/types/cms";
 
@@ -122,35 +122,36 @@ export default function Sidebar({
   };
 
   // Esc closes the menu; the full-screen phone menu also keeps Tab inside itself.
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      closeAndRefocus();
+      return;
+    }
+    const nav = navRef.current;
+    const closeButton = closeButtonRef.current;
+    if (event.key !== "Tab" || !nav || !closeButton || !isShown(closeButton)) return;
+    const focusables = Array.from(
+      nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+    ).filter(isShown);
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!nav.contains(document.activeElement)) {
+      event.preventDefault();
+      first?.focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  });
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closeAndRefocus();
-        return;
-      }
-      const nav = navRef.current;
-      const closeButton = closeButtonRef.current;
-      if (event.key !== "Tab" || !nav || !closeButton || !isShown(closeButton)) return;
-      const focusables = Array.from(
-        nav.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
-      ).filter(isShown);
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (!nav.contains(document.activeElement)) {
-        event.preventDefault();
-        first?.focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  });
+    const onKeyDown = (event: KeyboardEvent) => handleKeyDown(event);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   // Phones: opening moves focus into the full-screen menu (the close button only shows there).
   useEffect(() => {
@@ -185,7 +186,8 @@ export default function Sidebar({
 
   // Spans from under the header to the bottom of the viewport on every screen size.
   // Phones: covers the whole screen (header included) and slides in from the right.
-  const navClassName = `print:hidden fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] max-md:top-0 max-md:z-[60] max-md:flex max-md:w-full max-md:max-w-none max-md:flex-col max-md:border-0 max-md:shadow-none max-md:motion-reduce:transition-none ${
+  // The safe-area padding keeps the content clear of the notch in landscape (env() is 0 elsewhere).
+  const navClassName = `print:hidden fixed bottom-0 left-0 top-[var(--header-height)] z-40 w-[85vw] pl-[env(safe-area-inset-left)] max-md:pr-[env(safe-area-inset-right)] max-w-[280px] border border-l-0 border-slate-200 bg-white shadow-[0px_2px_10px_0px_rgba(0,0,0,0.04),0px_10px_24px_-10px_rgba(0,0,0,0.03)] transition-transform duration-300 md:w-[280px] max-md:top-0 max-md:z-[60] max-md:flex max-md:w-full max-md:max-w-none max-md:flex-col max-md:border-0 max-md:shadow-none max-md:motion-reduce:transition-none ${
     // visibility only waits for the slide when closing, so the menu is focusable as soon as it opens.
     isOpen
       ? "translate-x-0 max-md:transition-[translate]"
@@ -224,6 +226,8 @@ export default function Sidebar({
     ref: navRef,
     "aria-label": "主選單",
     "aria-hidden": !isOpen,
+    // Closed (slid off screen): nothing inside can take focus, on every screen size.
+    inert: !isOpen,
     "data-open": isOpen || undefined,
     className: navClassName,
   };
@@ -406,7 +410,7 @@ function MobileMenuBody({
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:hidden">
       <div className="px-5 pb-2 pt-4">
         <Link
-          href="/search"
+          href={SEARCH_ENTRY_HREF}
           onClick={onClose}
           className={`flex h-11 items-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-3 text-sm text-[#5B6577] ${FOCUS_RING}`}
         >

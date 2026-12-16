@@ -48,6 +48,10 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
   const tabs = visibleTabs(row.detail);
   const [activeTab, setActiveTab] = useState<DrawerTab | null>(tabs[0] ?? null);
   const Heading = nested ? "h4" : "h3";
+  // The two contact buttons stay on one line; in the narrower card below 375px (e.g. 360) they also
+  // tighten the icon gap, padding and text a little so 「LINE 線上預約」 fits.
+  // (23.4375rem = 375px: written in rem so Tailwind orders it after max-md, 48rem, and it wins.)
+  const contactNarrowClass = nested ? "max-[23.4375rem]:gap-1 max-[23.4375rem]:px-1.5 max-[23.4375rem]:text-[13px]" : "";
 
   return (
     <>
@@ -162,14 +166,14 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
             href={footer?.line_url || "#"}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0053E0] text-[13px] font-bold text-white hover:bg-[#0047c2] max-md:h-11 max-md:gap-1.5 max-md:px-2 max-md:text-sm"
+            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0053E0] text-[13px] font-bold text-white hover:bg-[#0047c2] max-md:h-11 max-md:gap-1.5 max-md:whitespace-nowrap max-md:px-2 max-md:text-sm ${contactNarrowClass}`}
           >
             <Image src="/images/visa-chat-icon.svg" alt="" width={18} height={18} className="max-md:size-4" />
             LINE 線上預約
           </a>
           <a
             href={footer?.phone ? `tel:${footer.phone}` : "#"}
-            className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0053E0] bg-white text-[13px] font-bold text-[#0053E0] hover:bg-[#F5F8FF] max-md:h-11 max-md:gap-1.5 max-md:px-2 max-md:text-sm"
+            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#0053E0] bg-white text-[13px] font-bold text-[#0053E0] hover:bg-[#F5F8FF] max-md:h-11 max-md:gap-1.5 max-md:whitespace-nowrap max-md:px-2 max-md:text-sm ${contactNarrowClass}`}
           >
             <Image src="/images/phone-call.svg" alt="" width={18} height={18} className="max-md:hidden" />
             {/* Phones: the blue outline phone of the mobile design. */}
@@ -193,23 +197,33 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
   );
 }
 
+/**
+ * `compact`: in the phone passport card, which is narrower than the drawer. Below 375px (e.g. 360) the
+ * padding and value size step down a little so 「10 個工作天」「NT$ 1,800」 stay on one line.
+ */
 export function QuickFact({
   label,
   value,
   isAccent = false,
+  compact = false,
 }: {
   label: string;
   value: string;
   isAccent?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-[#F6F6F6] p-4 max-md:min-w-0 max-md:gap-1 max-md:rounded-[10px] max-md:bg-[#F3F6FB] max-md:p-2.5">
+    <div
+      className={`flex flex-1 flex-col gap-2 rounded-2xl bg-[#F6F6F6] p-4 max-md:min-w-0 max-md:gap-1 max-md:rounded-[10px] max-md:bg-[#F3F6FB] max-md:p-2.5 ${
+        compact ? "max-[23.4375rem]:px-2" : ""
+      }`}
+    >
       <span className="text-xs text-[#535F71] max-md:text-[11px] max-md:text-[#5B6577]">{label}</span>
       <span
         className={`text-base font-bold text-[#090909] ${
           isAccent
-            ? "font-['TASA_Orbiter',_sans-serif] text-lg max-md:text-[15px] max-md:text-[#0053E0]"
-            : "max-md:text-sm max-md:text-[#1C2433]"
+            ? `font-['TASA_Orbiter',_sans-serif] text-lg max-md:text-[15px] max-md:text-[#0053E0] ${compact ? "max-[23.4375rem]:text-sm" : ""}`
+            : `max-md:text-sm max-md:text-[#1C2433] ${compact ? "max-[23.4375rem]:text-[13px]" : ""}`
         }`}
       >
         {value}

@@ -1,16 +1,31 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
+import { preload } from "react-dom";
+
+// The photo is md+ only, so phones never request it (<picture> art direction + a media-scoped preload).
+const PHOTO_MEDIA = "(min-width: 768px)";
+const BLANK_GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 /** Phones (< md) get the flat navy banner with a faint passport outline from the mobile design. */
 export default function VisaHero() {
+  // `preload: true` here only keeps the <img> eager; the <link rel="preload"> is the md+ one below.
+  const {
+    props: { src: photoSrc, srcSet: photoSrcSet, sizes: photoSizes, ...photoProps },
+  } = getImageProps({
+    src: "/images/visa-hero-bg.png",
+    alt: "",
+    fill: true,
+    preload: true,
+    className: "object-cover object-top",
+  });
+  preload(photoSrc, { as: "image", media: PHOTO_MEDIA });
+
   return (
     <section className="relative flex h-[220px] items-end overflow-hidden px-4 pb-8 md:h-[280px] md:px-8 md:pb-10 lg:h-[360px] lg:px-[120px] lg:pb-20 max-md:h-[228px] max-md:bg-[#0B1E3F] max-md:px-5 max-md:pb-7">
-      <Image
-        src="/images/visa-hero-bg.png"
-        alt=""
-        fill
-        priority
-        className="object-cover object-top max-md:hidden"
-      />
+      <picture className="absolute inset-0 max-md:hidden">
+        {/* srcSet／sizes go on <source> only: an <img srcset> would make phones fetch the photo. */}
+        <source media={PHOTO_MEDIA} srcSet={photoSrcSet ?? photoSrc} sizes={photoSizes} />
+        <img {...photoProps} alt="" src={BLANK_GIF} />
+      </picture>
       <div
         className="absolute inset-0 max-md:hidden"
         style={{

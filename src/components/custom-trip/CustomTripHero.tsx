@@ -1,18 +1,32 @@
 import Image from "next/image";
+import { preload } from "react-dom";
+
+const HERO_BLOBS = "/images/custom-trip-hero-blobs.svg";
+/** The blobs only show from md up; phones get a flat tint and never download them. */
+const MD_UP = "(min-width: 768px)";
+const EMPTY_GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 export default function CustomTripHero({ onCtaClick }: { onCtaClick: () => void }) {
+  // Replaces next/image's priority preload, limited to md+.
+  preload(HERO_BLOBS, { as: "image", media: MD_UP });
+
   return (
     <section className="relative isolate max-md:overflow-hidden max-md:bg-[#EEF4FC]">
-      <Image
-        src="/images/custom-trip-hero-blobs.svg"
-        alt=""
-        width={1440}
-        height={650}
-        // Tablets: a background behind the text; from lg the text sits over the full image.
-        // Phones use a flat tint with two outline icons instead.
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover max-md:hidden lg:static lg:z-auto lg:block lg:h-auto"
-        priority
-      />
+      <picture className="contents">
+        <source media={MD_UP} srcSet={HERO_BLOBS} />
+        {/* Plain <img>: next/image can't give the source a media condition. */}
+        <img
+          src={EMPTY_GIF}
+          alt=""
+          width={1440}
+          height={650}
+          decoding="async"
+          style={{ color: "transparent" }}
+          // Tablets: a background behind the text; from lg the text sits over the full image.
+          // Phones use a flat tint with two outline icons instead.
+          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover max-md:hidden lg:static lg:z-auto lg:block lg:h-auto"
+        />
+      </picture>
       <svg
         aria-hidden="true"
         width="40"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePublicJourneyAlbum } from "@/lib/api/hooks/useJourneys";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 import { toAlbumPhotos, type JourneyAlbumPhoto, type JourneyStory } from "./data";
 
 function getOffset(index: number, activeIndex: number, length: number) {
@@ -143,27 +144,22 @@ export default function JourneyAlbumOverlay({
     strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" });
   }, [activeIndex, isOpen]);
 
-  // Scroll lock only follows open/close, so the album loading in doesn't briefly unlock the page.
-  useEffect(() => {
-    if (!isOpen) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
+  // Focus moves to the close button, Tab stays inside, Esc closes, and focus returns to the card.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus(dialogRef, isOpen, onClose, closeRef);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") goPrev();
       if (event.key === "ArrowRight") goNext();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, onClose, album.length]);
+  }, [isOpen, album.length]);
 
   if (!isOpen || !story) return null;
 
@@ -171,13 +167,19 @@ export default function JourneyAlbumOverlay({
   const title = albumData?.album_title || story.albumTitle || story.title;
   // Phones: reserve caption room only when this album has captions, so the photo doesn't jump.
   const hasCaptions = album.some((photo) => photo.caption);
+  // Phones (design): a photo without a caption shows the story's rating and quote instead.
+  const showStory = !current?.caption && Boolean(story.rating || story.quote);
 
   return (
     <div
+      ref={dialogRef}
+      // The page behind doesn't scroll while the album is open (globals.css).
+      data-scroll-lock
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-gradient-to-r from-[#060d17] via-[#0b131f] to-[#0e1114] animate-[journey-album-fade-in_0.25s_ease] max-md:bg-[#0A0F1A] max-md:bg-none max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-[env(safe-area-inset-top)]"
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-gradient-to-r from-[#060d17] via-[#0b131f] to-[#0e1114] animate-[journey-album-fade-in_0.25s_ease] max-md:bg-[#0A0F1A] max-md:bg-none max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-[env(safe-area-inset-top)] focus:outline-none"
     >
       <div className="flex shrink-0 items-center justify-between px-4 pt-6 max-md:h-16 max-md:gap-3 max-md:pl-5 max-md:pr-2 max-md:pt-0 md:px-8 lg:px-[120px] lg:pt-[26px]">
         <div className="flex flex-col gap-[5px] max-md:min-w-0 max-md:gap-0.5">
@@ -206,6 +208,7 @@ export default function JourneyAlbumOverlay({
             </div>
           )}
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="關閉"
@@ -280,15 +283,27 @@ export default function JourneyAlbumOverlay({
 
       <div className="mx-4 mb-6 flex h-[118px] w-[calc(100%-2rem)] max-w-[780px] shrink-0 flex-col justify-center gap-4 self-center overflow-hidden rounded-[20px] border border-white/[0.15] bg-[rgba(137,165,250,0.2)] px-5 py-[18px] max-md:m-0 max-md:h-auto max-md:w-full max-md:max-w-none max-md:justify-start max-md:gap-2 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-5 max-md:pb-4 max-md:pt-5 md:flex-row md:items-center md:justify-between md:px-[24px] md:py-[18px]">
         <div
-          key={`caption-${activeIndex}`}
+          // Photos without captions share one key, so the rating／quote doesn't fade again on every swipe.
+          key={current?.caption ? `caption-${activeIndex}` : "story"}
           className={`flex max-w-[565px] flex-col gap-[5px] overflow-hidden animate-[journey-album-fade-in_0.3s_ease] ${
             hasCaptions ? "max-md:min-h-12" : ""
           }`}
         >
-          {current?.caption && (
+          {current?.caption ? (
             <p className="line-clamp-2 text-base font-bold leading-[1.65] text-white max-md:text-[15px] max-md:font-normal max-md:leading-[1.6] max-md:text-[#E8EDF5]">
               {current.caption}
             </p>
+          ) : (
+            showStory && (
+              <div className="flex flex-col gap-2 md:hidden">
+                {story.rating && (
+                  <span className="text-[13px] tracking-[1px] text-[#F2C230]">{story.rating}</span>
+                )}
+                {story.quote && (
+                  <p className="line-clamp-4 text-[15px] leading-[1.6] text-[#E8EDF5]">{story.quote}</p>
+                )}
+              </div>
+            )
           )}
         </div>
         {album.length > 1 && (

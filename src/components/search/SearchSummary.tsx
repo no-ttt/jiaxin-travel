@@ -42,7 +42,13 @@ export default function SearchSummary({
           搜尋結果：{destination}
         </h1>
         <p className="text-sm text-[#535F71] max-md:text-[13px] max-md:text-[#5B6577]">
-          共找到 <span className="max-md:font-semibold max-md:text-[#1C2433]">{resultCount}</span> 個符合條件的行程
+          {/* Phones: with thousands separators, as on the filter sheet's 顯示 N 筆結果 (desktop unchanged). */}
+          共找到{" "}
+          <span className="max-md:font-semibold max-md:text-[#1C2433]">
+            <span className="md:hidden">{resultCount.toLocaleString()}</span>
+            <span className="max-md:hidden">{resultCount}</span>
+          </span>{" "}
+          個符合條件的行程
         </p>
       </div>
 
