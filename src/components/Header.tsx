@@ -77,7 +77,7 @@ export default function Header({
       <header
         ref={headerRef}
         // Phones (design「Main」): 60px bar, logo left; phone, search and menu on the right.
-        className="sticky top-0 z-50 flex print:static print:shadow-none items-center justify-between gap-4 bg-white px-4 py-3 shadow-[4px_4px_12px_0px_rgba(0,0,0,0.15)] md:gap-8 md:px-8 max-md:h-[60px] max-md:gap-2 max-md:border-b max-md:border-[#E6EBF2] max-md:py-0 max-md:pl-4 max-md:pr-2 max-md:shadow-none"
+        className="sticky top-0 z-50 flex print:hidden items-center justify-between gap-4 bg-white px-4 py-3 shadow-[4px_4px_12px_0px_rgba(0,0,0,0.15)] md:gap-8 md:px-8 max-md:h-[60px] max-md:gap-2 max-md:border-b max-md:border-[#E6EBF2] max-md:py-0 max-md:pl-4 max-md:pr-2 max-md:shadow-none"
       >
         <div className="flex min-w-0 items-center gap-2 md:gap-4">
           <button

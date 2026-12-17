@@ -79,7 +79,7 @@ export default function FlightInfo({ flights, note }: { flights: FlightLeg[]; no
   return (
     <section
       id="flights"
-      className="flex break-inside-avoid scroll-mt-28 flex-col gap-[18px] pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
+      className="flex scroll-mt-28 flex-col gap-[18px] pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
     >
       <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">航程資訊</h2>
       {/* 後台「航程備註」; nothing is shown when it's empty. Phones show it under the flights. */}
@@ -95,7 +95,7 @@ export default function FlightInfo({ flights, note }: { flights: FlightLeg[]; no
         ))}
       </ul>
 
-      <div className="overflow-x-auto rounded-[14px] bg-white shadow-[0px_8px_24px_0px_rgba(5,18,36,0.05)] max-md:hidden">
+      <div className="overflow-x-auto rounded-[14px] bg-white shadow-[0px_8px_24px_0px_rgba(5,18,36,0.05)] print:border print:border-[#E0E3E8] max-md:hidden">
         <table className="w-full min-w-[850px] border-collapse">
           <colgroup>
             <col className="w-[130px]" />

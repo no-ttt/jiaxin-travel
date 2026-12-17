@@ -35,7 +35,7 @@ export default function ImageCarousel({
 
   if (images.length === 1) {
     return (
-      <div className={`flex flex-col items-center gap-2.5 max-md:items-stretch max-md:gap-2 ${className}`}>
+      <div className={`flex break-inside-avoid flex-col items-center gap-2.5 print:hidden max-md:items-stretch max-md:gap-2 ${className}`}>
         <div className={`relative h-[400px] w-[600px] max-w-full overflow-hidden rounded-2xl ${mobileAspect} max-md:h-auto max-md:w-full max-md:rounded-none`}>
           <Image src={images[0]} alt="" fill className="object-cover" />
         </div>
@@ -57,7 +57,7 @@ export default function ImageCarousel({
   };
 
   return (
-    <div className={`flex flex-col items-center gap-2.5 max-md:items-stretch max-md:gap-2 ${className}`}>
+    <div className={`flex break-inside-avoid flex-col items-center gap-2.5 print:hidden max-md:items-stretch max-md:gap-2 ${className}`}>
       <div
         className={`relative h-[400px] w-full max-w-[876px] overflow-hidden [contain:size] ${mobileAspect} max-md:h-auto`}
         onTouchStart={(event) => {

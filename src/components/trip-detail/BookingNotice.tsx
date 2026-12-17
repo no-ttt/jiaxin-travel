@@ -45,7 +45,8 @@ export function hasNotice(trip: TripDetail) {
 // Phones (design「TripDetail」): 8px divider above, 20px side padding, smaller heading.
 const SECTION_CLASS =
   "scroll-mt-28 pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6";
-const HEADER_ROW_CLASS = "flex flex-col gap-6 md:flex-row md:items-center md:gap-6 max-md:gap-2.5";
+// print:break-after-avoid: the 訂購須知 heading never ends a page on its own.
+const HEADER_ROW_CLASS = "flex flex-col gap-6 md:flex-row md:items-center md:gap-6 max-md:gap-2.5 print:break-after-avoid";
 const HEADING_CLASS =
   "whitespace-nowrap font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]";
 /**
@@ -73,7 +74,7 @@ export default function BookingNotice({ trip }: { trip: TripDetail }) {
 function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]> }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const active = tabs[activeIndex] ?? tabs[0];
-  // Printing: long notice text starts on a fresh page so its heading isn't stranded at a page bottom.
+  // Phones: an empty 訂購須知 section is hidden.
   const hasContent = tabs.some((tab) => tab.cards.length > 0);
 
   // Phones: a long tab is cut off under a fade with 展開完整內容 (design「TripDetail」). The panel is
@@ -109,7 +110,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
     <section
       ref={sectionRef}
       id="notice"
-      className={`${SECTION_CLASS} ${hasContent ? "print:break-before-page" : "max-md:hidden"}`}
+      className={`${SECTION_CLASS} ${hasContent ? "" : "max-md:hidden"}`}
     >
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
@@ -195,7 +196,7 @@ function MockBookingNotice({ trip }: { trip: TripDetail }) {
   const [activeTab, setActiveTab] = useState<Tab>("行前必讀");
 
   return (
-    <section id="notice" className={`${SECTION_CLASS} print:break-before-page`}>
+    <section id="notice" className={SECTION_CLASS}>
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
         <div className={TAB_LIST_CLASS}>

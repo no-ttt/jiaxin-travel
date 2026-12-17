@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* 列印／下載 PDF 一律用電腦版排版：Chrome 列印時斷點依瀏覽器視窗寬度判斷，視窗窄（或手機）時會印成手機版。
+   這裡讓 sm～xl 在列印時永遠成立、max-md 只在螢幕上成立。列印頁寬 1040px（見下方 @page），所以不含 2xl。 */
+@custom-variant sm {
+  @media (width >= 40rem) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media (width >= 48rem) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+@custom-variant lg {
+  @media (width >= 64rem) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+@custom-variant xl {
+  @media (width >= 80rem) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media screen and (width < 48rem) {
+    @slot;
+  }
+}
+
 :root {
   /* 由 layout.tsx 的 Google Fonts <link> 載入；後面接系統字型當備援 */
   /* 英文與數字（設計指定）；字型只含拉丁字元，中文由下一個字型顯示 */
@@ -34,7 +74,7 @@ html:has([data-scroll-lock]) {
  * 它進到畫面底部按鈕那一帶時按鈕會淡出；往下捲時也會淡出、停下後 LINE 回來（FloatingActions.tsx）。
  * 不需要 JavaScript 的情況寫在下面。
  */
-@media (max-width: 767px) {
+@media screen and (max-width: 767px) {
   :root {
     --header-height: 60px;
     /* LINE 離底 26px＋LINE 高 54px＋間距 12px */
@@ -200,16 +240,31 @@ body {
   text-decoration: underline;
 }
 
-/* 列印／下載 PDF：用 1280px 寬的頁面（A4 比例）讓版面維持電腦版，背景色照常印出。
+/* 列印／下載 PDF：用 1040px 寬的頁面（A4 比例）：行程頁內容 940px，左右各留約 50px，背景色照常印出。
    Floating controls, page-break rules etc. are set per component with Tailwind's print: variant. */
+/* margin 0：Chrome 只在頁面邊界裡印日期、標題、網址，邊界為 0 就不會印。
+   每頁上下的留白改由下方 @media print 的 body padding（每頁重複）提供。 */
 @page {
-  size: 1280px 1810px;
+  size: 1040px 1471px;
   margin: 0;
 }
 @media print {
   html {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  /* 每一頁上下各留 48px：box-decoration-break: clone 讓 body 的 padding 在每一頁的開頭和結尾都重複出現。 */
+  body {
+    padding-block: 48px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* 模糊陰影存成 PDF 會變成錯位的實心灰色方塊（PDF 沒有模糊效果，只能畫成點陣）：列印時一律不畫，
+     只靠陰影分出邊界的卡片在元件上用 print:border 補一條細框。 */
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
   }
   /* Next.js dev overlay badge (development only). */
   nextjs-portal {

@@ -32,7 +32,7 @@ function SectionCard({
   return (
     <div
       ref={ref}
-      className={`flex break-inside-avoid flex-col gap-7 rounded-[18px] border border-[#E0E3E8] bg-white px-6 py-6 shadow-[0px_10px_28px_0px_rgba(5,20,41,0.06)] md:px-10 max-md:gap-3 max-md:overflow-hidden max-md:rounded-[14px] max-md:border-[#E3E8F0] max-md:p-3.5 max-md:shadow-none ${className}`}
+      className={`flex flex-col gap-7 rounded-[18px] border border-[#E0E3E8] bg-white px-6 py-6 shadow-[0px_10px_28px_0px_rgba(5,20,41,0.06)] md:px-10 max-md:gap-3 max-md:overflow-hidden max-md:rounded-[14px] max-md:border-[#E3E8F0] max-md:p-3.5 max-md:shadow-none ${className}`}
     >
       {children}
     </div>

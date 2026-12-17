@@ -144,7 +144,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
     <div
       ref={cardRef}
       id={`day-${day.day}`}
-      className={`flex break-inside-avoid scroll-mt-28 flex-col items-stretch bg-white max-md:scroll-mt-[calc(var(--header-height)+60px)] max-md:overflow-clip max-md:rounded-[14px] max-md:border ${
+      className={`flex scroll-mt-28 flex-col items-stretch bg-white print:block max-md:scroll-mt-[calc(var(--header-height)+60px)] max-md:overflow-clip max-md:rounded-[14px] max-md:border ${
         open ? "max-md:border-[#C9D9F5]" : "max-md:border-[#E3E8F0]"
       }`}
     >
@@ -183,6 +183,10 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
         <ChevronIcon open={open} />
       </button>
 
+      {/* Printing: the DAY bar never ends a page on its own. Chrome ignores break-after-avoid here, so the
+          wrapper reserves 120px (about the 餐食／住宿 rows) below the bar as unbreakable space, and the
+          matching negative margin lets that content move up into it. */}
+      <div className="print:-mb-[120px] print:break-inside-avoid print:pb-[120px]">
       <div className="flex flex-col gap-3 rounded-[20px] bg-[#ECF1FA] p-5 sm:flex-row max-md:hidden">
         {/* Design (Figma 2683:6091): 76px badge; date 13px medium, DAY 19px bold, weekday 13px medium gray. */}
         <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-stretch justify-center gap-1 rounded-[14px] bg-[rgba(0,83,224,0.1)] text-center font-['TASA_Orbiter']">
@@ -207,6 +211,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
           ))}
         </div>
       </div>
+      </div>
 
       {/* Design: a 1px line runs down the left of the day's details, from the header to the end.
           Phones: 行程點 first (dot timeline), then meals and lodging; hidden while the day is
@@ -218,7 +223,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
         }`}
       >
         <span aria-hidden="true" className="absolute inset-y-0 left-4 w-px bg-[#002366] max-md:hidden" />
-        <div className="flex flex-col gap-5 px-6 py-6 md:px-10 max-md:order-last max-md:gap-3.5 max-md:p-0">
+        <div className="flex break-inside-avoid flex-col gap-5 px-6 py-6 md:px-10 max-md:order-last max-md:gap-3.5 max-md:p-0">
           {meals.length > 0 && (
             <div className="flex items-center gap-3 max-md:rounded-[10px] max-md:bg-[#F7F9FC] max-md:px-3 max-md:py-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] max-md:hidden">
@@ -260,7 +265,8 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
             {day.points.map((point, i) => (
               <div
                 key={`${point.name}-${i}`}
-                className={`flex flex-col-reverse gap-5 md:flex-row md:items-center md:gap-7 max-md:relative max-md:flex-col max-md:gap-1.5 max-md:border-l-2 max-md:border-[#D6E2F7] max-md:pb-6 max-md:pl-5 max-md:last:border-l-transparent max-md:last:pb-0 ${
+                // Printing: a day may run across pages, but one 行程點 (text + photo) stays on one page.
+                className={`flex break-inside-avoid flex-col-reverse gap-5 md:flex-row md:items-center md:gap-7 max-md:relative max-md:flex-col max-md:gap-1.5 max-md:border-l-2 max-md:border-[#D6E2F7] max-md:pb-6 max-md:pl-5 max-md:last:border-l-transparent max-md:last:pb-0 ${
                   point.type
                     ? ""
                     : "max-md:before:absolute max-md:before:-left-1.5 max-md:before:top-[7px] max-md:before:h-2.5 max-md:before:w-2.5 max-md:before:rounded-full max-md:before:bg-[#0053E0]"
@@ -332,10 +338,11 @@ export default function DailyArrangement({ days }: { days: DayPlan[] }) {
   return (
     <section
       id="daily"
-      className="flex scroll-mt-28 flex-col gap-[18px] pb-11 pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
+      className="flex scroll-mt-28 flex-col gap-[18px] pb-11 pt-10 print:block print:break-before-page print:pt-0 print:space-y-[18px] max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6"
     >
-      {/* Kept together when printing, so the heading never ends a page without DAY 1. */}
-      <div className="flex break-inside-avoid flex-col gap-[18px] max-md:gap-3">
+      {/* Printing: the heading never ends a page on its own (DAY 1 may still continue onto the next page).
+          Block layout (print:block) in print: Chrome ignores break-after-avoid inside flex columns. */}
+      <div className="flex flex-col gap-[18px] max-md:gap-3 print:block print:space-y-[18px] print:[&>*:first-child]:break-after-avoid">
         <div className="flex flex-col gap-2 px-2.5 max-md:gap-3 max-md:px-0">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-serif text-2xl font-bold leading-[1.35] text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">每日安排</h2>
