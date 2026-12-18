@@ -159,7 +159,7 @@ export default function Highlights({ trip }: { trip: TripDetail }) {
     // bare heading that looks like missing data. Tablet / desktop are unchanged.
     <section
       id="highlights"
-      className={`flex scroll-mt-28 flex-col gap-5 py-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6 ${
+      className={`flex scroll-mt-28 flex-col gap-5 py-10 print:block print:space-y-5 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:gap-3.5 max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6 ${
         hasHighlights(trip) ? "" : "max-md:hidden"
       }`}
     >
@@ -169,7 +169,7 @@ export default function Highlights({ trip }: { trip: TripDetail }) {
       </div>
 
       {blocks.length > 0 && (
-        <div className="flex flex-col gap-5 max-md:gap-3.5">
+        <div className="flex flex-col gap-5 print:block print:space-y-5 max-md:gap-3.5">
           {blocks.map((block) => (
             <FeatureCard key={block.id} block={block} clampOnPhone={clampOnPhone} />
           ))}

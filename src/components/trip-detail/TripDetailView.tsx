@@ -72,7 +72,7 @@ export default function TripDetailView({
     // Phones: keep the page end clear of the fixed bottom bar. Only its 72px: the footer already pads
     // the home-indicator inset, which the bar also covers.
     <div
-      className={`flex flex-1 flex-col bg-white ${trip ? "max-md:pb-[72px] print:pb-0" : ""}`}
+      className={`flex flex-1 flex-col bg-white print:block ${trip ? "max-md:pb-[72px] print:pb-0" : ""}`}
     >
       {previewNotice && (
         <div className="bg-[#FFF4E5] px-4 py-2 text-center text-sm font-medium text-[#B45309]">
@@ -88,7 +88,8 @@ export default function TripDetailView({
       <main className="flex-1">
         {trip ? (
           // Phones: sections run edge to edge (each sets its own padding and 8px divider).
-          <div className="mx-auto flex max-w-[940px] flex-col py-14 md:px-8 lg:px-0 max-md:py-0">
+          // Printing: plain blocks all the way down; Safari ignores page-break rules inside flex columns.
+          <div className="mx-auto flex max-w-[940px] flex-col print:block py-14 md:px-8 lg:px-0 max-md:py-0">
             <DecisionInfo trip={trip} />
             <MobileSectionNav ids={sectionIds} />
             {trip.externalUrl && <ExternalTripNotice url={trip.externalUrl} />}

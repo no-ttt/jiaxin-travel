@@ -261,7 +261,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
           // Design (Figma 2683:6085): one row per 行程點 — name and 景點介紹 left, its photo right.
           // Phones: a timeline; each stop's node is its type badge (入內參觀／下車拍照／行車經過, as in
           // the legend above), or a plain dot when the type is unknown.
-          <div className="flex flex-col gap-7 py-5 pl-4 pr-4 md:pl-8 max-md:gap-0 max-md:p-0 max-md:pl-2.5">
+          <div className="flex flex-col gap-7 py-5 pl-4 pr-4 md:pl-8 print:block print:space-y-7 max-md:gap-0 max-md:p-0 max-md:pl-2.5">
             {day.points.map((point, i) => (
               <div
                 key={`${point.name}-${i}`}

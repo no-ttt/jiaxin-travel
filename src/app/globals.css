@@ -255,6 +255,8 @@ body {
   }
   /* 每一頁上下各留 48px：box-decoration-break: clone 讓 body 的 padding 在每一頁的開頭和結尾都重複出現。 */
   body {
+    /* Safari 在 flex 直排容器裡會忽略換頁規則，列印時改回 block。 */
+    display: block;
     padding-block: 48px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
@@ -269,6 +271,24 @@ body {
   /* Next.js dev overlay badge (development only). */
   nextjs-portal {
     display: none !important;
+  }
+}
+
+/* Safari（含 iPhone／iPad 所有瀏覽器）：不採用上面的 1040px 頁寬，也不會每頁重複 body 的 padding。
+   - min-width 讓它用 1040px 排版，再自動縮小到紙張寬度（否則以約 744px 排版，航程表右側會被裁掉）。
+   - 上下留白改用真正的頁面邊界。Safari 開著「列印頁首和頁尾」時，預覽會把內容往上推約 60pt，
+     上下邊界合計小於 60pt 每頁開頭就會被裁掉，所以各留 13mm（合計約 74pt），不要改小。
+   - 日期、網址是 Safari 自己加的，網頁關不掉，只能由使用者在列印視窗取消勾選。
+   -apple-system-body 只有 Safari 支援，用來判斷瀏覽器。 */
+@supports (font: -apple-system-body) {
+  @page {
+    margin: 13mm 0;
+  }
+  @media print {
+    body {
+      min-width: 1040px;
+      padding-block: 0;
+    }
   }
 }
 
