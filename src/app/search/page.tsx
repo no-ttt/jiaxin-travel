@@ -215,7 +215,7 @@ function SearchPageContent() {
 
       <main className="flex-1">
         {/* Phones (mobile design 03): a plain #F3F6FB band holding the collapsed search bar. */}
-        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-6 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-none max-md:bg-[#F3F6FB] max-md:py-3">
+        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-20 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-none max-md:bg-[#F3F6FB] max-md:py-3">
           <CompactSearchBar
             query={query}
             applied={queryFromUrl(applied)}
