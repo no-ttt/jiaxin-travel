@@ -43,6 +43,8 @@ export function hasNotice(trip: TripDetail) {
 }
 
 // Phones (design「TripDetail」): 8px divider above, 20px side padding, smaller heading.
+// Printing: a section with content starts on a new page.
+const PRINT_NEW_PAGE_CLASS = "print:break-before-page print:pt-0";
 const SECTION_CLASS =
   "scroll-mt-28 pt-10 max-md:scroll-mt-[calc(var(--header-height)+52px)] max-md:border-t-8 max-md:border-[#F3F6FB] max-md:px-5 max-md:py-6";
 // print:break-after-avoid: the 訂購須知 heading never ends a page on its own.
@@ -110,7 +112,7 @@ function ApiBookingNotice({ tabs }: { tabs: NonNullable<TripDetail["noticeTabs"]
     <section
       ref={sectionRef}
       id="notice"
-      className={`${SECTION_CLASS} ${hasContent ? "" : "max-md:hidden"}`}
+      className={`${SECTION_CLASS} ${hasContent ? PRINT_NEW_PAGE_CLASS : "max-md:hidden"}`}
     >
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
@@ -196,7 +198,7 @@ function MockBookingNotice({ trip }: { trip: TripDetail }) {
   const [activeTab, setActiveTab] = useState<Tab>("行前必讀");
 
   return (
-    <section id="notice" className={SECTION_CLASS}>
+    <section id="notice" className={`${SECTION_CLASS} ${PRINT_NEW_PAGE_CLASS}`}>
       <div className={HEADER_ROW_CLASS}>
         <h2 className={HEADING_CLASS}>訂購須知</h2>
         <div className={TAB_LIST_CLASS}>
