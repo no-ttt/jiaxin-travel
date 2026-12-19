@@ -35,7 +35,7 @@ export function MobileResultSkeleton() {
   );
 }
 
-const BUTTON = "flex h-12 w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-bold";
+const BUTTON = "flex h-11 w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-bold";
 const PRIMARY = `${BUTTON} bg-[#0053E0] text-white`;
 const SECONDARY = `${BUTTON} border border-[#DCE3EE] bg-white text-[#1C2433]`;
 
@@ -101,7 +101,7 @@ export function MobileEmptyState({
         </svg>
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-[17px] font-bold leading-[1.5] text-[#1C2433] [overflow-wrap:anywhere] [text-wrap:balance]">
+        <h2 className="text-base font-bold leading-[1.5] text-[#1C2433] [overflow-wrap:anywhere] [text-wrap:balance]">
           {title}
         </h2>
         <p className="text-sm leading-[1.75] text-[#5B6577] [overflow-wrap:anywhere]">
@@ -112,7 +112,7 @@ export function MobileEmptyState({
           ))}
         </p>
       </div>
-      {/* data-floating-avoid: the floating LINE button steps aside instead of sitting on these. */}
+      {/* data-floating-avoid: the floating 回到頂部 button steps aside instead of sitting on these. */}
       <div data-floating-avoid className="flex w-full flex-col gap-2.5 pt-1">
         {narrowed ? (
           <>

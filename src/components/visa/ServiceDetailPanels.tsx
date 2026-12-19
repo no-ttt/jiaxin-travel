@@ -38,14 +38,14 @@ function visibleTabs(detail: VisaServiceDetail): DrawerTab[] {
  */
 export const hasDetailTabs = (detail: VisaServiceDetail) => visibleTabs(detail).length > 0;
 
-/** Phones: the notes are read word by word before sending documents, so 15px (as the terms pages). */
+/** Phones: the notes are read word by word before sending documents, so line height 1.75 (14px, as the terms pages). */
 const HTML_CLASS =
-  "text-[13px] leading-[1.6] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:leading-[1.7] max-md:text-[#4A5568]";
+  "text-[13px] leading-[1.6] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-sm max-md:leading-[1.7] max-md:text-[#4A5568]";
 
 const ITEM_TITLE_CLASS = "text-sm font-bold leading-[1.5] text-[#090909] max-md:text-[15px] max-md:text-[#1C2433]";
 
 const TAB_HEADING_CLASS =
-  "font-serif text-lg font-bold text-[#090909] md:text-xl max-md:text-[17px] max-md:text-[#0B1E3F]";
+  "font-serif text-lg font-bold text-[#090909] md:text-xl max-md:text-base max-md:text-[#0B1E3F]";
 
 const ITEM_CLASS =
   "flex flex-col gap-[5px] border-b border-[#E0E3E8] pb-5 pt-2 max-md:gap-1 max-md:border-[#E6EBF2] max-md:py-3.5 max-md:first:pt-0 max-md:last:border-b-0 max-md:last:pb-0";
@@ -151,7 +151,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
                     />
                   ) : (
                     file.description && (
-                      <p className="text-[13px] leading-[21px] text-[#535F71] max-md:text-[15px] max-md:leading-[1.7] max-md:text-[#4A5568]">
+                      <p className="text-[13px] leading-[21px] text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-[#4A5568]">
                         {file.description}
                       </p>
                     )
@@ -166,7 +166,7 @@ export default function ServiceDetailPanels({ row, nested = false }: { row: Serv
         )}
       </div>
 
-      {/* data-floating-avoid: on phones the floating LINE button would cover 電話諮詢 on the right. */}
+      {/* data-floating-avoid: on phones the floating 回到頂部 button would cover 電話諮詢 on the right. */}
       <div
         data-floating-avoid
         className="flex flex-col gap-3 rounded-[18px] bg-[#ECF1FA] p-5 md:p-[18px_20px] max-md:rounded-[14px] max-md:bg-[#EEF3FB] max-md:p-4"

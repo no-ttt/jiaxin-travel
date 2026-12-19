@@ -20,10 +20,10 @@ export default function AboutCtaSplit() {
           <span className="text-xs font-semibold tracking-[0.1833em] text-[#B8D6FF]">
             CURATED JOURNEYS
           </span>
-          <h3 className="font-serif text-2xl font-bold leading-[1.5] text-white md:text-[32px]">
+          <h3 className="font-serif text-2xl max-md:text-xl font-bold leading-[1.5] text-white md:text-[32px]">
             探索最新精緻行程
           </h3>
-          <p className="text-[15px] leading-[1.6] text-[#EBF2FF]">
+          <p className="text-[15px] max-md:text-sm leading-[1.6] text-[#EBF2FF]">
             從精選路線開始，找到與期待相近的旅程。
           </p>
           <span className="text-[15px] font-medium leading-[1.45] text-white">
@@ -46,10 +46,10 @@ export default function AboutCtaSplit() {
           <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">
             TAILORED FOR YOUR GROUP
           </span>
-          <h3 className="font-serif text-2xl font-bold leading-[1.5] text-[#090909] max-md:text-[#0B1E3F] md:text-[32px]">
+          <h3 className="font-serif text-2xl max-md:text-xl font-bold leading-[1.5] text-[#090909] max-md:text-[#0B1E3F] md:text-[32px]">
             量身客製專屬包團
           </h3>
-          <p className="max-w-[470px] text-[15px] leading-[1.6] text-[#535F71]">
+          <p className="max-w-[470px] text-[15px] max-md:text-sm leading-[1.6] text-[#535F71]">
             告訴我們同行的人與期待，讓顧問陪您從零開始規劃。
           </p>
           <span className="text-[15px] font-medium leading-[1.45] text-[#002366]">

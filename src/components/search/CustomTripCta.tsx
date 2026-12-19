@@ -27,7 +27,7 @@ export default function CustomTripCta() {
           </span>
         </p>
       </div>
-      {/* data-floating-avoid: on phones the floating LINE button steps aside instead of covering this. */}
+      {/* data-floating-avoid: on phones the floating 回到頂部 button steps aside instead of covering this. */}
       <Link
         href="/custom-group"
         data-floating-avoid

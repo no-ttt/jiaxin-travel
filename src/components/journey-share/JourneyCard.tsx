@@ -69,9 +69,7 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
 
         {cover?.isVideo && (
           <div
-            className={`absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white max-md:left-2.5 max-md:top-2.5 max-md:size-[30px] max-md:border-0 max-md:bg-white/95 ${
-              isHero ? "max-md:hidden" : ""
-            }`}
+            className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white max-md:left-2.5 max-md:top-2.5 max-md:size-[30px] max-md:border-0 max-md:bg-white/95"
           >
             <Image
               src="/images/journey-play-badge.svg"
@@ -81,17 +79,6 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
               className="max-md:size-[14px]"
             />
           </div>
-        )}
-        {/* Phones: the hero card labels its video with a "影片" pill instead of the round badge. */}
-        {isHero && cover?.isVideo && (
-          <span className="absolute left-3 top-3 flex h-[30px] items-center gap-1.5 rounded-full bg-white/[0.94] pl-1 pr-2.5 text-xs font-bold text-[#0B1E3F] md:hidden">
-            <span className="flex size-[22px] items-center justify-center rounded-full bg-[#0053E0]">
-              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="#FFFFFF">
-                <path d="M7 4v16l13-8z" />
-              </svg>
-            </span>
-            影片
-          </span>
         )}
 
         {isHero && (
@@ -122,7 +109,7 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         </span>
       ) : (
         <>
-          <span className="text-sm font-bold leading-[1.45] text-[#1C2433] md:hidden">{story.title}</span>
+          <span className="text-sm max-md:text-[15px] font-bold leading-[1.45] text-[#1C2433] md:hidden">{story.title}</span>
           {story.rating && (
             <span className="text-[13px] tracking-[1px] text-[#C98F00] md:hidden">{story.rating}</span>
           )}

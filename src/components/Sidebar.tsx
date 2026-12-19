@@ -12,10 +12,8 @@ import LineIcon from "@/components/ui/LineIcon";
 import {
   NAV_ITEMS,
   PhoneIcon,
-  SEARCH_ENTRY_HREF,
   SITE_MENU_ID,
   toTelHref,
-  useSearchEntryClick,
 } from "@/components/Header";
 import { useFooter, useNavigation } from "@/lib/api/hooks/useCms";
 import type { Navigation, NavCategoryPublic } from "@/lib/api/types/cms";
@@ -52,13 +50,6 @@ function flyoutOptionsFor(
   }
   return [];
 }
-
-/** Mobile menu: heading above a category's submenu options. */
-const SUBMENU_HEADINGS: Record<string, string> = {
-  overseas_group: "依地區瀏覽",
-  theme_travel: "依主題瀏覽",
-  premium: "依分類瀏覽",
-};
 
 /** External 導向網址 (e.g. the flight partner) open in a new tab. */
 const isExternalHref = (href: string | null) =>
@@ -386,11 +377,23 @@ export default function Sidebar({
 /** Keyboard focus ring (the base styles drop the browser's outline). */
 const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0]";
 
-const ROW_CLASS =
-  "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 border-b border-[#EEF1F6] bg-white px-5 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0]";
+/** Phones: a menu row, in the desktop drawer's look: rounded, light blue with a blue bar while open. */
+const rowClass = (isActive = false) =>
+  `flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0] ${
+    isActive ? "bg-[#ECF1FA] text-[#090909]" : "text-slate-500 active:bg-slate-50"
+  }`;
+
+function RowBar({ active = false }: { active?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`w-1 shrink-0 self-stretch rounded-[20px] bg-[#0053E0] ${active ? "" : "opacity-0"}`}
+    />
+  );
+}
 
 /**
- * Phones: the body of the full-screen menu: a scrolling list (search entry, categories, 關於我們)
+ * Phones: the body of the full-screen menu: a scrolling list (categories, 關於我們)
  * over a contact bar (電話, LINE) that stays in view however short the screen is.
  */
 function MobileMenuBody({
@@ -405,7 +408,6 @@ function MobileMenuBody({
   const { data: footer } = useFooter();
   const telHref = toTelHref(footer?.phone);
   const lineHref = footer?.line_url ?? undefined;
-  const onSearchEntryClick = useSearchEntryClick();
 
   // Each opening starts with every submenu folded (like the desktop sidebar), so all categories show at once.
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -457,24 +459,7 @@ function MobileMenuBody({
     <div className="flex min-h-0 flex-1 flex-col md:hidden">
       {/* overflow-anchor: none: the rows are kept in place by hand above, not by the browser. */}
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [overflow-anchor:none]">
-        <div className="px-5 pb-2 pt-4">
-          <Link
-            href={SEARCH_ENTRY_HREF}
-            onClick={(event) => {
-              onSearchEntryClick(event);
-              onClose?.();
-            }}
-            className={`flex h-11 items-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-[#F7F9FC] px-3 text-sm text-[#5B6577] ${FOCUS_RING}`}
-          >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" strokeWidth="1.8" strokeLinecap="round" className="shrink-0">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-            搜尋目的地或關鍵字
-          </Link>
-        </div>
-
-        <ul className="flex flex-col text-base font-medium text-[#1C2433]">
+        <ul className="flex flex-col gap-1 p-3 text-base font-medium">
           {navigation.categories.map((category) => {
             const options = category.submenu_enabled ? flyoutOptionsFor(category.key, navigation) : [];
             const href = category.redirect_url;
@@ -493,42 +478,25 @@ function MobileMenuBody({
                     aria-expanded={isExpanded}
                     aria-controls={panelId}
                     onClick={() => toggleCategory(category.key)}
-                    className={`${ROW_CLASS} ${isExpanded ? "font-bold text-[#0053E0]" : ""}`}
+                    className={rowClass(isExpanded)}
                   >
-                    {category.display_name}
-                    <Chevron direction={isExpanded ? "up" : "down"} active={isExpanded} />
+                    <RowBar active={isExpanded} />
+                    <span className="flex-1">{category.display_name}</span>
+                    <Chevron isOpen={isExpanded} />
                   </button>
-                  <div
-                    id={panelId}
-                    hidden={!isExpanded}
-                    className="flex flex-col gap-2.5 border-b border-[#EEF1F6] bg-[#F3F6FB] px-5 pb-[18px] pt-3.5"
-                  >
-                    {SUBMENU_HEADINGS[category.key] && (
-                      <span className="text-xs font-medium text-[#5B6577]">{SUBMENU_HEADINGS[category.key]}</span>
-                    )}
-                    <ul className="grid grid-cols-2 gap-2 text-sm font-normal">
-                      {options.map((option) => (
-                        <li key={option.label} className="min-w-0">
-                          <Link
-                            href={option.href}
-                            onClick={onClose}
-                            className={`flex min-h-11 items-center rounded-[10px] border border-[#E3E8F0] bg-white px-3 py-2 leading-snug hover:text-[#0053E0] ${FOCUS_RING}`}
-                          >
-                            {option.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    {href?.startsWith("/") && (
-                      <Link
-                        href={href}
-                        onClick={onClose}
-                        className={`flex min-h-11 items-center self-start rounded text-sm font-medium text-[#0053E0] ${FOCUS_RING}`}
-                      >
-                        查看全部{category.display_name} →
-                      </Link>
-                    )}
-                  </div>
+                  <ul id={panelId} hidden={!isExpanded} className="grid grid-cols-2 gap-x-2 py-2 pl-4 text-sm font-normal text-[#090909]">
+                    {options.map((option) => (
+                      <li key={option.label} className="min-w-0">
+                        <Link
+                          href={option.href}
+                          onClick={onClose}
+                          className={`flex min-h-11 items-center rounded-lg px-3 py-2 leading-snug active:bg-slate-50 active:text-[#0053E0] ${FOCUS_RING}`}
+                        >
+                          {option.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               );
             }
@@ -536,14 +504,9 @@ function MobileMenuBody({
             if (href && isExternalHref(href)) {
               return (
                 <li key={category.key}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose} className={ROW_CLASS}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose} className={rowClass()}>
+                    <RowBar />
                     {category.display_name}
-                    <span className="flex shrink-0 items-center gap-1.5 text-xs font-normal text-[#5B6577]">
-                      另開網站
-                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A94A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                      </svg>
-                    </span>
                   </a>
                 </li>
               );
@@ -552,38 +515,28 @@ function MobileMenuBody({
             return (
               <li key={category.key}>
                 {href?.startsWith("/") ? (
-                  <Link href={href} onClick={onClose} className={ROW_CLASS}>
+                  <Link href={href} onClick={onClose} className={rowClass()}>
+                    <RowBar />
                     {category.display_name}
-                    <Chevron direction="right" />
                   </Link>
                 ) : (
-                  <a href={href || "#"} onClick={onClose} className={ROW_CLASS}>
+                  <a href={href || "#"} onClick={onClose} className={rowClass()}>
+                    <RowBar />
                     {category.display_name}
-                    <Chevron direction="right" />
                   </a>
                 )}
               </li>
             );
           })}
-        </ul>
-
-        <div
-          className={`flex grow flex-col gap-4 bg-[#F3F6FB] px-5 pt-3 ${
-            hasContact ? "pb-4" : "pb-[calc(28px+env(safe-area-inset-bottom))]"
-          }`}
-        >
           {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onClose}
-              className={`flex min-h-11 items-center justify-between rounded text-[15px] font-medium text-[#1C2433] ${FOCUS_RING}`}
-            >
-              {item.label}
-              <Chevron direction="right" />
-            </Link>
+            <li key={item.href}>
+              <Link href={item.href} onClick={onClose} className={rowClass()}>
+                <RowBar />
+                {item.label}
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
       {hasContact && (
         <div
@@ -594,7 +547,7 @@ function MobileMenuBody({
           {telHref && (
             <a
               href={telHref}
-              className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
+              className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
             >
               <PhoneIcon size={16} stroke="#0053E0" className="shrink-0" />
               {footer?.phone}
@@ -605,7 +558,7 @@ function MobileMenuBody({
               href={lineHref}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex h-12 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
+              className={`flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
             >
               <LineIcon size={24} className="shrink-0 text-white" />
               <span className="sr-only">LINE </span>
@@ -618,8 +571,7 @@ function MobileMenuBody({
   );
 }
 
-function Chevron({ direction, active = false }: { direction: "up" | "down" | "right"; active?: boolean }) {
-  const path = { up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", right: "M9 6l6 6-6 6" }[direction];
+function Chevron({ isOpen }: { isOpen: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -627,13 +579,13 @@ function Chevron({ direction, active = false }: { direction: "up" | "down" | "ri
       height="18"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? "#0053E0" : "#8A94A6"}
+      stroke={isOpen ? "#0053E0" : "#8A94A6"}
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className="shrink-0"
     >
-      <path d={path} />
+      <path d={isOpen ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
     </svg>
   );
 }

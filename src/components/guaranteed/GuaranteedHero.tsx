@@ -15,7 +15,7 @@ export default function GuaranteedHero({ collection }: { collection?: PublicColl
         <span className="text-sm font-semibold uppercase tracking-[0.0857em] text-[#0053E0] max-md:text-xs max-md:tracking-[0.16em]">
           GUARANTEED DEPARTURE ／ 保證出團
         </span>
-        <h1 className="font-serif text-3xl font-bold leading-[1.3] tracking-[-0.005em] text-[#090909] max-md:text-[28px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[40px]">
+        <h1 className="font-serif text-3xl font-bold leading-[1.3] tracking-[-0.005em] text-[#090909] max-md:text-[26px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[40px]">
           {title}
         </h1>
         <p className="text-[15px] leading-[1.75] text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-[#4A5568] md:text-base">

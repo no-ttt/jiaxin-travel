@@ -47,7 +47,7 @@ export default function SearchSummary({
   return (
     <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center max-md:items-stretch max-md:gap-3">
       <div className="flex flex-col gap-1.5 max-md:gap-1">
-        <h1 className="text-[28px] font-bold text-[#090909] max-md:font-serif max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F]">
+        <h1 className="text-[28px] font-bold text-[#090909] max-md:font-serif max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F]">
           搜尋結果：{destination}
         </h1>
         <p

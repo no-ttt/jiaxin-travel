@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 import Dropdown from "@/components/ui/Dropdown";
@@ -18,25 +18,22 @@ function TextField({
   placeholder,
   value,
   onChange,
-  inputRef,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
-  inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
     <label className={FIELD_CLASS}>
       <span className={LABEL_CLASS}>{label}</span>
       <div className="flex h-[42px] items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] focus-within:border-[#0053E0] max-md:h-11">
         <input
-          ref={inputRef}
           type="text"
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-[#090909] outline-none placeholder:text-[#888888] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-[#6B7588]"
+          className="min-w-0 flex-1 bg-transparent text-sm text-[#090909] outline-none placeholder:text-[#888888] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-sm max-md:placeholder:text-[#6B7588]"
         />
       </div>
     </label>
@@ -78,7 +75,6 @@ export default function CompactSearchBar({
   onChange,
   onSearch,
   scopeLabel = "",
-  focusDestination = false,
 }: {
   query: SearchQuery;
   /** The search the results are for, summarised on the phone bar (defaults to `query`). */
@@ -91,10 +87,8 @@ export default function CompactSearchBar({
    * as a removable chip above the fields; desktop doesn't (its search drops the category).
    */
   scopeLabel?: string;
-  /** Phones: open the bar with 目的地 focused (the header／menu search links, `?focus=1`). */
-  focusDestination?: boolean;
 }) {
-  const [mobileOpen, setMobileOpen] = useState(focusDestination);
+  const [mobileOpen, setMobileOpen] = useState(false);
   // Phones: the 範圍 chip was removed (×) in the open bar; the next search then covers every trip.
   // Collapsing the bar without searching, or a new applied category, brings it back.
   const [scopeRemoved, setScopeRemoved] = useState(false);
@@ -107,23 +101,6 @@ export default function CompactSearchBar({
     if (mobileOpen) setScopeRemoved(false);
     setMobileOpen(!mobileOpen);
   };
-  // Arriving at ?focus=1 while already on the page (e.g. the menu's search link) opens it too.
-  const [prevFocusDestination, setPrevFocusDestination] = useState(focusDestination);
-  if (focusDestination !== prevFocusDestination) {
-    setPrevFocusDestination(focusDestination);
-    if (focusDestination) setMobileOpen(true);
-  }
-  const destinationRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!focusDestination) return;
-    // Phones only: the desktop bar is always open and keeps its focus as it was.
-    if (window.matchMedia("(max-width: 767px)").matches) destinationRef.current?.focus();
-    // Drop ?focus=1 once applied, so the next tap on the header／menu search link changes the URL
-    // and opens the bar again (same-URL links do nothing). Next syncs useSearchParams with it.
-    const url = new URL(window.location.href);
-    url.searchParams.delete("focus");
-    window.history.replaceState(null, "", url);
-  }, [focusDestination]);
   const [line1, line2] = summaryLines(applied ?? query, scopeLabel);
 
   return (
@@ -186,7 +163,6 @@ export default function CompactSearchBar({
         <TextField
           label="目的地"
           placeholder="輸入國家、地區或城市"
-          inputRef={destinationRef}
           value={query.destination}
           onChange={(destination) => onChange({ ...query, destination })}
         />
@@ -207,10 +183,10 @@ export default function CompactSearchBar({
             triggerClassName="flex h-[42px] w-full cursor-pointer items-center gap-2 rounded-[10px] border border-[#E0E3E8] bg-[#FAFAFA] px-[13px] text-left data-[open]:border-[#0053E0] max-md:h-11"
           >
             <Image src="/images/calendar-icon.svg" alt="" width={18} height={18} className="shrink-0" />
-            {/* Phones: 16px like the text boxes and 天數 beside it, and the homepage's 「選擇日期」. */}
+            {/* Phones: 16px once picked (placeholder 14px) like the text boxes and 天數 beside it, and the homepage's 「選擇日期」. */}
             <span
-              className={`min-w-0 flex-1 truncate text-sm max-md:text-base ${
-                query.startDate ? "text-[#090909] max-md:text-[#1C2433]" : "text-[#888888] max-md:text-[#6B7588]"
+              className={`min-w-0 flex-1 truncate text-sm ${
+                query.startDate ? "text-[#090909] max-md:text-base max-md:text-[#1C2433]" : "text-[#888888] max-md:text-[#6B7588]"
               }`}
             >
               {query.startDate ? (
@@ -254,7 +230,7 @@ export default function CompactSearchBar({
             setMobileOpen(false);
             setScopeRemoved(false);
           }}
-          className="flex h-[42px] w-full shrink-0 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] px-6 text-lg font-bold uppercase text-white transition hover:bg-[#0044b8] md:w-[200px] max-md:mt-1 max-md:h-12 max-md:text-base"
+          className="flex h-[42px] w-full shrink-0 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] px-6 text-lg font-bold uppercase text-white transition hover:bg-[#0044b8] md:w-[200px] max-md:mt-1 max-md:h-11 max-md:text-[15px]"
         >
           <Image src="/images/search-icon.svg" alt="" width={24} height={24} />
           搜尋行程

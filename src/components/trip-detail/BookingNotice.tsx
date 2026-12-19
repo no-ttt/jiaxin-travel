@@ -14,9 +14,9 @@ const PLACEHOLDER_CONTENT: Record<Exclude<Tab, "行前必讀">, string> = {
   出入境須知: "海關申報、行李限重與免稅規定，請參考各國海關最新公告，專員亦會於出發前提醒。",
 };
 
-/** Phones: 15px like the other long reading text; the intro line the banner already says is hidden. */
+/** Phones: 14px like the other body text; the intro line the banner already says is hidden. */
 const RICH_TEXT_CLASS =
-  "text-sm leading-relaxed text-[#333] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557] max-md:[&_p[data-notice-intro]]:hidden";
+  "text-sm leading-relaxed text-[#333] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-sm max-md:leading-[1.75] max-md:text-[#3A4557] max-md:[&_p[data-notice-intro]]:hidden";
 
 /** The fixed banner above every tab. */
 const NOTICE_INTRO = "為確保您有一趟美好的旅行，報名前請務必詳閱以下內容";

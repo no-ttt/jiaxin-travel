@@ -23,7 +23,7 @@ export default function ThemeHero({
         <span className="text-[13px] font-bold tracking-[0.1538em] text-[#14D7B6] max-md:text-xs max-md:tracking-[0.15em]">
           主題旅遊{themeName ? `　/　${themeName}` : ""}
         </span>
-        <h1 className="font-serif text-4xl font-black leading-tight text-white max-md:text-[30px] max-md:font-bold max-md:leading-[1.3] md:text-[48px] md:leading-[56px]">
+        <h1 className="font-serif text-4xl font-black leading-tight text-white max-md:text-[26px] max-md:font-bold max-md:leading-[1.3] md:text-[48px] md:leading-[56px]">
           {collection.title}
         </h1>
         {collection.subtitle && (

@@ -52,7 +52,6 @@ function toTripResult(trip: PublicTripCard): TripResult {
     currency: trip.currency,
     externalUrl: trip.trip_type === "external" ? trip.external_url : null,
     departureDate: trip.departure_date ?? null,
-    durationDays: trip.duration_days,
   };
 }
 
@@ -222,7 +221,6 @@ function SearchPageContent() {
             onChange={setQuery}
             onSearch={handleSearch}
             scopeLabel={scopeLabel}
-            focusDestination={searchParams.get("focus") === "1"}
           />
         </div>
 
@@ -312,7 +310,7 @@ function SearchPageContent() {
                       <button
                         type="button"
                         onClick={() => void refetch()}
-                        className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-[#DCE3EE] bg-white text-[15px] font-bold text-[#1C2433] md:hidden"
+                        className="mt-3 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-[#DCE3EE] bg-white text-[15px] font-bold text-[#1C2433] md:hidden"
                       >
                         重新搜尋
                       </button>

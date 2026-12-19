@@ -78,11 +78,11 @@ function FeatureCard({ block, clampOnPhone }: { block: FeatureBlock; clampOnPhon
       <SectionHeader title={block.title} />
       {block.bodyHtml !== undefined ? (
         // Rich text authored in the admin editor (行程特色).
-        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-[15px] max-md:text-[#3A4557] ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(clampOnPhone ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
+        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-sm max-md:text-[#3A4557] ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(clampOnPhone ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
       ) : (
         <div ref={bodyRef} className={`flex flex-col gap-5 ${clampClass}`}>
           {block.paragraphs.map((p, i) => (
-            <p key={i} className="whitespace-pre-line text-sm leading-[1.75] text-[#535F71] max-md:text-[15px] max-md:text-[#3A4557]">
+            <p key={i} className="whitespace-pre-line text-sm leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#3A4557]">
               {p}
             </p>
           ))}

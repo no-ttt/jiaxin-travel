@@ -66,46 +66,27 @@ html:has([data-scroll-lock]) {
 
 /*
  * 手機版（< 768px）。Header 掛載後會用實際高度覆寫 --header-height；這裡是伺服器渲染時的初始值。
- * --floating-offset：頁面有底部固定列（加 data-mobile-bottom-bar 屬性）時，固定列佔掉的高度。
- * --back-to-top-bottom：回到頂部按鈕離畫面底部的距離（不含 home indicator），疊在浮動 LINE 上方。
- * --floating-clearance：頁尾最下方留的空間（不含 home indicator），捲到底時浮動 LINE 不會壓在版權那幾行上。
  *
- * 浮動按鈕（LINE、回到頂部）避讓：容器加 data-floating-avoid（首頁搜尋卡、詢問表單、匯款資訊…），
- * 它進到畫面底部按鈕那一帶時按鈕會淡出；往下捲時也會淡出、停下後 LINE 回來（FloatingActions.tsx）。
- * 不需要 JavaScript 的情況寫在下面。
+ * 回到頂部按鈕避讓：容器加 data-floating-avoid（首頁搜尋卡、詢問表單、匯款資訊…），它進到畫面底部
+ * 按鈕那一帶時按鈕會淡出（FloatingActions.tsx）。不需要 JavaScript 的情況寫在下面。
  */
 @media screen and (max-width: 767px) {
   :root {
     --header-height: 60px;
-    /* LINE 離底 26px＋LINE 高 54px＋間距 12px */
-    --back-to-top-bottom: 92px;
-    /* LINE 離底 26px＋LINE 高 54px＋間距 16px */
-    --floating-clearance: 96px;
   }
-  /* 沒有浮動 LINE（頁尾設定沒填 LINE 網址）時，回到頂部放在 LINE 的位置；它只在往上捲時短暫出現，頁尾不另外留空間 */
-  body:not(:has([data-floating-line])) {
-    --back-to-top-bottom: 26px;
-    --floating-clearance: 28px;
-  }
-  /* 行程頁底部固定列（72px）：LINE 放進固定列裡（TripDetail 設計稿），不顯示浮動 LINE；
-     固定列已經有頁內錨點，也不顯示回到頂部（免得蓋住「全部展開」和每天的展開列） */
-  body:has([data-mobile-bottom-bar]) {
-    --floating-offset: 76px;
-    --back-to-top-bottom: 88px;
-    --floating-clearance: 28px;
-  }
-  body:has([data-mobile-bottom-bar]) :is([data-floating-line], [data-back-to-top]) {
+  /* 行程頁有底部固定列，已經有頁內錨點，不顯示回到頂部（免得蓋住「全部展開」和每天的展開列） */
+  body:has([data-mobile-bottom-bar]) [data-back-to-top] {
     display: none;
   }
   /* 全螢幕選單、日期選擇器（底部彈出）開啟時鎖住背景捲動（理由見上方 data-scroll-lock） */
   html:has(#site-menu[data-open], [data-date-picker-panel]) {
     overflow: hidden;
   }
-  /* 日期選擇器、下拉選單展開時先收起浮動按鈕（LINE、回到頂部），免得蓋住「確認」或選項 */
-  body:has([data-date-picker-panel], [data-dropdown-list]) :is([data-floating-line], [data-back-to-top]) {
+  /* 日期選擇器、下拉選單展開時先收起回到頂部，免得蓋住「確認」或選項 */
+  body:has([data-date-picker-panel], [data-dropdown-list]) [data-back-to-top] {
     display: none;
   }
-  /* 正在輸入（文字欄位、下拉 select 有焦點，鍵盤打開）時收起浮動按鈕，免得壓在欄位上或誤觸 */
+  /* 正在輸入（文字欄位、下拉 select 有焦點，鍵盤打開）時收起回到頂部，免得壓在欄位上或誤觸 */
   body:has(
       :is(
           input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"], [type="image"]),
@@ -114,7 +95,7 @@ html:has([data-scroll-lock]) {
           [contenteditable]:not([contenteditable="false"])
         ):focus
     )
-    :is([data-floating-line], [data-back-to-top]) {
+    [data-back-to-top] {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -292,10 +273,17 @@ body {
   }
 }
 
-/* 首頁影片「查看行程」: always shown on touch screens; on hover-capable screens only while the
-   pointer is over the video (or the link has keyboard focus). Opacity comes from the component. */
+/* 首頁影片「查看行程」: on phones and touch screens it fades in once the video has been started; on
+   hover-capable screens it shows only while the pointer is over the video (or the link has keyboard focus). Opacity comes from the component. */
 .video-trip-link {
   opacity: var(--trip-link-opacity, 0.9);
+}
+@media (width < 48rem) or (hover: none) {
+  .video-trip-link:not([data-started]) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 @media (hover: hover) {
   .video-tile:not(:hover) .video-trip-link:not(:focus-visible) {

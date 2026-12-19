@@ -20,7 +20,7 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
 
       <div className={CONTENT_CARD_CLASS}>
         {steps.length > 0 && (
-          // Phones show the steps as a numbered timeline (STEP 1…); larger screens keep the divided list.
+          // Phones show the steps as a numbered timeline (1, 2…); larger screens keep the divided list.
           <ol className="flex flex-col gap-9 max-md:gap-0">
             {steps.map((step, index) => {
               const isLast = index === steps.length - 1;
@@ -34,9 +34,6 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
                     {!isLast && <span className="mt-1.5 w-0.5 flex-1 bg-[#D6E2F7]" />}
                   </div>
                   <div className={`flex min-w-0 flex-1 flex-col gap-1.5 md:contents ${isLast ? "" : "max-md:pb-6"}`}>
-                    <span className="text-xs font-semibold tracking-[0.12em] text-[#0053E0] md:hidden">
-                      STEP {index + 1}
-                    </span>
                     <h3 className={SECTION_TITLE_CLASS}>{step.title}</h3>
                     <div
                       className={BODY_HTML_CLASS}
@@ -51,14 +48,14 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
 
         {payment.visible && (
           // Anchor for the footer's 匯款資訊 link (/pages/payment-info); scroll-mt clears the sticky header.
-          // data-floating-avoid: the phone's floating LINE button steps aside while this card (with 複製帳號 on
+          // data-floating-avoid: the phone's floating 回到頂部 button steps aside while this card (with 複製帳號 on
           // its right edge) passes the bottom of the screen.
           <div
             id="payment-info"
             data-floating-avoid
             className="flex scroll-mt-28 flex-col gap-4 rounded-[20px] bg-[#EDF5FF]/60 px-5 py-5 md:px-6 max-md:scroll-mt-[calc(var(--header-height)+65px)] max-md:gap-3 max-md:rounded-[14px] max-md:bg-[#F3F6FB] max-md:p-4"
           >
-            <h3 className="text-2xl font-medium text-[#090909] max-md:text-[17px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#0B1E3F]">
+            <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:leading-[1.5] max-md:text-[#0B1E3F]">
               匯款資訊
             </h3>
             <div className="flex flex-col gap-2.5 max-md:gap-2 max-md:text-sm">
@@ -110,7 +107,7 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
                 <path d="M9 18h6M10 22h4" />
                 <path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z" />
               </svg>
-              <h3 className="text-2xl font-medium text-[#090909] max-md:text-[17px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#7A4B00]">
+              <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:leading-[1.5] max-md:text-[#7A4B00]">
                 溫馨提醒
               </h3>
             </div>

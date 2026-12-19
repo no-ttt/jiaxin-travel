@@ -34,9 +34,6 @@ export default function TermsHero() {
         }}
       />
       <div className="relative flex w-full max-w-[800px] flex-col gap-2 md:gap-4">
-        <span className="font-sans text-xs font-semibold tracking-[0.16em] text-[#9FBDF5] md:hidden">
-          TRAVELER SERVICE
-        </span>
         <h1 className="font-serif text-3xl font-bold text-white md:text-4xl lg:text-[48px] lg:leading-[64px] max-md:text-[26px] max-md:leading-[1.35]">
           旅客須知及服務條款
         </h1>

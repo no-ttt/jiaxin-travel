@@ -4,8 +4,8 @@ import { getPageItems, type PageItem } from "@/lib/pagination";
 
 /**
  * Phones get a shorter row, as in the mobile design (‹ 1 2 3 … ›): at most three page buttons,
- * always page 1 and the current page. With 44px buttons it then fits 360px beside the floating
- * LINE button (see the nav below). Always a subset of the desktop row, apart from an ellipsis the
+ * always page 1 and the current page. With 44px buttons it then fits a
+ * 320px screen. Always a subset of the desktop row, apart from an ellipsis the
  * shorter row may need.
  */
 function getMobilePageItems(current: number, pageCount: number): PageItem[] {
@@ -53,13 +53,10 @@ export default function Pagination({
   const mobileBox = "max-md:h-11 max-md:w-11 max-md:rounded-[10px] max-md:border-[#E3E8F0] max-md:bg-white";
 
   return (
-    // Phones: the ::before／::after spacers centre the row but keep 58px on the right clear, so
-    // the floating LINE button (54px, 16px from the edge) never covers 下一頁 or a page button.
-    // Their negative margins cancel the gap they would add.
     // Phones drop a single-page row (‹ 1 › with both arrows disabled does nothing); desktop keeps it.
     <nav
       aria-label="分頁"
-      className={`flex items-center justify-center gap-2 py-4 max-md:gap-1.5 max-md:py-2 max-md:before:-mr-1.5 max-md:before:flex-1 max-md:before:content-[''] max-md:after:-ml-1.5 max-md:after:min-w-[58px] max-md:after:flex-1 max-md:after:content-['']${
+      className={`flex items-center justify-center gap-2 py-4 max-md:gap-1.5 max-md:py-2${
         pageCount <= 1 ? " max-md:hidden" : ""
       }`}
     >

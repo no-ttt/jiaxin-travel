@@ -12,7 +12,6 @@ import { inquiriesApi } from "@/lib/api/endpoints/inquiries";
 import { priceAffixes } from "@/lib/currency";
 import type { TripDetail } from "@/components/trip-detail/types";
 import Dropdown from "@/components/ui/Dropdown";
-import AskOnLine from "@/components/ui/AskOnLine";
 import { usePublicTrip } from "@/lib/api/hooks/useTrips";
 
 const TIME_SLOTS = ["上午（09:00-12:00）", "下午（13:00-17:00）", "晚上（18:00-20:00）"];
@@ -23,7 +22,7 @@ const TIME_SLOTS = ["上午（09:00-12:00）", "下午（13:00-17:00）", "晚�
  * enough to find the fields at a glance (placeholder 4.6:1), and match the dropdowns.
  */
 const MOBILE_FIELD_CLASS =
-  "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-[#6B7588]";
+  "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-sm max-md:placeholder:text-[#6B7588]";
 
 const PHONE_OR_LINE_ERROR = "聯絡電話與 Line ID 請至少填寫一項。";
 
@@ -62,16 +61,6 @@ function LightbulbIcon() {
         strokeLinejoin="round"
       />
       <path d="M7.8 16H12.2M8.3 17.5H11.7" stroke="#6696E6" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function InfoIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="mt-[3px] shrink-0">
-      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M8 7.2V11.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
     </svg>
   );
 }
@@ -178,19 +167,17 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
     >
       <div className="flex flex-col gap-2 max-md:px-1">
         <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">CONTACT US</span>
-        <h1 className="font-serif text-[34px] font-bold text-[#090909] max-md:text-[28px] max-md:leading-[1.3] max-md:text-[#0B1E3F]">立即洽詢</h1>
+        <h1 className="font-serif text-[34px] font-bold text-[#090909] max-md:text-[26px] max-md:leading-[1.3] max-md:text-[#0B1E3F]">立即洽詢</h1>
         {/* Phones: breaks at the comma, never leaving 「諮詢。」 alone. */}
-        <p className="text-[15px] leading-[1.6] text-[#535F71] max-md:text-[#4A5568] max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]">
+        <p className="text-[15px] max-md:text-sm leading-[1.6] text-[#535F71] max-md:text-[#4A5568] max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]">
           請留下您的聯絡方式，我們將盡快為您安排行程諮詢。
         </p>
-        {/* Phones: the floating LINE steps aside for the whole form, so offer LINE here instead. */}
-        <AskOnLine className="pt-1" />
       </div>
 
       {!trip && isTripLoading && <TripCardSkeleton />}
 
       {trip && (
-        // data-floating-avoid: on phones the floating LINE／回到頂部 step aside while this is at the
+        // data-floating-avoid: on phones the floating 回到頂部 steps aside while this is at the
         // bottom of the screen (it would cover 查看行程).
         <div
           data-floating-avoid
@@ -222,7 +209,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
                 </svg>
               </Link>
             </div>
-            <span className="font-serif text-lg font-semibold leading-[1.4] text-[#090909] max-md:text-[17px] max-md:text-[#0B1E3F]">
+            <span className="font-serif text-lg font-semibold leading-[1.4] text-[#090909] max-md:text-base max-md:text-[#0B1E3F]">
               {trip.title}
             </span>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[13px] text-[#535F71] max-md:gap-x-2 max-md:gap-y-0.5 max-md:leading-[1.7] max-md:text-[#4A5568]">
@@ -244,7 +231,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
         </div>
       )}
 
-      {/* data-floating-avoid: on phones the floating LINE／回到頂部 step aside while the form is at the
+      {/* data-floating-avoid: on phones the floating 回到頂部 steps aside while the form is at the
           bottom of the screen, so they never sit on a field or the submit button. */}
       <div
         data-floating-avoid
@@ -353,12 +340,11 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
               )}
             </p>
           )}
-          {/* Phones: the disabled button is a readable grey (not a faint blue) and says why below. */}
+          {/* Phones: the disabled button is a readable grey (not a faint blue). */}
           <button
             type="submit"
             disabled={!agreed || isSubmitting}
-            aria-describedby={agreed ? undefined : "contact-submit-hint"}
-            className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
+            className="flex h-14 max-md:h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
           >
             {isSubmitting ? (
               "送出中…"
@@ -369,15 +355,6 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
               </>
             )}
           </button>
-          {!agreed && (
-            <p
-              id="contact-submit-hint"
-              className="-mt-3 flex items-start justify-center gap-1.5 text-sm leading-[1.6] text-[#3A4557] md:hidden"
-            >
-              <InfoIcon />
-              勾選上方「我已閱讀並同意」後即可送出
-            </p>
-          )}
         </form>
         <SubmittedDialog open={submitted} onClose={closeSubmitted} />
       </div>
@@ -444,7 +421,7 @@ function TextInput({
       type={type}
       placeholder={placeholder}
       required={required}
-      className={`h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
+      className={`h-12 max-md:h-11 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
     />
   );
 }

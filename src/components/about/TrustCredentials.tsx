@@ -26,7 +26,7 @@ export default function TrustCredentials() {
                 fill="currentColor"
               />
             </svg>
-            <p className="font-serif text-2xl font-bold leading-[1.55] text-[#090909] max-md:text-[21px] max-md:leading-[1.5] max-md:text-[#0B1E3F]">
+            <p className="font-serif text-2xl font-bold leading-[1.55] text-[#090909] max-md:text-xl max-md:leading-[1.5] max-md:text-[#0B1E3F]">
               安心，是看得見的承諾。
             </p>
           </div>

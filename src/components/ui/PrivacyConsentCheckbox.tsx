@@ -96,7 +96,7 @@ function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () =>
       >
         {/* Phones: an X to close without agreeing (Esc／tapping outside aren't obvious on a phone). */}
         <div className="border-b border-[#E0E3E8] px-6 py-4 sm:px-8 max-md:flex max-md:items-center max-md:justify-between max-md:gap-2 max-md:py-2 max-md:pl-5 max-md:pr-2">
-          <h2 id="privacy-notice-title" className="text-lg font-bold text-[#090909] max-md:text-[17px] max-md:text-[#0B1E3F]">
+          <h2 id="privacy-notice-title" className="text-lg font-bold text-[#090909] max-md:text-base max-md:text-[#0B1E3F]">
             個人資料蒐集與使用說明
           </h2>
           <button
@@ -111,11 +111,11 @@ function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () =>
           </button>
         </div>
 
-        {/* Phones: legal text at the long-form reading size (15px, 1.75 line height), darker grey. */}
+        {/* Phones: legal text at the body size (14px, 1.75 line height), darker grey. */}
         <div
           ref={bodyRef}
           onScroll={checkReadToEnd}
-          className="flex flex-col gap-5 overflow-y-auto px-6 py-5 text-sm leading-[1.7] text-[#535F71] sm:px-8 max-md:px-5 max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557]"
+          className="flex flex-col gap-5 overflow-y-auto px-6 py-5 text-sm leading-[1.7] text-[#535F71] sm:px-8 max-md:px-5 max-md:text-sm max-md:leading-[1.75] max-md:text-[#3A4557]"
         >
           {SECTIONS.map((section) => (
             <section key={section.title} className="flex flex-col gap-1.5">
@@ -169,18 +169,11 @@ function PrivacyNoticeContent({ onAcknowledge, onClose }: { onAcknowledge: () =>
         </div>
 
         <div className="border-t border-[#E0E3E8] px-6 py-4 sm:px-8 max-md:px-5 max-md:pt-3">
-          {/* Phones: why 「我知道了」 is still off. */}
-          {!readToEnd && (
-            <p id="privacy-notice-hint" className="mb-2.5 text-center text-[13px] leading-[1.5] text-[#4A5568] md:hidden">
-              閱讀至最下方後，即可按「我知道了」
-            </p>
-          )}
           <button
             type="button"
             onClick={onAcknowledge}
             disabled={!readToEnd}
-            aria-describedby={readToEnd ? undefined : "privacy-notice-hint"}
-            className="flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-sm font-bold text-white hover:bg-[#0047c2] disabled:cursor-not-allowed disabled:bg-[#B4BED1] disabled:hover:bg-[#B4BED1] max-md:h-12 max-md:text-base max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577] max-md:disabled:hover:bg-[#E3E8F0]"
+            className="flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-sm font-bold text-white hover:bg-[#0047c2] disabled:cursor-not-allowed disabled:bg-[#B4BED1] disabled:hover:bg-[#B4BED1] max-md:text-[15px] max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577] max-md:disabled:hover:bg-[#E3E8F0]"
           >
             我知道了
           </button>

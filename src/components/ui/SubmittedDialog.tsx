@@ -45,10 +45,10 @@ export default function SubmittedDialog({ open, onClose }: { open: boolean; onCl
           </svg>
         </span>
 
-        <h2 id="submitted-dialog-title" className="mt-5 text-[22px] font-bold leading-[1.2] text-[#0A0A0C]">
+        <h2 id="submitted-dialog-title" className="mt-5 text-[22px] max-md:text-xl font-bold leading-[1.2] text-[#0A0A0C]">
           需求已送出！
         </h2>
-        <p className="mt-4 max-w-[360px] text-[15px] leading-[1.2] text-[#535F71]">
+        <p className="mt-4 max-w-[360px] text-[15px] max-md:text-sm leading-[1.2] text-[#535F71]">
           感謝您的填寫，我們的專屬顧問將於 1–2 個工作天內與您聯繫，請留意來電或 Email 通知。
         </p>
 
@@ -56,7 +56,7 @@ export default function SubmittedDialog({ open, onClose }: { open: boolean; onCl
           ref={confirmRef}
           type="button"
           onClick={onClose}
-          className="mt-6 flex h-12 w-40 cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-base font-bold text-white transition hover:bg-[#0044b8]"
+          className="mt-6 flex h-12 max-md:h-11 w-40 cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-base max-md:text-[15px] font-bold text-white transition hover:bg-[#0044b8]"
         >
           確定
         </button>

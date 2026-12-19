@@ -7,8 +7,7 @@ import type { TripDetail } from "./types";
 
 /**
  * Phones only (< 768px): bar fixed to the bottom with the price, LINE and 立即洽詢 (design「TripDetail」).
- * `data-mobile-bottom-bar` hides the site's floating LINE button on this page (globals.css): LINE is in
- * the bar instead. The page reserves the bar's 72px at its end (TripDetailView); the footer adds the
+ * `data-mobile-bottom-bar` hides the floating 回到頂部 button on this page (globals.css). The page reserves the bar's 72px at its end (TripDetailView); the footer adds the
  * home-indicator inset.
  */
 export default function MobileBookingBar({ trip }: { trip: TripDetail }) {
@@ -43,7 +42,7 @@ export default function MobileBookingBar({ trip }: { trip: TripDetail }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LINE 線上諮詢"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#06C755] text-white transition hover:bg-[#05b34c]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#06C755] text-white transition hover:bg-[#05b34c]"
           >
             <LineIcon size={34} />
           </a>
@@ -53,7 +52,7 @@ export default function MobileBookingBar({ trip }: { trip: TripDetail }) {
         <a
           href={trip.externalUrl ?? `/contact?tripId=${encodeURIComponent(trip.id)}`}
           {...(trip.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="flex h-12 w-[132px] shrink-0 max-[374px]:w-[116px] items-center justify-center gap-1 rounded-xl bg-[#0053E0] text-base font-bold text-white transition hover:bg-[#0044b8]"
+          className="flex h-11 w-[120px] shrink-0 max-[374px]:w-[108px] items-center justify-center gap-1 rounded-xl bg-[#0053E0] text-[15px] font-bold text-white transition hover:bg-[#0044b8]"
         >
           立即洽詢
           {trip.externalUrl && (

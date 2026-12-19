@@ -59,16 +59,13 @@ export default function JourneyGallery({ stories }: { stories: JourneyStory[] })
       <JourneyAlbumOverlay story={openStory} onClose={() => setOpenStory(null)} />
 
       {hasMore && (
-        // Phones: the same full-width 48px load-more (count above, ↓) as the trip list pages.
+        // Phones: the same full-width 48px load-more (with ↓) as the trip list pages.
         <div className="flex w-full flex-col items-center gap-2.5 md:contents">
-          <span className="text-[13px] text-[#5B6577] md:hidden">
-            已顯示 {visibleStories.length} / {stories.length} 則旅程
-          </span>
           <button
             type="button"
             data-floating-avoid
             onClick={() => setVisibleCount((count) => Math.min(count + LOAD_MORE_COUNT, stories.length))}
-            className="flex w-full max-w-[1200px] cursor-pointer items-center justify-center gap-[18px] py-6 max-md:h-12 max-md:gap-2 max-md:rounded-xl max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:py-0 max-md:text-[#0053E0] max-md:transition max-md:active:bg-[#EEF4FF]"
+            className="flex w-full max-w-[1200px] cursor-pointer items-center justify-center gap-[18px] py-6 max-md:h-11 max-md:gap-2 max-md:rounded-xl max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:py-0 max-md:text-[#0053E0] max-md:transition max-md:active:bg-[#EEF4FF]"
           >
             <span className="h-px flex-1 max-w-[280px] bg-[#E0E3E8] max-md:hidden" />
             <span className="text-sm font-semibold tracking-[0.0357em] text-[#535F71] transition hover:text-[#0053E0] max-md:hidden">

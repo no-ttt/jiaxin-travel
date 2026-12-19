@@ -17,7 +17,7 @@ import { DEFAULT_BUTTON_COLOR } from "./colors";
 import { useCollectionPages } from "./useCollectionPages";
 
 const MOBILE_BUTTON =
-  "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-bold text-white transition active:opacity-90";
+  "flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-bold text-white transition active:opacity-90";
 
 /**
  * Phones: a theme without trips says what to do next instead of ending there — every trip (in the
@@ -35,7 +35,7 @@ function MobileEmptyState({ buttonColor }: { buttonColor: string }) {
           <path d="M3 10h18M8 3v4M16 3v4" />
         </svg>
       </span>
-      <p className="mt-4 text-[17px] font-bold leading-[1.45] text-white">此主題目前尚無行程</p>
+      <p className="mt-4 text-base font-bold leading-[1.45] text-white">此主題目前尚無行程</p>
       {/* Each phrase stays on one line, so the lines break between phrases. */}
       <p className="mt-2 text-sm leading-[1.75] text-[#A29DB0]">
         {(lineUrl
@@ -47,7 +47,7 @@ function MobileEmptyState({ buttonColor }: { buttonColor: string }) {
           </span>
         ))}
       </p>
-      {/* The floating LINE／回到頂部 step aside while these buttons are at the bottom of the screen. */}
+      {/* The floating 回到頂部 steps aside while these buttons are at the bottom of the screen. */}
       <div data-floating-avoid className="mt-5 flex w-full flex-col gap-2.5">
         <Link href="/search" className={MOBILE_BUTTON} style={{ backgroundColor: buttonColor }}>
           看全部行程
@@ -79,7 +79,7 @@ export default function ThemeCollectionView({
   failed?: boolean;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { trips, total, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection);
+  const { trips, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection);
 
   return (
     <div className="flex flex-1 flex-col bg-[#0B090F]">
@@ -93,13 +93,6 @@ export default function ThemeCollectionView({
         {collection ? (
           <>
             <ThemeHero collection={collection} themeName={themeName} />
-
-            {/* Phones (mobile design): trip count above the list. */}
-            {trips.length > 0 && (
-              <p className="px-5 pt-4 text-[13px] text-[#A29DB0] md:hidden">
-                共 <b className="font-bold text-white">{total}</b> 個行程
-              </p>
-            )}
 
             <div className="flex flex-col gap-7 px-4 pb-10 pt-5 md:gap-12 md:px-8 md:pb-12 md:pt-12 lg:px-[100px] lg:pb-20 lg:pt-20">
               {trips.length > 0 ? (
@@ -116,17 +109,14 @@ export default function ThemeCollectionView({
               )}
 
               {hasMore && (
-                // Phones: the same full-width 48px「查看更多行程」 (count above, ↓) on every list page.
+                // Phones: the same full-width 48px「查看更多行程」 (with ↓) on every list page.
                 <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
-                  <span className="text-[13px] text-[#A29DB0] md:hidden">
-                    已顯示 {trips.length} / {total} 個行程
-                  </span>
                   <button
                     type="button"
                     data-floating-avoid
                     onClick={loadMore}
                     disabled={isLoadingMore}
-                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-12 max-md:w-full max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
+                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
                     style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
                   >
                     {isLoadingMore ? <Spinner /> : "查看更多行程"}

@@ -28,7 +28,7 @@ export default function MeianView({
   pageSize: number;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { trips, total, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection, pageSize);
+  const { trips, hasMore, loadMore, isLoadingMore, loadMoreFailed } = useCollectionPages(collection, pageSize);
   const hasTrips = trips.length > 0 || hasMore;
 
   return (
@@ -41,13 +41,6 @@ export default function MeianView({
 
       <main className="flex-1">
         <MeianHero collection={collection} />
-
-        {/* Phones (mobile design): trip count above the list. */}
-        {hasTrips && (
-          <p className="border-b border-[#EEF1F6] px-5 py-3.5 text-[13px] text-[#5B6577] md:hidden">
-            共 <b className="font-bold text-[#1C2433]">{total}</b> 個行程
-          </p>
-        )}
 
         {/* No trips: drop the empty list block so the inquiry sits one section gap (40/60px) below the hero. */}
         {hasTrips && (
@@ -62,18 +55,15 @@ export default function MeianView({
             )}
 
             {hasMore && (
-              // Phones: the same full-width 48px「查看更多行程」 (count above, ↓ — the list grows here,
+              // Phones: the same full-width 48px「查看更多行程」 (with ↓ — the list grows here,
               // it doesn't go to another page) on every list page.
               <div className="flex flex-col items-center gap-2 max-md:gap-2.5">
-                <span className="text-[13px] text-[#5B6577] md:hidden">
-                  已顯示 {trips.length} / {total} 個行程
-                </span>
                 <button
                   type="button"
                   data-floating-avoid
                   onClick={loadMore}
                   disabled={isLoadingMore}
-                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-12 max-md:w-full max-md:border-0 max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
+                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-0 max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
                   style={{ backgroundColor: collection?.button_color ?? DEFAULT_BUTTON_COLOR }}
                 >
                   {isLoadingMore ? <Spinner /> : "查看更多行程"}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { priceAffixes } from "@/lib/currency";
-import { CARD_SHADOW, DepartureDate, ExternalTripBadge, TripCardLink } from "@/components/trip-card/TripCardParts";
+import { CARD_SHADOW, DepartureDate, TripCardLink } from "@/components/trip-card/TripCardParts";
 
 export type TripResult = {
   /** Trip code — the detail page route segment. */
@@ -15,7 +15,6 @@ export type TripResult = {
   /** Next departure (YYYY-MM-DD), shown as 「出發」. */
   departureDate?: string | null;
   /** Trip length in days; phones show 「・N 天」 beside the date. */
-  durationDays?: number | null;
 };
 
 export default function TripResultCard({ trip }: { trip: TripResult }) {
@@ -46,36 +45,15 @@ export default function TripResultCard({ trip }: { trip: TripResult }) {
             {trip.description}
           </p>
         </div>
-        {/* Phones: a partner trip's two-line left column (date, then its badge) sits centred against
-            the price, like the theme／美安 cards; otherwise date and price share a baseline. */}
-        <div
-          className={`flex items-center justify-between gap-3 border-t border-[#C3C6D6] pt-3 max-md:border-[#EEF1F6] max-md:pt-2.5 ${
-            trip.externalUrl ? "" : "max-md:items-baseline"
-          }`}
-        >
+        <div className="flex items-center justify-between gap-3 border-t border-[#C3C6D6] pt-3 max-md:items-baseline max-md:border-[#EEF1F6] max-md:pt-2.5">
           {/* Same details as the desktop card; phones drop the TWD prefix, like the homepage cards. */}
-          {/* Phones: 「2026/12/16 出發・5 天」, and under it the partner-site badge (same place as on the
-              other trip cards); from md both wrappers drop out and the row is as before. */}
-          <span className="flex min-w-0 flex-col items-start gap-1.5 md:contents">
-            <span className="flex min-w-0 items-baseline whitespace-nowrap md:contents">
-              <DepartureDate date={trip.departureDate} compactOnMobile />
-              {trip.durationDays != null && trip.durationDays > 0 && (
-                <span className="text-[13px] font-medium leading-none text-[#3A4557] md:hidden">
-                  {trip.departureDate ? "・" : ""}
-                  {trip.durationDays} 天
-                </span>
-              )}
-            </span>
-            {/* Phones: say up front that this card leaves for the partner's site (new tab). */}
-            {trip.externalUrl && <ExternalTripBadge />}
-          </span>
-          {/* The floating LINE button never comes to rest on the price (FloatingActions). */}
-          <div data-floating-keep-clear className="flex items-baseline gap-1">
+          <DepartureDate date={trip.departureDate} compactOnMobile />
+          <div className="flex items-baseline gap-1">
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
             <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold max-md:leading-7">
               {trip.price}
             </span>
-            <span className="text-[13px] leading-6 text-[#002366] max-md:text-[#5B6577]">{suffix}</span>
+            <span className="text-[13px] max-md:text-xs leading-6 text-[#002366] max-md:text-[#5B6577]">{suffix}</span>
           </div>
         </div>
       </div>

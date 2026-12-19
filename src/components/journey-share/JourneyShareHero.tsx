@@ -10,7 +10,7 @@ export default function JourneyShareHero() {
         <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
           JOURNEY STORIES
         </span>
-        <h1 className="font-serif text-4xl font-bold text-[#090909] max-md:text-[28px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[48px]">
+        <h1 className="font-serif text-4xl font-bold text-[#090909] max-md:text-[26px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[48px]">
           旅程分享
         </h1>
         <p className="text-base leading-[1.65] text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-balance max-md:text-[#4A5568]">

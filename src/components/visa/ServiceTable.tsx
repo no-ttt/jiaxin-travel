@@ -46,7 +46,7 @@ export default function ServiceTable({ columns, rows, mobileLayout = "cards" }: 
           ))}
         </div>
       ) : (
-        // data-floating-avoid: the rows' LINE marks sit on the right edge, under the floating LINE button.
+        // data-floating-avoid: the rows' LINE marks sit on the right edge, under the floating 回到頂部 button.
         <ul data-floating-avoid className="flex flex-col overflow-hidden rounded-2xl border border-[#E3E8F0] bg-white md:hidden">
           {rows.map((row) => {
             const rowLineUrl = lineFor(row);

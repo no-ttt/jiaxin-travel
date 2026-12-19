@@ -74,18 +74,17 @@ function ExternalLinkIcon() {
 
 /**
  * 「查看行程」over the player (設計稿互動註記): on hover-capable screens it only shows while the
- * pointer is over the video; on touch screens it always shows. While the video plays it drops to
+ * pointer is over the video; on phones and touch screens it fades in once the video has been started. While the video plays it drops to
  * 0.45 opacity, otherwise 0.9 — it stays clickable either way and opens the trip in a new tab.
  */
-function TripLinkButton({ href, isPlaying }: { href: string; isPlaying: boolean }) {
+function TripLinkButton({ href, isStarted, isPlaying }: { href: string; isStarted: boolean; isPlaying: boolean }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       style={{ "--trip-link-opacity": isPlaying ? 0.45 : 0.9 } as React.CSSProperties}
-      // Phones: the floating LINE button never rests on this link.
-      data-floating-keep-clear
+      data-started={isStarted || undefined}
       // Phones: an invisible ::after grows the tap area past 44px.
       className="video-trip-link absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium leading-[1.45] text-[#002366] shadow-[0px_2px_8px_rgba(0,0,0,0.12)] transition-opacity duration-200 max-md:after:absolute max-md:after:-inset-2 max-md:after:content-[''] sm:right-4 sm:top-4"
     >
@@ -104,7 +103,7 @@ function VideoTile({
   video: VideoItem;
   variant: "featured" | "supporting";
   className: string;
-  /** Phones (< md): the box holding the video and the title under it. */
+  /** Phones (< md): the box holding the video. */
   mobileClassName: string;
 }) {
   // `hasStarted` swaps the cover for the player; `isPlaying` follows the player (play / pause / end).
@@ -112,7 +111,7 @@ function VideoTile({
   const [isPlaying, setIsPlaying] = useState(false);
   return (
     // From md up the wrapper is `contents`, so the tile lays out exactly as before.
-    <div className={`flex flex-col gap-2.5 md:contents ${mobileClassName}`}>
+    <div className={`md:contents ${mobileClassName}`}>
       <div className={`video-tile relative ${className}`}>
         <VideoCard
           video={video}
@@ -124,10 +123,11 @@ function VideoTile({
           }}
           onPlayingChange={setIsPlaying}
         />
-        {video.linkUrl && <TripLinkButton href={video.linkUrl} isPlaying={isPlaying} />}
+        {/* A tile with nothing to play has no "started" to wait for. */}
+        {video.linkUrl && (
+          <TripLinkButton href={video.linkUrl} isStarted={hasStarted || !video.source} isPlaying={isPlaying} />
+        )}
       </div>
-      {/* Phones (design): the title sits under the video instead of over it. */}
-      <p className="text-[15px] font-bold leading-[1.5] text-[#1C2433] md:hidden">{video.title}</p>
     </div>
   );
 }
@@ -205,9 +205,8 @@ function VideoCard({
           無縮圖
         </div>
       )}
-      {/* Phones show the title under the video, so the cover needs no darkening. */}
-      <div className="absolute inset-0 bg-[#002366]/10 max-md:hidden" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/0 to-black/64 max-md:hidden" />
+      <div className="absolute inset-0 bg-[#002366]/10" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/0 to-black/64" />
 
       <div className="absolute inset-0 flex items-center justify-center">
         <div
@@ -224,13 +223,13 @@ function VideoCard({
       </div>
 
       <div
-        className={`absolute right-4 text-white max-md:hidden ${
+        className={`absolute right-4 text-white ${
           isFeatured ? "bottom-6 left-6 sm:bottom-9 sm:left-9" : "bottom-4 left-4"
         }`}
       >
         <h3
           className={`font-bold ${
-            isFeatured ? "text-2xl sm:text-4xl" : "text-lg"
+            isFeatured ? "text-2xl max-md:text-lg sm:text-4xl" : "text-lg max-md:text-base"
           }`}
         >
           {video.title}

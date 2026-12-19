@@ -281,7 +281,7 @@ function DayCard({ day, open, onToggle }: { day: DayPlan; open: boolean; onToggl
                     {legendFor(point.type) && <span className="sr-only">（{legendFor(point.type)?.label}）</span>}
                   </h3>
                   {point.description && (
-                    <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058] max-md:text-left max-md:text-[15px] max-md:leading-[1.75] max-md:text-[#3A4557]">{point.description}</p>
+                    <p className="whitespace-pre-line text-justify text-base leading-[1.6] text-[#4A5058] max-md:text-left max-md:text-sm max-md:leading-[1.75] max-md:text-[#3A4557]">{point.description}</p>
                   )}
                 </div>
                 {point.image && (

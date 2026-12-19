@@ -28,7 +28,7 @@ export default function MeianInquirySection({
           <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
             EXCLUSIVE TRIP INQUIRY
           </span>
-          <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
+          <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
             美安客製包團需求單
           </h2>
           <p className="text-sm leading-[1.6] text-[#535F71] max-md:leading-[1.7] max-md:text-[#4A5568] md:text-[15px]">
@@ -56,7 +56,7 @@ export default function MeianInquirySection({
       </button>
 
       {/* Phones: folded, the heading alone doesn't read as a form, so a full-width button says so
-          (same toggle as the heading). The floating LINE／回到頂部 step aside while it is at the bottom. */}
+          (same toggle as the heading). The floating 回到頂部 steps aside while it is at the bottom. */}
       {!isOpen && (
         <div className="px-5 pb-6 md:hidden">
           <button
@@ -67,7 +67,7 @@ export default function MeianInquirySection({
               // This button goes away with the form open: keep focus on the heading toggle.
               toggleRef.current?.focus({ preventScroll: true });
             }}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#0053E0] bg-white text-[15px] font-bold text-[#0053E0] transition active:bg-[#EEF4FF]"
+            className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#0053E0] bg-white text-[15px] font-bold text-[#0053E0] transition active:bg-[#EEF4FF]"
           >
             展開填寫需求單
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

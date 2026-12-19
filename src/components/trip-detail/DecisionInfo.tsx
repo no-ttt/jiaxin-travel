@@ -113,7 +113,7 @@ export default function DecisionInfo({ trip }: { trip: TripDetail }) {
   return (
     <div className="flex break-inside-avoid flex-col gap-3 pb-10 max-md:gap-0 max-md:pb-0">
       <MobileCover trip={trip} />
-      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909] max-md:px-5 max-md:pt-3 max-md:text-[21px] max-md:font-bold max-md:text-[#0B1E3F]">
+      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909] max-md:px-5 max-md:pt-3 max-md:text-xl max-md:font-bold max-md:text-[#0B1E3F]">
         {trip.coverHeadline || trip.title}
       </h1>
       <MobileSummary trip={trip} />

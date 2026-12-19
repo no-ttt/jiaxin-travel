@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
-import LineIcon from "@/components/ui/LineIcon";
 
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -24,117 +23,61 @@ export default function FloatingActions() {
 }
 
 /*
- * Phones (< 768px): when the floating LINE and 回到頂部 buttons show. They sit over the page's
- * bottom-right corner, so they step aside instead of covering what the visitor is working with:
- *
- * - A container marked `data-floating-avoid` (the homepage search card, the inquiry forms, 匯款資訊)
- *   that reaches into the strip of screen the buttons occupy hides both, until it scrolls away.
- * - LINE fades out while the page scrolls and comes back once scrolling stops, but only if it would
- *   not sit on an element marked `data-floating-keep-clear` (card prices, chips, small links near
- *   the right edge); otherwise it waits for the next stop.
- * - 回到頂部 only shows while scrolling back up, well down the page, and fades out shortly after.
+ * Phones (< 768px): 回到頂部 shows once the visitor scrolls down, past the first screen, and goes away
+ * when they scroll back up. It sits over the page's bottom-right corner, so a container marked `data-floating-avoid`
+ * (the homepage search card, the inquiry forms, 匯款資訊) that reaches into the strip of screen the
+ * button occupies hides it, until it scrolls away.
  *
  * globals.css adds the rules that need no JavaScript: hidden while a text field has focus (the
- * keyboard is up) or a date picker / dropdown is open, and no 回到頂部 on pages with a bottom bar.
+ * keyboard is up) or a date picker / dropdown is open, and on pages with a bottom bar.
  */
 
-/** Data attribute that keeps the floating buttons off a container (see above). */
+/** Data attribute that keeps the floating button off a container (see above). */
 const AVOID_SELECTOR = "[data-floating-avoid]";
-/** Data attribute for small things the resting LINE button must never sit on (see above). */
-const KEEP_CLEAR_ATTRIBUTE = "data-floating-keep-clear";
-const KEEP_CLEAR_SELECTOR = `[${KEEP_CLEAR_ATTRIBUTE}]`;
-/** Air kept on every side of LINE's resting place when checking it against keep-clear elements. */
-const KEEP_CLEAR_MARGIN_PX = 8;
-/** Width of the right-hand column the buttons take (16px inset + 54px LINE, plus air). */
+/** Width of the right-hand column the button takes (21px inset + 44px, plus air). */
 const BUTTON_COLUMN_PX = 84;
 const PHONE_QUERY = "(max-width: 767px)";
-/** LINE returns this long after the last scroll. */
-const LINE_RETURN_MS = 800;
-/** 回到頂部 stays this long after the last upward scroll (time to reach it with a thumb). */
-const TOP_LINGER_MS = 2500;
 /** 回到頂部 is offered past this many screens down the page. */
-const TOP_MIN_SCREENS = 1.5;
+const TOP_MIN_SCREENS = 1;
 /** Scroll steps smaller than this don't count as a change of direction (finger jitter). */
 const DIRECTION_SLOP_PX = 3;
 
 const listeners = new Set<() => void>();
-let measured = false; // false until the first check after mounting: the buttons start hidden
+let measured = false; // false until the first check after mounting: the button starts hidden
 let avoid = false;
-let covering = false; // LINE would sit on a keep-clear element
-let scrolling = false;
-let scrollingUp = false;
+let scrollingDown = false;
 let lastY = 0;
-let band = 0; // height of the strip at the bottom of the screen taken by the floating buttons
-let lineShown = false;
+let band = 0; // height of the strip at the bottom of the screen taken by the floating button
 let topShown = false;
 
 let observer: IntersectionObserver | null = null;
 let rootHeight = 0; // screen height the observer's strip was built for
 let mutations: MutationObserver | null = null;
-let resizes: ResizeObserver | null = null;
 const observed = new Set<Element>();
-let upTimer: ReturnType<typeof setTimeout> | undefined;
-let restTimer: ReturnType<typeof setTimeout> | undefined;
 let frame = 0;
 let phone: MediaQueryList | null = null;
 let running = false;
 
-/** Whether an element is actually painted (not visibility: hidden or faded out); true where the browser can't tell. */
-const isPainted = (el: Element) =>
-  typeof el.checkVisibility !== "function" || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-
-/** Whether LINE, at its resting place, would overlap any keep-clear element on screen. */
-const checkCovering = () => {
-  covering = false;
-  const line = document.querySelector<HTMLElement>("[data-floating-line]");
-  if (!line) return;
-  const own = line.getBoundingClientRect();
-  // Not rendered here (pages with a bottom bar, an open date picker): nothing to check.
-  if (own.width === 0) return;
-  // Hidden, LINE sits nudged down (HIDDEN's translate, also mid-fade): measure where it will rest.
-  const nudge = parseFloat(getComputedStyle(line).translate.split(" ")[1] ?? "") || 0;
-  const top = own.top - nudge - KEEP_CLEAR_MARGIN_PX;
-  const bottom = own.bottom - nudge + KEEP_CLEAR_MARGIN_PX;
-  const left = own.left - KEEP_CLEAR_MARGIN_PX;
-  const right = own.right + KEEP_CLEAR_MARGIN_PX;
-  for (const el of document.querySelectorAll(KEEP_CLEAR_SELECTOR)) {
-    const rect = el.getBoundingClientRect();
-    if (
-      rect.width > 0 &&
-      rect.top < bottom &&
-      rect.bottom > top &&
-      rect.left < right &&
-      rect.right > left &&
-      isPainted(el)
-    ) {
-      covering = true;
-      return;
-    }
-  }
-};
-
 const emit = () => {
-  const nextLine = measured && !avoid && !scrolling && !covering;
   const nextTop =
-    measured && !avoid && scrollingUp && window.scrollY > window.innerHeight * TOP_MIN_SCREENS;
-  if (nextLine === lineShown && nextTop === topShown) return;
-  lineShown = nextLine;
+    measured && !avoid && scrollingDown && window.scrollY > window.innerHeight * TOP_MIN_SCREENS;
+  if (nextTop === topShown) return;
   topShown = nextTop;
   listeners.forEach((listener) => listener());
 };
 
-/** Height of the strip the buttons take, from their own CSS position (home indicator included). */
+/** Height of the strip the button takes, from its own CSS position (home indicator included). */
 const measureBand = () => {
   let top = 0;
-  document.querySelectorAll<HTMLElement>("[data-floating-line], [data-back-to-top]").forEach((el) => {
+  document.querySelectorAll<HTMLElement>("[data-back-to-top]").forEach((el) => {
     const style = getComputedStyle(el);
     top = Math.max(top, (parseFloat(style.bottom) || 0) + (parseFloat(style.height) || 0));
   });
-  // 12px of air above the top button.
-  band = (top || 136) + 12;
+  // 12px of air above the button.
+  band = (top || 70) + 12;
 };
 
-/** Whether any marked container reaches into the buttons' strip (bottom right of the screen). */
+/** Whether any marked container reaches into the button's strip (bottom right of the screen). */
 const checkAvoid = () => {
   const viewportHeight = window.innerHeight;
   const columnLeft = window.innerWidth - BUTTON_COLUMN_PX;
@@ -151,7 +94,6 @@ const checkAvoid = () => {
     }
   });
   avoid = next;
-  if (!scrolling) checkCovering();
   measured = true;
   emit();
 };
@@ -197,40 +139,16 @@ const scheduleRefresh = () => {
   });
 };
 
-/** LINE steps aside while anything scrolls and comes back LINE_RETURN_MS after it stops, if clear. */
-const markScrolling = () => {
-  clearTimeout(restTimer);
-  scrolling = true;
-  restTimer = setTimeout(() => {
-    scrolling = false;
-    checkCovering();
-    emit();
-  }, LINE_RETURN_MS);
-};
-
-/** A row sliding sideways (card carousels) can move a price under LINE, or away from it, too. */
-const onInnerScroll = (event: Event) => {
-  if (event.target === document) return; // the page itself: onScroll
-  markScrolling();
-  emit();
-};
+/** Scroll position without iOS's rubber-band overshoot: the bounce at the page's end isn't a scroll up. */
+const clampedY = () =>
+  Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
 
 const onScroll = () => {
-  const y = window.scrollY;
+  const y = clampedY();
   const delta = y - lastY;
-  if (Math.abs(delta) < DIRECTION_SLOP_PX) return;
-  lastY = y;
-  markScrolling();
-  if (delta < 0) {
-    clearTimeout(upTimer);
-    scrollingUp = true;
-    upTimer = setTimeout(() => {
-      scrollingUp = false;
-      emit();
-    }, TOP_LINGER_MS);
-  } else {
-    clearTimeout(upTimer);
-    scrollingUp = false;
+  if (Math.abs(delta) >= DIRECTION_SLOP_PX) {
+    lastY = y;
+    scrollingDown = delta > 0;
   }
   emit();
 };
@@ -238,21 +156,15 @@ const onScroll = () => {
 const start = () => {
   if (running) return;
   running = true;
-  lastY = window.scrollY;
+  lastY = clampedY();
   mutations = new MutationObserver(scheduleRefresh);
   mutations.observe(document.body, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-floating-avoid", KEEP_CLEAR_ATTRIBUTE],
+    attributeFilter: ["data-floating-avoid"],
   });
-  // Content that grows or shrinks without new DOM nodes (images, web fonts, 看全文) can slide a price
-  // under LINE while it rests: check again whenever the page's height changes.
-  resizes = new ResizeObserver(scheduleRefresh);
-  resizes.observe(document.body);
   window.addEventListener("scroll", onScroll, { passive: true });
-  // Scroll events of inner elements don't bubble; a capturing listener on document still sees them.
-  document.addEventListener("scroll", onInnerScroll, { capture: true, passive: true });
   window.addEventListener("resize", scheduleRefresh);
   refresh();
 };
@@ -260,24 +172,19 @@ const start = () => {
 const stop = () => {
   running = false;
   window.removeEventListener("scroll", onScroll);
-  document.removeEventListener("scroll", onInnerScroll, { capture: true });
   window.removeEventListener("resize", scheduleRefresh);
   observer?.disconnect();
   observer = null;
   mutations?.disconnect();
   mutations = null;
-  resizes?.disconnect();
-  resizes = null;
   observed.clear();
-  clearTimeout(upTimer);
-  clearTimeout(restTimer);
   cancelAnimationFrame(frame);
   frame = 0;
-  // The next page starts hidden again and shows the buttons once it has checked its own layout.
-  measured = avoid = covering = scrolling = scrollingUp = lineShown = topShown = false;
+  // The next page starts hidden again and shows the button once it has checked its own layout.
+  measured = avoid = scrollingDown = topShown = false;
 };
 
-/** The buttons only exist on phones: run the watchers only below md (a resize across it toggles them). */
+/** The button only exists on phones: run the watchers only below md (a resize across it toggles it). */
 const onPhoneChange = () => {
   if (phone?.matches) start();
   else {
@@ -302,7 +209,6 @@ const subscribe = (listener: () => void) => {
     }
   };
 };
-const getLineShown = () => lineShown;
 const getTopShown = () => topShown;
 const getServerShown = () => false;
 
@@ -312,32 +218,8 @@ const TRANSITION =
   "transition-[opacity,translate,visibility] duration-200 ease-out motion-reduce:transition-none";
 
 /**
- * Phones only (< 768px): LINE button at the bottom right of every page. <Header /> renders it, since
- * not every page has <FloatingActions />. Pages with a bottom bar (`data-mobile-bottom-bar`, the trip
- * page) carry LINE in the bar instead, so globals.css hides this one there.
- */
-export function FloatingLineButton({ href }: { href?: string }) {
-  const shown = useSyncExternalStore(subscribe, getLineShown, getServerShown);
-  if (!href) return null;
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="LINE 線上諮詢"
-      data-floating-line
-      className={`fixed bottom-[calc(var(--floating-offset,0px)+26px+env(safe-area-inset-bottom))] right-[calc(16px+env(safe-area-inset-right))] z-40 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#06C755] text-white shadow-[0_6px_18px_rgba(6,120,60,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06C755] md:hidden print:hidden ${TRANSITION} ${
-        shown ? "" : HIDDEN
-      }`}
-    >
-      <LineIcon size={34} className="text-white" />
-    </a>
-  );
-}
-
-/**
- * Phones only (< 768px): 回到頂部. <Header /> renders it; it sits above the floating LINE button, or in
- * LINE's place when there is none (--back-to-top-bottom, globals.css).
+ * Phones only (< 768px): 回到頂部. <Header /> renders it; pages with a bottom bar
+ * (`data-mobile-bottom-bar`, the trip page) don't show it (globals.css).
  */
 export function FloatingBackToTop() {
   const shown = useSyncExternalStore(subscribe, getTopShown, getServerShown);
@@ -347,7 +229,7 @@ export function FloatingBackToTop() {
       aria-label="回到頂部"
       onClick={scrollToTop}
       data-back-to-top
-      className={`fixed bottom-[calc(var(--back-to-top-bottom,92px)+env(safe-area-inset-bottom))] right-[calc(21px+env(safe-area-inset-right))] z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#E3E8F0] bg-white shadow-[0_6px_18px_rgba(35,70,140,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0] md:hidden print:hidden ${TRANSITION} ${
+      className={`fixed bottom-[calc(26px+env(safe-area-inset-bottom))] right-[calc(21px+env(safe-area-inset-right))] z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#E3E8F0] bg-white shadow-[0_6px_18px_rgba(35,70,140,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0] md:hidden print:hidden ${TRANSITION} ${
         shown ? "" : HIDDEN
       }`}
     >

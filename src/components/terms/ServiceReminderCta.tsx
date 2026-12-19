@@ -17,7 +17,7 @@ export default function ServiceReminderCta() {
   const phone = footer?.phone;
   const lineUrl = footer?.line_url;
   return (
-    // data-floating-avoid: the phone's floating LINE button would sit on this card's own LINE button.
+    // data-floating-avoid: the phone's floating 回到頂部 button would sit on this card's own LINE button.
     <div
       data-floating-avoid
       className="flex w-full flex-1 flex-col items-start justify-between gap-6 rounded-[20px] bg-[linear-gradient(90deg,rgba(232,242,255,1)_0%,rgba(250,245,232,1)_100%)] px-6 py-5 md:flex-row md:items-center md:px-8 max-md:items-stretch max-md:gap-3 max-md:rounded-[14px] max-md:bg-[#E8F0FE] max-md:bg-none max-md:p-4"
@@ -51,7 +51,7 @@ export default function ServiceReminderCta() {
         {phone && (
           <a
             href={`tel:${phone}`}
-            className="text-[15px] font-semibold tracking-wide text-[#002366] max-md:flex max-md:min-h-11 max-md:items-center max-md:text-[17px] max-md:font-bold max-md:tracking-normal max-md:text-[#0B1E3F]"
+            className="text-[15px] font-semibold tracking-wide text-[#002366] max-md:flex max-md:min-h-11 max-md:items-center max-md:text-base max-md:font-bold max-md:tracking-normal max-md:text-[#0B1E3F]"
           >
             {phone}
           </a>

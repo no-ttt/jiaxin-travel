@@ -9,18 +9,18 @@ export default function AboutHero() {
           <span className="text-xs font-semibold tracking-[0.1846em] text-[#0053E0] max-md:font-bold max-md:tracking-[0.16em] md:text-[13px]">
             嘉新旅行社 Chia Hsin Travel
           </span>
-          <h1 className="font-serif text-3xl font-bold text-[#090909] max-md:text-[28px] max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[48px] lg:leading-[1.5]">
+          <h1 className="font-serif text-3xl font-bold text-[#090909] max-md:text-[26px] max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[48px] lg:leading-[1.5]">
             品牌故事與初心
           </h1>
 
           <div className="flex flex-col gap-5 max-md:gap-3.5 lg:gap-6">
-            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-[15px] max-md:text-[#4A5568] lg:text-[17px]">
+            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#4A5568] lg:text-[17px]">
               深耕旅遊產業 30 年，我們用豐富的在地經驗與扎實的專業，為每位旅客把關旅程中的所有細節。
             </p>
-            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-[15px] max-md:text-[#4A5568] lg:text-[17px]">
+            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#4A5568] lg:text-[17px]">
               我們相信，一段真正優質的旅程，除了豐富的內容，更來自有溫度的細緻服務。從初期客製規劃到出發後的全程守護，團隊始終以嚴謹、負責的態度，提供即時且到位的協助。
             </p>
-            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-[15px] max-md:text-[#4A5568] lg:text-[17px]">
+            <p className="text-base leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#4A5568] lg:text-[17px]">
               始終堅持以「讓旅客安心」為核心。不論是家庭出遊還是專屬組團，我們都致力於用最沉穩的經驗擋下所有繁雜瑣事，讓您與家人享受最踏實、安全的旅行體驗。
             </p>
           </div>

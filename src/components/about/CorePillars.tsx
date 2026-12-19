@@ -31,7 +31,7 @@ export default function CorePillars() {
   return (
     <section className="flex flex-col items-center gap-10 bg-[#FAFAFA] px-4 py-14 max-md:gap-5 max-md:bg-[#F3F6FB] max-md:px-5 max-md:py-11 md:px-8 md:py-16 lg:gap-12 lg:px-[120px] lg:py-[88px]">
       <div className="flex w-full max-w-[1200px] flex-col items-start justify-between gap-4 max-md:gap-1.5 md:flex-row md:items-end">
-        <h2 className="font-serif text-3xl font-bold text-[#090909] max-md:text-2xl max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[38px]">
+        <h2 className="font-serif text-3xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[38px]">
           我們的三大核心
         </h2>
         <p className="text-sm font-medium text-[#535F71] max-md:text-[#5B6577] md:text-base">
@@ -54,7 +54,7 @@ export default function CorePillars() {
                 {pillar.label}
               </h3>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[32px] font-semibold leading-[1.25] tracking-[-0.0063em] text-[#0053E0] max-md:text-[30px]">
+                <span className="text-[32px] font-semibold leading-[1.25] tracking-[-0.0063em] text-[#0053E0] max-md:text-[26px]">
                   {pillar.metric}
                 </span>
                 <span className="text-lg font-medium leading-[1.35] tracking-[0.0111em] text-[#535F71] max-md:text-base max-md:text-[#5B6577]">

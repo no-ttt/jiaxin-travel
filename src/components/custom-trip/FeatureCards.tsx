@@ -94,7 +94,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
           >
             {feature.eyebrow}
           </span>
-          <h3 className="text-lg font-bold text-[#090909] max-md:text-[17px] max-md:leading-[1.45] max-md:text-[#0B1E3F] md:text-[19px]">
+          <h3 className="text-lg font-bold text-[#090909] max-md:text-base max-md:leading-[1.45] max-md:text-[#0B1E3F] md:text-[19px]">
             {feature.title}
           </h3>
           {/* Phones: supporting text at 14px. */}
@@ -114,7 +114,7 @@ export default function FeatureCards() {
         <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
           WHY TRAVEL WITH US
         </span>
-        <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">
+        <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">
           客製包團五大優勢
         </h2>
         <p className="text-sm leading-[1.6] text-[#535F71] max-md:mt-1 max-md:leading-[1.7] max-md:text-[#4A5568]">

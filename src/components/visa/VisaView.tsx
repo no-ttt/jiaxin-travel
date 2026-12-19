@@ -39,7 +39,7 @@ function visaRows(data: VisaServices): ServiceRow[] {
 }
 
 const SECTION_TITLE_CLASS =
-  "font-serif text-2xl font-bold text-[#090909] md:text-[30px] max-md:text-[22px] max-md:leading-[1.4] max-md:text-[#0B1E3F]";
+  "font-serif text-2xl font-bold text-[#090909] md:text-[30px] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]";
 const SECTION_INTRO_CLASS = "text-sm leading-[1.55] text-[#535F71] max-md:leading-[1.6] max-md:text-[#5B6577]";
 
 /** `visaServices` is fetched on the server; null when the API was unreachable there. */

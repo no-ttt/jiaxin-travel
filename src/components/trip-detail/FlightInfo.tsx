@@ -47,7 +47,7 @@ function FlightCard({ flight }: { flight: FlightLeg }) {
       <div className="grid grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-start gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="sr-only">起飛</span>
-          <span className="whitespace-nowrap text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.departTime}</span>
+          <span className="whitespace-nowrap text-xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.departTime}</span>
           <span className="text-[13px] leading-[1.5] text-[#3A4557]">{flight.departCity}</span>
         </div>
         <div className="flex items-center gap-1 pt-3" aria-hidden="true">
@@ -65,7 +65,7 @@ function FlightCard({ flight }: { flight: FlightLeg }) {
                 ＋1
               </span>
             )}
-            <span className="whitespace-nowrap text-2xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.arriveTime}</span>
+            <span className="whitespace-nowrap text-xl font-bold leading-[1.2] text-[#0B1E3F]">{flight.arriveTime}</span>
           </span>
           <span className="text-[13px] leading-[1.5] text-[#3A4557]">{flight.arriveCity}</span>
         </div>

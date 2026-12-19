@@ -125,7 +125,7 @@ export default function FilterPanel({
           className="flex items-center justify-between max-md:shrink-0 max-md:border-b max-md:border-[#EEF1F6] max-md:pb-2.5 max-md:pl-5 max-md:pr-2 max-md:pt-1.5"
         >
           <div className="flex items-baseline gap-2.5 md:contents">
-            <h3 id={TITLE_ID} className="text-[15px] font-bold text-[#090909] max-md:text-[17px] max-md:text-[#1C2433]">
+            <h3 id={TITLE_ID} className="text-[15px] font-bold text-[#090909] max-md:text-base max-md:text-[#1C2433]">
               篩選條件
             </h3>
             <span className="text-xs font-medium text-[#0053E0]">已選 {selected.size}</span>
@@ -195,7 +195,7 @@ export default function FilterPanel({
           <button
             type="button"
             onClick={onClear}
-            className="flex h-[38px] w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#C3C6D6] text-sm font-medium text-[#0053E0] max-md:h-12 max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:rounded-xl max-md:border-[#DCE3EE] max-md:text-[15px] max-md:text-[#1C2433]"
+            className="flex h-[38px] w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#C3C6D6] text-sm font-medium text-[#0053E0] max-md:h-11 max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:rounded-xl max-md:border-[#DCE3EE] max-md:text-[15px] max-md:text-[#1C2433]"
           >
             清除全部條件
           </button>
@@ -205,7 +205,7 @@ export default function FilterPanel({
             onClick={onSheetApply}
             disabled={noMatch}
             aria-busy={previewLoading || undefined}
-            className="flex h-12 min-w-0 flex-[2] cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] px-2 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#E3E8F0] disabled:text-[#5B6577] md:hidden"
+            className="flex h-11 min-w-0 flex-[2] cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] px-2 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#E3E8F0] disabled:text-[#5B6577] md:hidden"
           >
             {previewCount == null ? (
               "顯示結果"

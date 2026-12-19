@@ -4,7 +4,6 @@ import type { PublicCollection } from "@/lib/api/types/collection";
 export default function MeianHero({ collection }: { collection: PublicCollection | null }) {
   const title = collection?.title || "美安專區";
   const subtitle = collection?.subtitle || "美安會員專屬精選旅遊";
-  const tag = collection?.tag_text;
 
   return (
     <div className="relative flex items-center overflow-hidden bg-[#E8F2FF] px-5 pb-7 pt-8 md:h-[180px] md:px-20 md:pb-0 md:pt-0">
@@ -37,12 +36,7 @@ export default function MeianHero({ collection }: { collection: PublicCollection
 
       {/* Text stays inside the 1440 design's content width (80px gutters), centered on wide screens. */}
       <div className="relative mx-auto flex w-full max-w-[1280px] flex-col items-start gap-2.5 md:items-stretch md:gap-4">
-        {tag && (
-          <span className="flex h-[26px] items-center rounded-full bg-white px-3 text-xs font-bold text-[#0053E0] md:hidden">
-            {tag}
-          </span>
-        )}
-        <h1 className="font-serif text-3xl font-bold text-[#090909] max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-[48px]">
+        <h1 className="font-serif text-3xl max-md:text-[26px] font-bold text-[#090909] max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-[48px]">
           {title}
         </h1>
         <p className="text-sm text-[#A29DB0] max-md:leading-[1.6] max-md:text-[#4A5568] md:text-base">{subtitle}</p>

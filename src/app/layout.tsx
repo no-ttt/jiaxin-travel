@@ -15,7 +15,7 @@ const GOOGLE_FONTS_CSS =
 
 /**
  * viewportFit "cover": on notched phones env(safe-area-inset-bottom) then reports the home-indicator
- * height, so the fixed mobile bars (floating LINE, 行程頁底部固定列) can sit above it.
+ * height, so the fixed mobile bars (回到頂部, 行程頁底部固定列) can sit above it.
  */
 export const viewport: Viewport = {
   width: "device-width",

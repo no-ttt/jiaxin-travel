@@ -21,7 +21,7 @@ const COMPANION_NEEDS: CompanionNeed[] = ["嬰幼兒", "銀髮長輩", "行動�
  * the fields at a glance (placeholder 4.6:1), and match the dropdowns.
  */
 const MOBILE_FIELD_CLASS =
-  "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-[#6B7588]";
+  "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-sm max-md:placeholder:text-[#6B7588]";
 
 /** Phones: form labels at 15px (long-form reading size), dark ink. */
 const MOBILE_LABEL_CLASS = "max-md:text-[#1C2433]";
@@ -134,7 +134,7 @@ function SectionHeading({
         {icon}
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold text-[#090909] max-md:text-[17px] max-md:text-[#0B1E3F]">{title}</h2>
+        <h2 className="text-xl font-bold text-[#090909] max-md:text-base max-md:text-[#0B1E3F]">{title}</h2>
         <p className="text-sm leading-[1.55] text-[#535F71] max-md:leading-[1.7] max-md:text-[#4A5568]">
           {description}
         </p>
@@ -187,16 +187,6 @@ function PhoneOrLineGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-function InfoIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="mt-[3px] shrink-0">
-      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M8 7.2V11.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="8" cy="4.9" r="0.85" fill="currentColor" />
-    </svg>
-  );
-}
-
 function TextInput({
   name,
   type = "text",
@@ -229,7 +219,7 @@ function TextInput({
       maxLength={maxLength}
       placeholder={placeholder}
       required={required}
-      className={`h-12 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
+      className={`h-12 max-md:h-11 w-full rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS}`}
     />
   );
 }
@@ -370,14 +360,14 @@ export default function CustomTripForm({
           <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
             {eyebrow}
           </span>
-          <h2 className="font-serif text-[28px] font-bold text-[#090909] max-md:text-[22px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
+          <h2 className="font-serif text-[28px] font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
             {title}
           </h2>
           <p className="text-sm leading-[1.6] text-[#535F71] max-md:mt-0.5 max-md:leading-[1.7] max-md:text-[#4A5568]">{description}</p>
         </div>
       )}
 
-      {/* data-floating-avoid: on phones the floating LINE／回到頂部 step aside while the form is at the
+      {/* data-floating-avoid: on phones the floating 回到頂部 steps aside while the form is at the
           bottom of the screen, so they never sit on a field or the submit button. */}
       <div
         data-floating-avoid
@@ -420,11 +410,11 @@ export default function CustomTripForm({
                   min={toIsoDate(new Date())}
                   onChange={setDepartureDate}
                   // Phones: looks like the text fields beside it (same size and colours).
-                  triggerClassName={`flex h-12 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0] ${MOBILE_FIELD_CLASS}`}
+                  triggerClassName={`flex h-12 max-md:h-11 w-full cursor-pointer items-center rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 text-left text-sm data-[open]:border-[#0053E0] ${MOBILE_FIELD_CLASS}`}
                 >
                   <span
                     className={`truncate ${
-                      departureDate ? "text-[#090909] max-md:text-[#1C2433]" : "text-[#888888] max-md:text-[#6B7588]"
+                      departureDate ? "text-[#090909] max-md:text-[#1C2433]" : "text-[#888888] max-md:text-sm max-md:text-[#6B7588]"
                     }`}
                   >
                     {departureDate ? formatIsoDate(departureDate) : "選擇出發日期"}
@@ -508,7 +498,7 @@ export default function CustomTripForm({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setIncludesFlight(selected ? null : option.value)}
-                        className={`flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-base transition ${
+                        className={`flex h-12 max-md:h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-base max-md:text-[15px] transition ${
                           selected
                             ? "border-[1.5px] border-[#0053E0] bg-[#E8F0FE] font-bold text-[#0053E0]"
                             : "border-[#C9D2DF] bg-[#F7F9FC] text-[#1C2433]"
@@ -624,24 +614,14 @@ export default function CustomTripForm({
                 )}
               </p>
             )}
-            {/* Phones: the disabled button is a readable grey (not a faint blue) and says why below. */}
+            {/* Phones: the disabled button is a readable grey (not a faint blue). */}
             <button
               type="submit"
               disabled={!agreed || isSubmitting}
-              aria-describedby={agreed ? undefined : `${kind}-submit-hint`}
-              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:h-[54px] max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
+              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:h-11 max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
             >
               {isSubmitting ? "送出中…" : "立即送出需求單"}
             </button>
-            {!agreed && (
-              <p
-                id={`${kind}-submit-hint`}
-                className="-mt-1 flex items-start justify-center gap-1.5 text-sm leading-[1.6] text-[#3A4557] md:hidden"
-              >
-                <InfoIcon />
-                勾選上方「我已閱讀並同意」後即可送出
-              </p>
-            )}
           </div>
         </form>
         <SubmittedDialog open={submitted} onClose={closeSubmitted} />

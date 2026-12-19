@@ -77,7 +77,7 @@ function MoreArrow() {
 }
 
 const MOBILE_BUTTON =
-  "flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition";
+  "flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-bold transition";
 
 /**
  * Phones: an empty list says why and what to do next instead of a dead end — nothing to show
@@ -123,7 +123,7 @@ function MobileEmptyState({
           )}
         </svg>
       </span>
-      <p className="mt-4 text-[17px] font-bold leading-[1.45] text-[#0B1E3F]">{copy.title}</p>
+      <p className="mt-4 text-base font-bold leading-[1.45] text-[#0B1E3F]">{copy.title}</p>
       <p className="mt-2 text-balance text-sm leading-[1.75] text-[#4A5568]">
         {copy.body.map((sentence) => (
           <span key={sentence} className="block">
@@ -131,7 +131,7 @@ function MobileEmptyState({
           </span>
         ))}
       </p>
-      {/* The floating LINE／回到頂部 step aside while these buttons are at the bottom of the screen. */}
+      {/* The floating 回到頂部 steps aside while these buttons are at the bottom of the screen. */}
       <div data-floating-avoid className="mt-5 flex w-full max-w-[400px] flex-col gap-2.5">
         {kind === "none" && (
           <>
@@ -208,7 +208,6 @@ export default function GuaranteedDeparturePage() {
   // 目的地 lists only regions that have guaranteed trips; the list ignores the current filters.
   const regions = collection?.available_regions ?? [];
   const trips = data?.pages.flatMap((page) => page.items) ?? [];
-  const latestTotal = data?.pages[data.pages.length - 1]?.total ?? 0;
 
   // 排序 alone doesn't narrow the list.
   const isFiltered =
@@ -290,17 +289,14 @@ export default function GuaranteedDeparturePage() {
                 ))}
               </div>
               {hasNextPage && (
-                // Phones: the same full-width 48px「查看更多行程」 (count above, ↓) on every list page.
+                // Phones: the same full-width 48px「查看更多行程」 (with ↓) on every list page.
                 <div className="flex flex-col items-center gap-2 max-md:mt-6 max-md:gap-2.5 max-md:px-5">
-                  <span className="text-[13px] text-[#5B6577] md:hidden">
-                    已顯示 {trips.length} / {latestTotal} 個行程
-                  </span>
                   <button
                     type="button"
                     data-floating-avoid
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
-                    className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-white disabled:cursor-wait disabled:opacity-60 max-md:h-12 max-md:w-full max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:text-[15px] max-md:font-bold max-md:text-[#0053E0] max-md:active:bg-[#EEF4FF]"
+                    className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-white disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:text-[15px] max-md:font-bold max-md:text-[#0053E0] max-md:active:bg-[#EEF4FF]"
                   >
                     {isFetchingNextPage ? <Spinner /> : "查看更多行程"}
                     {!isFetchingNextPage && (

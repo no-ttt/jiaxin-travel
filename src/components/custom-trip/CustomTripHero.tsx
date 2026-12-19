@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { preload } from "react-dom";
-import AskOnLine from "@/components/ui/AskOnLine";
 
 const HERO_BLOBS = "/images/custom-trip-hero-blobs.svg";
 /** The blobs only show from md up; phones get a flat tint and never download them. */
@@ -63,7 +62,7 @@ export default function CustomTripHero({ onCtaClick }: { onCtaClick: () => void 
       </svg>
 
       <div className="mx-auto flex w-full max-w-[900px] flex-col items-center gap-6 px-4 pb-16 pt-12 text-center max-md:gap-3 max-md:px-5 max-md:pb-9 max-md:pt-10 lg:absolute lg:left-1/2 lg:top-1/3 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:gap-8 lg:p-0 lg:px-4">
-        <h1 className="font-serif text-3xl font-bold leading-[1.45] text-[#090909] max-md:text-[28px] max-md:text-[#0B1E3F] md:text-[44px]">
+        <h1 className="font-serif text-3xl font-bold leading-[1.45] text-[#090909] max-md:text-[26px] max-md:text-[#0B1E3F] md:text-[44px]">
           規劃一趟專屬您的旅程
         </h1>
         <p className="max-w-[760px] text-sm leading-[1.65] text-[#535F71] max-md:leading-[1.7] max-md:text-[#4A5568] md:text-base md:text-[17px]">
@@ -72,7 +71,7 @@ export default function CustomTripHero({ onCtaClick }: { onCtaClick: () => void 
         <button
           type="button"
           onClick={onCtaClick}
-          className="flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0053E0] px-8 text-lg font-bold text-white shadow-[0px_9px_22px_0px_rgba(5,26,56,0.08)] transition hover:bg-[#0044b8] max-md:mt-3 max-md:h-[52px] max-md:gap-2 max-md:px-7 max-md:text-base max-md:shadow-[0_8px_20px_rgba(0,83,224,0.22)]"
+          className="flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#0053E0] px-8 text-lg font-bold text-white shadow-[0px_9px_22px_0px_rgba(5,26,56,0.08)] transition hover:bg-[#0044b8] max-md:mt-3 max-md:h-11 max-md:gap-2 max-md:px-6 max-md:text-[15px] max-md:shadow-[0_8px_20px_rgba(0,83,224,0.22)]"
         >
           立即填寫需求單
           <Image
@@ -83,7 +82,6 @@ export default function CustomTripHero({ onCtaClick }: { onCtaClick: () => void 
             className="max-md:size-[18px]"
           />
         </button>
-        <AskOnLine className="justify-center" />
       </div>
     </section>
   );

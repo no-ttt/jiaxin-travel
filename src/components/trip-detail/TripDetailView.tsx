@@ -16,33 +16,6 @@ import MobileBookingBar from "./MobileBookingBar";
 import type { TripDetail } from "./types";
 
 /**
- * Phones only: an external-link trip's page has no 每日安排／航班／須知 of its own (the partner site
- * has them), so say where the full itinerary is instead of ending at the price.
- */
-function ExternalTripNotice({ url }: { url: string }) {
-  return (
-    <section className="flex flex-col gap-3 border-t-8 border-[#F3F6FB] px-5 py-6 md:hidden print:hidden">
-      <h2 className="font-serif text-xl font-bold leading-[1.4] text-[#0B1E3F]">完整行程內容</h2>
-      <p className="text-[15px] leading-[1.75] text-[#3A4557]">
-        此為合作行程，每日安排、航班與訂購須知等完整內容請到合作網站查看；也可以直接用電話或 LINE 詢問嘉新專員。
-      </p>
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white text-base font-bold text-[#0053E0] transition hover:bg-[#F5F8FE]"
-      >
-        到合作網站看完整行程
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-        </svg>
-        <span className="sr-only">（另開新分頁）</span>
-      </a>
-    </section>
-  );
-}
-
-/**
  * Trip detail page body, shared by the public trip page and the admin preview. `trip` null
  * renders the not-found / load-failed message; `previewNotice` shows a banner above the header.
  */
@@ -92,7 +65,6 @@ export default function TripDetailView({
           <div className="mx-auto flex max-w-[940px] flex-col print:block py-14 md:px-8 lg:px-0 max-md:py-0">
             <DecisionInfo trip={trip} />
             <MobileSectionNav ids={sectionIds} />
-            {trip.externalUrl && <ExternalTripNotice url={trip.externalUrl} />}
             {trip.flights.length > 0 && <FlightInfo flights={trip.flights} note={trip.flightNote} />}
             <Highlights trip={trip} />
             {trip.days.length > 0 && <DailyArrangement days={trip.days} />}
@@ -115,13 +87,13 @@ export default function TripDetailView({
               <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/"
-                  className="flex h-[42px] items-center justify-center rounded-xl bg-[#0053E0] px-6 text-base font-bold text-white transition hover:bg-[#0044b8]"
+                  className="flex h-[42px] items-center justify-center rounded-xl bg-[#0053E0] px-6 text-base max-md:text-[15px] font-bold text-white transition hover:bg-[#0044b8]"
                 >
                   回到首頁
                 </Link>
                 <Link
                   href="/search"
-                  className="flex h-[42px] items-center justify-center rounded-xl border border-[#E0E3E8] bg-white px-6 text-base font-bold text-[#002366] transition hover:bg-[#F6F6F6]"
+                  className="flex h-[42px] items-center justify-center rounded-xl border border-[#E0E3E8] bg-white px-6 text-base max-md:text-[15px] font-bold text-[#002366] transition hover:bg-[#F6F6F6]"
                 >
                   搜尋行程
                 </Link>
