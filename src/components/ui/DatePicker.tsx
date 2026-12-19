@@ -41,8 +41,6 @@ import { useModalFocus } from "@/components/ui/useModalFocus";
  */
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
-/** Keyboard focus ring inside the panel (the base styles drop the browser's outline). */
-const FOCUS_RING = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0]";
 const PANEL_WIDTH = 316;
 const PANEL_GAP = 8;
 const VIEWPORT_MARGIN = 16;
@@ -356,7 +354,7 @@ export default function DatePicker(props: DatePickerProps) {
                   type="button"
                   aria-label="關閉"
                   onClick={() => closeWith(null)}
-                  className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full active:bg-[#F1F4F9] ${FOCUS_RING}`}
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full active:bg-[#F1F4F9]"
                 >
                   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C2433" strokeWidth="1.8" strokeLinecap="round">
                     <path d="M6 6l12 12M18 6L6 18" />
@@ -376,7 +374,7 @@ export default function DatePicker(props: DatePickerProps) {
                   ref={monthButtonRef}
                   type="button"
                   onClick={() => setView((current) => (current === "days" ? "months" : "days"))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-md text-base font-bold leading-[1.45] text-[#090909] max-md:min-h-10 max-md:text-[15px] max-md:text-[#1C2433] ${FOCUS_RING}`}
+                  className="flex cursor-pointer items-center gap-2 rounded-md text-base font-bold leading-[1.45] text-[#090909] max-md:min-h-10 max-md:text-[15px] max-md:text-[#1C2433]"
                   aria-label="選擇年月"
                 >
                   {view === "days" ? `${year}年${monthIndex + 1}月` : `${year}年`}
@@ -407,7 +405,7 @@ export default function DatePicker(props: DatePickerProps) {
                         setMonth(new Date(year, i, 1));
                         setView("days");
                       }}
-                      className={`h-10 cursor-pointer rounded-lg text-sm transition max-md:h-10 ${FOCUS_RING} ${
+                      className={`h-10 cursor-pointer rounded-lg text-sm transition max-md:h-10 ${
                         i === monthIndex ? "bg-[#0053E0] font-bold text-white" : "text-[#0A0A0C] hover:bg-[#F5F6F8]"
                       }`}
                     >
@@ -439,7 +437,7 @@ export default function DatePicker(props: DatePickerProps) {
                           disabled={isBlocked}
                           onClick={() => pick(iso)}
                           onMouseEnter={() => setHovered(iso)}
-                          className={`group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed max-md:h-10 ${FOCUS_RING}`}
+                          className="group relative flex h-9 cursor-pointer items-center justify-center text-sm disabled:cursor-not-allowed max-md:h-10"
                         >
                           {/* Range band: full width between the ends, half width under each end. */}
                           {hasBand && (isBetween || isSelected) && (
@@ -477,7 +475,7 @@ export default function DatePicker(props: DatePickerProps) {
               <button
                 type="button"
                 onClick={() => closeWith({ from: "", to: "" })}
-                className={`cursor-pointer rounded-md text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-xl max-md:border max-md:border-[#DCE3EE] max-md:text-[15px] max-md:font-medium max-md:text-[#1C2433] max-md:active:bg-[#F1F4F9] ${FOCUS_RING}`}
+                className="cursor-pointer rounded-md text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-xl max-md:border max-md:border-[#DCE3EE] max-md:text-[15px] max-md:font-medium max-md:text-[#1C2433] max-md:active:bg-[#F1F4F9]"
               >
                 清除
               </button>
@@ -485,7 +483,7 @@ export default function DatePicker(props: DatePickerProps) {
                 type="button"
                 disabled={isPhone && !draft.from}
                 onClick={() => closeWith(draft)}
-                className={`cursor-pointer rounded-md text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-[2] max-md:items-center max-md:justify-center max-md:rounded-xl max-md:bg-[#0053E0] max-md:px-3 max-md:text-[15px] max-md:text-white max-md:hover:text-white max-md:focus-visible:outline-offset-2 max-md:active:bg-[#0044b8] max-md:disabled:cursor-not-allowed max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577] ${FOCUS_RING}`}
+                className="cursor-pointer rounded-md text-sm font-bold leading-[1.45] text-[#0053E0] hover:text-[#0044b8] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-[2] max-md:items-center max-md:justify-center max-md:rounded-xl max-md:bg-[#0053E0] max-md:px-3 max-md:text-[15px] max-md:text-white max-md:hover:text-white max-md:active:bg-[#0044b8] max-md:disabled:cursor-not-allowed max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
               >
                 確認
                 {draft.from ? (
@@ -514,7 +512,7 @@ function NavButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8] max-md:h-10 max-md:w-10 ${FOCUS_RING}`}
+      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-[#F5F6F8] max-md:h-10 max-md:w-10"
     >
       <Chevron direction={direction} />
     </button>

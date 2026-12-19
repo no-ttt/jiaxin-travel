@@ -198,7 +198,7 @@ export default function Sidebar({
 
   const mobileTopBar = (
     <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#E6EBF2] pl-4 pr-2 md:hidden">
-      <HomeLogoLink onClick={onClose} className={`flex h-11 items-center gap-1 rounded-lg ${FOCUS_RING}`}>
+      <HomeLogoLink onClick={onClose} className="flex h-11 items-center gap-1 rounded-lg">
         <span className="relative h-[34px] w-[49px] shrink-0">
           <Image src="/images/logo-mark.png" alt="" fill className="object-contain" />
         </span>
@@ -211,7 +211,7 @@ export default function Sidebar({
         type="button"
         aria-label="關閉選單"
         onClick={closeAndRefocus}
-        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg ${FOCUS_RING}`}
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg"
       >
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C2433" strokeWidth="1.8" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -374,12 +374,9 @@ export default function Sidebar({
   );
 }
 
-/** Keyboard focus ring (the base styles drop the browser's outline). */
-const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0]";
-
 /** Phones: a menu row, in the desktop drawer's look: rounded, light blue with a blue bar while open. */
 const rowClass = (isActive = false) =>
-  `flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0053E0] ${
+  `flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
     isActive ? "bg-[#ECF1FA] text-[#090909]" : "text-slate-500 active:bg-slate-50"
   }`;
 
@@ -490,7 +487,7 @@ function MobileMenuBody({
                         <Link
                           href={option.href}
                           onClick={onClose}
-                          className={`flex min-h-11 items-center rounded-lg px-3 py-2 leading-snug active:bg-slate-50 active:text-[#0053E0] ${FOCUS_RING}`}
+                          className="flex min-h-11 items-center rounded-lg px-3 py-2 leading-snug active:bg-slate-50 active:text-[#0053E0]"
                         >
                           {option.label}
                         </Link>
@@ -547,7 +544,7 @@ function MobileMenuBody({
           {telHref && (
             <a
               href={telHref}
-              className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0] ${FOCUS_RING}`}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0053E0] bg-white px-2 text-sm font-bold text-[#0053E0]"
             >
               <PhoneIcon size={16} stroke="#0053E0" className="shrink-0" />
               {footer?.phone}
@@ -558,7 +555,7 @@ function MobileMenuBody({
               href={lineHref}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white ${FOCUS_RING}`}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-2 text-sm font-bold text-white"
             >
               <LineIcon size={24} className="shrink-0 text-white" />
               <span className="sr-only">LINE </span>

@@ -13,10 +13,6 @@ export const NAV_ITEMS = [{ label: "關於我們", href: "/about" }];
 /** id of <Sidebar />'s menu, for the toggle buttons' aria-controls. */
 export const SITE_MENU_ID = "site-menu";
 
-/** Phones: keyboard focus ring for the header's icon buttons (the base styles drop the outline). */
-const MOBILE_FOCUS =
-  "max-md:rounded-lg max-md:focus-visible:outline-2 max-md:focus-visible:-outline-offset-2 max-md:focus-visible:outline-[#0053E0]";
-
 /** `tel:` link for the phone number from 網站頁尾設定 (digits and + only). */
 export const toTelHref = (phone: string | null | undefined) =>
   phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
@@ -68,7 +64,7 @@ export default function Header({
             <Image src="/images/nav-left-icon.svg" alt="" width={40} height={40} className="h-full w-full" />
           </button>
 
-          <HomeLogoLink className={`flex min-w-0 shrink cursor-pointer items-center gap-1 px-1 py-1.5 md:px-3 max-md:h-11 max-md:p-0 ${MOBILE_FOCUS}`}>
+          <HomeLogoLink className="flex min-w-0 shrink cursor-pointer items-center gap-1 px-1 py-1.5 md:px-3 max-md:h-11 max-md:p-0">
             <span className="relative h-10 w-[57px] shrink-0 md:h-16 md:w-[91px] max-md:h-[34px] max-md:w-[49px]">
               <Image
                 src="/images/logo-mark.png"
@@ -109,7 +105,7 @@ export default function Header({
           <a
             href={telHref}
             aria-label="撥打電話"
-            className={`flex h-8 w-8 cursor-pointer items-center justify-center md:h-10 md:w-10 max-md:h-11 max-md:w-11 ${MOBILE_FOCUS}`}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center md:h-10 md:w-10 max-md:h-11 max-md:w-11"
           >
             <Image src="/images/phone-call.svg" alt="" width={40} height={40} className="h-full w-full max-md:hidden" />
             <PhoneIcon className="md:hidden" />
@@ -119,7 +115,7 @@ export default function Header({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LINE 聯絡我們"
-            className={`flex h-10 w-10 cursor-pointer items-center justify-center max-md:h-11 max-md:w-11 ${lineHref ? "" : "max-md:hidden"} ${MOBILE_FOCUS}`}
+            className={`flex h-10 w-10 cursor-pointer items-center justify-center max-md:h-11 max-md:w-11 ${lineHref ? "" : "max-md:hidden"}`}
           >
             <Image src="/images/nav-circle-icon.svg" alt="" width={40} height={40} className="max-md:hidden" />
             <LineIcon size={26} textColor="#FFFFFF" className="text-[#1C2433] md:hidden" />
@@ -131,7 +127,7 @@ export default function Header({
             aria-controls={SITE_MENU_ID}
             onClick={onToggleSidebar}
             data-sidebar-toggle
-            className={`flex h-11 w-11 cursor-pointer items-center justify-center md:hidden ${MOBILE_FOCUS}`}
+            className="flex h-11 w-11 cursor-pointer items-center justify-center md:hidden"
           >
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C2433" strokeWidth="1.8" strokeLinecap="round">
               <path d="M4 7h16M4 12h16M4 17h16" />

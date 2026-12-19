@@ -229,7 +229,7 @@ export function FloatingBackToTop() {
       aria-label="回到頂部"
       onClick={scrollToTop}
       data-back-to-top
-      className={`fixed bottom-[calc(26px+env(safe-area-inset-bottom))] right-[calc(21px+env(safe-area-inset-right))] z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#E3E8F0] bg-white shadow-[0_6px_18px_rgba(35,70,140,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0053E0] md:hidden print:hidden ${TRANSITION} ${
+      className={`fixed bottom-[calc(26px+env(safe-area-inset-bottom))] right-[calc(21px+env(safe-area-inset-right))] z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#E3E8F0] bg-white shadow-[0_6px_18px_rgba(35,70,140,0.18)] md:hidden print:hidden ${TRANSITION} ${
         shown ? "" : HIDDEN
       }`}
     >
