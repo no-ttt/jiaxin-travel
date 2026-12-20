@@ -7,6 +7,12 @@ const SLIDE_WIDTH = 600;
 const GAP = 12;
 /** Horizontal finger travel (px) that counts as a swipe. */
 const SWIPE_THRESHOLD = 40;
+/**
+ * Phones: the arrow is a small dark disc with a white chevron, matching the counter; the button
+ * around it stays 44px so it is still easy to tap. Wider screens draw the disc on the button itself.
+ */
+const ARROW_CLASS =
+  "flex items-center justify-center max-md:h-8 max-md:w-8 max-md:rounded-full max-md:bg-[rgba(6,18,42,0.62)]";
 
 /**
  * Phones (< 768px): one full-width 3:2 slide at a time (swipe or arrows), counter at the bottom
@@ -95,17 +101,21 @@ export default function ImageCarousel({
           type="button"
           aria-label="上一張"
           onClick={() => goTo(index - 1)}
-          className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E0E3E8] bg-white shadow-[0px_4px_14px_0px_rgba(5,20,41,0.14)] transition hover:bg-slate-50 max-md:left-3 max-md:border-0 max-md:bg-white/90"
+          className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E0E3E8] bg-white shadow-[0px_4px_14px_0px_rgba(5,20,41,0.14)] transition hover:bg-slate-50 max-md:left-1.5 max-md:border-0 max-md:bg-transparent max-md:shadow-none"
         >
-          <Image src="/images/trip-detail/gallery-arrow-left.svg" alt="" width={20} height={20} />
+          <span className={ARROW_CLASS}>
+            <Image src="/images/trip-detail/gallery-arrow-left.svg" alt="" width={20} height={20} className="max-md:h-[18px] max-md:w-[18px] max-md:brightness-0 max-md:invert" />
+          </span>
         </button>
         <button
           type="button"
           aria-label="下一張"
           onClick={() => goTo(index + 1)}
-          className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E0E3E8] bg-white shadow-[0px_4px_14px_0px_rgba(5,20,41,0.14)] transition hover:bg-slate-50 max-md:right-3 max-md:border-0 max-md:bg-white/90"
+          className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E0E3E8] bg-white shadow-[0px_4px_14px_0px_rgba(5,20,41,0.14)] transition hover:bg-slate-50 max-md:right-1.5 max-md:border-0 max-md:bg-transparent max-md:shadow-none"
         >
-          <Image src="/images/trip-detail/gallery-arrow-right.svg" alt="" width={20} height={20} />
+          <span className={ARROW_CLASS}>
+            <Image src="/images/trip-detail/gallery-arrow-right.svg" alt="" width={20} height={20} className="max-md:h-[18px] max-md:w-[18px] max-md:brightness-0 max-md:invert" />
+          </span>
         </button>
 
         <div className="absolute right-4 top-4 flex h-[30px] items-center justify-center rounded-full bg-black/60 px-3 max-md:bottom-3 max-md:right-3 max-md:top-auto max-md:h-[26px] max-md:bg-[rgba(6,18,42,0.62)] max-md:px-2.5">

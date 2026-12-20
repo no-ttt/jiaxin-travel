@@ -10,7 +10,7 @@ export default function PopularSearch({ keywords }: { keywords: string[] }) {
       <div className="flex w-full max-w-[652px] flex-col gap-5 py-6 max-md:max-w-none max-md:gap-3 max-md:py-0">
         <div className="flex items-center gap-2 max-md:gap-1.5">
           <Image src="/images/bolt-icon.svg" alt="" width={24} height={24} className="max-md:h-[18px] max-md:w-[18px]" />
-          <h2 className="text-lg font-medium uppercase text-black max-md:text-[15px] max-md:font-bold max-md:text-[#1C2433]">熱門快搜</h2>
+          <h2 className="text-lg font-medium uppercase text-black max-md:text-[15px] max-md:text-[#1C2433]">熱門快搜</h2>
         </div>
 
         {keywords.length > 0 ? (

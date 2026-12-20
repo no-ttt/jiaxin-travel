@@ -47,7 +47,7 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-white">
+    <div className="flex flex-1 flex-col bg-[#FAFAFA]">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
@@ -67,11 +67,10 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
           <div className="flex w-full max-w-[1200px] flex-col gap-10 max-md:gap-4">
             <div className="flex flex-col gap-1.5">
               <h2 className={SECTION_TITLE_CLASS}>護照代辦</h2>
-              {/* Phones: most passport cards offer LINE instead of 查看詳情 (they have no details).
-                  Two even lines split at the comma, not a stray 「辦理。」 on its own. */}
-              <p className={`${SECTION_INTRO_CLASS} max-md:text-balance max-md:[word-break:keep-all] max-md:[overflow-wrap:anywhere]`}>
-                <span className="md:hidden">先比較辦理天數與費用，再查看詳情或用 LINE 詢問辦理。</span>
-                <span className="max-md:hidden">先比較辦理天數與費用，點擊「查看詳情」確認所需文件。</span>
+              {/* Phones 360–440px: one line, edge to edge with the cards (26 characters, so the size follows
+                  the width; justify takes up the last pixels). Narrower phones wrap at full width. */}
+              <p className={`${SECTION_INTRO_CLASS} max-md:text-[clamp(12px,calc((100vw-40px)/26.4),15px)] max-md:[text-wrap-style:auto] max-md:[@media(min-width:360px)_and_(max-width:440px)]:whitespace-nowrap max-md:[@media(min-width:360px)_and_(max-width:440px)]:[text-align-last:justify]`}>
+                先比較辦理天數與費用，點擊「查看詳情」確認所需文件。
               </p>
             </div>
             {visaServices && (
@@ -80,7 +79,7 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
                 rows={passportRows(visaServices)}
               />
             )}
-            <p className="text-[13px] leading-[1.55] text-[#535F71] max-md:leading-[1.6] max-md:text-[#5B6577]">
+            <p className="max-md:text-justify max-md:[text-wrap-style:auto] text-[13px] leading-[1.55] text-[#535F71] max-md:leading-[1.6] max-md:text-[#5B6577]">
               護照加頁、代領護照或其他特殊狀況，請直接聯繫專員確認辦理方式與費用。
             </p>
           </div>
@@ -88,7 +87,7 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
           <div className="flex w-full max-w-[1200px] flex-col gap-10 max-md:gap-4">
             <div className="flex flex-col gap-1.5">
               <h2 className={SECTION_TITLE_CLASS}>熱門國家簽證</h2>
-              <p className={SECTION_INTRO_CLASS}>
+              <p className={`${SECTION_INTRO_CLASS} max-md:text-justify max-md:[text-wrap-style:auto]`}>
                 優先整理台灣旅客最常詢問的市場；詳細規範以各國最新公告與專員確認為準。
               </p>
             </div>
@@ -96,7 +95,6 @@ export default function VisaView({ visaServices }: { visaServices: VisaServices 
               <ServiceTable
                 columns={["辦理項目", "效期／停留", "辦理天數", "費用", "詳細說明"]}
                 rows={visaRows(visaServices)}
-                mobileLayout="list"
               />
             )}
             <OtherCountriesCta />

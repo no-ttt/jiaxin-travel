@@ -14,6 +14,11 @@ import { colorListMarkers } from "@/lib/listMarkerColor";
  */
 const CLAMP_CLASS = "max-md:not-print:line-clamp-4 max-md:not-print:[&_p[data-blank]]:hidden";
 
+/** Phones: text fills each line to both edges (no early wrap from globals.css's `pretty`). */
+const FILL_CLASS = "max-md:text-justify max-md:[text-wrap-style:auto]";
+/** The same for the paragraphs and list items inside rich text. */
+const FILL_HTML_CLASS = "max-md:text-justify max-md:[&_:is(p,li)]:[text-wrap-style:auto]";
+
 /** Marks the editor's blank lines (<p><br></p>) for CLAMP_CLASS. */
 function markBlankParagraphs(html: string): string {
   return html.replace(/<p>((?:\s|&nbsp;|<br\s*\/?>)*)<\/p>/gi, "<p data-blank>$1</p>");
@@ -43,7 +48,7 @@ function SectionHeader({ title }: { title: string }) {
   return (
     <div className="flex items-center gap-2.5 max-md:items-start max-md:gap-2">
       <span className="h-3 w-3 shrink-0 rounded-sm bg-[#0053E0] max-md:mt-2 max-md:h-2 max-md:w-2 max-md:rounded-[2px]" />
-      <h3 className="min-w-0 text-base font-medium text-[#002366] [overflow-wrap:anywhere] max-md:font-bold max-md:leading-[1.5] max-md:text-[#1C2433]">{title}</h3>
+      <h3 className="min-w-0 text-base font-medium text-[#002366] [overflow-wrap:anywhere] max-md:leading-[1.5] max-md:text-[#1C2433]">{title}</h3>
       <span className="h-px min-w-8 flex-1 bg-[#E0E3E8] max-md:hidden" />
     </div>
   );
@@ -78,11 +83,11 @@ function FeatureCard({ block, clampOnPhone }: { block: FeatureBlock; clampOnPhon
       <SectionHeader title={block.title} />
       {block.bodyHtml !== undefined ? (
         // Rich text authored in the admin editor (行程特色).
-        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-sm max-md:text-[#3A4557] ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(clampOnPhone ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
+        <div ref={bodyRef} className={`text-sm leading-[1.75] text-[#535F71] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:text-sm max-md:text-[#3A4557] ${FILL_HTML_CLASS} ${clampClass}`} dangerouslySetInnerHTML={{ __html: colorListMarkers(clampOnPhone ? markBlankParagraphs(block.bodyHtml) : block.bodyHtml) }} />
       ) : (
         <div ref={bodyRef} className={`flex flex-col gap-5 ${clampClass}`}>
           {block.paragraphs.map((p, i) => (
-            <p key={i} className="whitespace-pre-line text-sm leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#3A4557]">
+            <p key={i} className={`whitespace-pre-line text-sm leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#3A4557] ${FILL_CLASS}`}>
               {p}
             </p>
           ))}
@@ -135,7 +140,7 @@ function SpecCard({ specs, galleryImages }: { specs: SpecItem[]; galleryImages: 
             <span className="inline-flex w-fit items-center rounded-full border border-[#E0E3E8] bg-[#ECF1FA] px-3 py-[5px]">
               <span className="text-sm font-bold text-[#002366]">{spec.title}</span>
             </span>
-            <p className="whitespace-pre-line text-sm leading-[2] text-[#535F71]">{spec.description}</p>
+            <p className={`whitespace-pre-line text-sm leading-[2] text-[#535F71] ${FILL_CLASS}`}>{spec.description}</p>
             {i < specs.length - 1 && <div className="h-px w-full bg-[#E0E3E8]" />}
           </div>
         ))}
@@ -165,7 +170,7 @@ export default function Highlights({ trip }: { trip: TripDetail }) {
     >
       {/* Printing: the heading stays on the page of the first card. */}
       <div className="flex items-baseline justify-between gap-3 print:break-after-avoid">
-        <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4] max-md:text-[#0B1E3F]">行程特色</h2>
+        <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.4]">行程特色</h2>
       </div>
 
       {blocks.length > 0 && (
@@ -179,7 +184,7 @@ export default function Highlights({ trip }: { trip: TripDetail }) {
       {trip.moreFeatures.length > 0 && (
         <SectionCard>
           <SectionHeader title="更多特色" />
-          <p className="whitespace-pre-line text-base leading-[2] text-[#535F71]">
+          <p className={`whitespace-pre-line text-base leading-[2] text-[#535F71] ${FILL_CLASS}`}>
             {trip.moreFeatures.map((f) => `  - ${f}`).join("\n")}
           </p>
         </SectionCard>

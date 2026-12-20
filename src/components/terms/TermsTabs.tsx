@@ -34,7 +34,7 @@ export default function TermsTabs({ activeTab, onChange }: TermsTabsProps) {
           const className = `flex shrink-0 cursor-pointer flex-col items-center gap-2 whitespace-nowrap px-4 py-6 text-[15px] transition-colors md:px-5 max-md:h-[52px] max-md:min-w-0 max-md:justify-center max-md:gap-0 max-md:border-b-2 max-md:px-0 max-md:py-0 max-md:text-sm ${
             isActive
               ? "font-bold text-[#0053E0] max-md:border-[#0053E0]"
-              : "font-medium text-[#535F71] hover:text-[#0053E0] max-md:border-transparent max-md:font-normal max-md:text-[#4A5568]"
+              : "font-medium text-[#535F71] hover:text-[#0053E0] max-md:border-transparent max-md:text-[#4A5568]"
           }`;
           const underline = (
             <span

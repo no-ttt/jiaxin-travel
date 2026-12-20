@@ -72,7 +72,7 @@ function TourCard({
       <div className="flex flex-1 flex-col gap-3 px-5 py-5 max-md:gap-2 max-md:p-3.5">
         {mobileDate}
         <h3
-          className="text-lg font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:h-[45px] max-md:text-[15px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#1C2433]"
+          className="text-lg font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:h-[45px] max-md:text-[15px] max-md:leading-[1.5] max-md:text-[#1C2433]"
         >
           {tour.title}
         </h3>
@@ -84,7 +84,7 @@ function TourCard({
           </div>
           <div className="flex items-baseline gap-1 max-md:ml-auto max-md:gap-0.5">
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
-            <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold max-md:leading-[1.3]">
+            <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:leading-[1.3]">
               {tour.price}
             </span>
             <span className="text-[13px] leading-6 text-[#002366] max-md:text-xs max-md:text-[#5B6577]">{suffix}</span>
@@ -161,7 +161,7 @@ export default function TourCarousel({
   const rootClass = "flex flex-col items-center gap-6 max-md:items-stretch max-md:gap-4 max-md:py-7";
   const headingText = (
     <div className="flex flex-1 flex-col gap-2 max-md:gap-1">
-      <span className="text-sm font-bold uppercase tracking-[0.15em] text-[#0053E0] max-md:text-xs max-md:font-semibold max-md:tracking-[0.16em]">
+      <span className="text-sm font-bold uppercase tracking-[0.15em] text-[#0053E0] max-md:text-xs">
         {eyebrow}
       </span>
       <h2 className="font-serif text-3xl font-bold text-[#1A1C1E] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">

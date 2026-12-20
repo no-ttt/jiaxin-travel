@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
@@ -24,7 +24,7 @@ import { MobileEmptyState, MobileResultSkeleton } from "@/components/search/Mobi
 import { codesToLabels, filtersToApiParams, labelsToCodes } from "@/components/search/filters";
 import FloatingActions from "@/components/FloatingActions";
 
-const RESULTS_PER_PAGE = 6;
+const RESULTS_PER_PAGE = 12;
 
 const SORT_TO_API: Record<SortOption, string> = {
   popular: "popular",
@@ -104,18 +104,24 @@ function SearchPageContent() {
   }
 
   // push (not replace): each search / filter / sort / page change is a history entry, so 上一頁 steps back through them.
+  // The URL only changes once the server has answered; isNavigating covers that gap with the loading state.
+  const [isNavigating, startNavigation] = useTransition();
   const updateUrl = (patch: Partial<SearchUrlState>) => {
-    router.push(buildSearchHref({ ...applied, ...patch }), { scroll: false });
+    startNavigation(() => router.push(buildSearchHref({ ...applied, ...patch }), { scroll: false }));
   };
 
-  // A new page starts at the top of the results (scroll-margin clears the sticky header), unless
-  // that is already in view. Filters and sort keep the scroll position.
+  // A new page or search starts at the top of the results (scroll-margin clears the sticky header, and
+  // on phones the sticky search bar), unless that is already in view. Filters and sort keep the scroll position.
   const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollToResults = () => {
+    const results = resultsRef.current;
+    if (!results) return;
+    const stickyHeight = parseFloat(getComputedStyle(results).scrollMarginTop) || 0;
+    if (results.getBoundingClientRect().top < stickyHeight) results.scrollIntoView({ block: "start" });
+  };
   const changePage = (next: number) => {
     updateUrl({ page: next });
-    const results = resultsRef.current;
-    const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")) || 0;
-    if (results && results.getBoundingClientRect().top < headerHeight) results.scrollIntoView({ block: "start" });
+    scrollToResults();
   };
 
   const { data: navigation, isLoading: isNavLoading } = useNavigation();
@@ -136,7 +142,7 @@ function SearchPageContent() {
     { enabled: isFilterSheetOpen && !needsNavigation },
   );
   // Previous results stay on screen while a new filter / page loads, so show a spinner over them.
-  const isSearching = isFetching || needsNavigation;
+  const isSearching = isNavigating || isFetching || needsNavigation;
   const results = (data?.items ?? []).map(toTripResult);
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / RESULTS_PER_PAGE));
@@ -202,6 +208,8 @@ function SearchPageContent() {
       ...(keepScope ? {} : { zone: "", themeId: null, premiumSubcategoryId: null }),
       page: 1,
     });
+    // Next frame: the phone form has closed by then, and with it the scroll lock.
+    requestAnimationFrame(scrollToResults);
   };
 
   return (
@@ -212,9 +220,12 @@ function SearchPageContent() {
       />
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      <main className="flex-1">
-        {/* Phones (mobile design 03): a plain #F3F6FB band holding the collapsed search bar. */}
-        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-20 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-none max-md:bg-[#F3F6FB] max-md:py-3">
+      {/* Phones: `contents`, so the sticky search bar below can stick for the whole page; inside <main>
+          the footer would push it up under the header. */}
+      <main className="flex-1 max-md:contents">
+        {/* Phones (mobile design 03): a plain #F3F6FB band holding the collapsed search bar.
+            It sticks below the header; its opened form hangs from it, over the results (see CompactSearchBar). */}
+        <div className="relative bg-gradient-to-r from-[#E5F0FB] via-[#EEF5FC] to-[#F9FBFD] pb-10 pt-20 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-none max-md:bg-[#F3F6FB] max-md:py-3 max-md:sticky max-md:top-[var(--header-height)] max-md:z-30">
           <CompactSearchBar
             query={query}
             applied={queryFromUrl(applied)}
@@ -226,7 +237,7 @@ function SearchPageContent() {
 
         <div
           ref={resultsRef}
-          className="mx-4 flex scroll-mt-[var(--header-height)] flex-col gap-8 py-10 md:mx-8 lg:mx-[120px] max-md:gap-4 max-md:pb-8 max-md:pt-5"
+          className="mx-4 flex scroll-mt-[var(--header-height)] flex-col gap-8 py-10 md:mx-8 lg:mx-[120px] max-md:grow max-md:gap-4 max-md:pb-8 max-md:pt-5 max-md:scroll-mt-[calc(var(--header-height)+85px)]"
         >
           <SearchSummary
             destination={summaryLabel}

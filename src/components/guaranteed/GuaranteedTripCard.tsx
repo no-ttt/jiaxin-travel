@@ -21,7 +21,7 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 px-6 py-5 max-md:gap-2 max-md:p-3.5 max-md:pb-0">
-        <h3 className="text-lg font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-[15px] max-md:font-bold max-md:leading-[1.5]">
+        <h3 className="text-lg font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-[15px] max-md:leading-[1.5]">
           {trip.product_name}
         </h3>
         <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:leading-[1.65] max-md:text-[#5B6577] max-md:empty:hidden">
@@ -32,7 +32,7 @@ export default function GuaranteedTripCard({ trip }: { trip: PublicTripCard }) {
         <DepartureDate date={trip.departure_date} compactOnMobile />
         <div className="flex items-baseline gap-1">
           <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
-          <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold">
+          <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl">
             {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}
           </span>
           <span className="text-[13px] leading-6 text-[#002366] max-md:text-xs max-md:text-[#5B6577]">{suffix}</span>

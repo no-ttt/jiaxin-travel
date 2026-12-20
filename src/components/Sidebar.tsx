@@ -450,6 +450,14 @@ function MobileMenuBody({
     }
   }, [openKey]);
 
+  // Tapping the page already showing changes nothing, so it goes back to the top instead of only
+  // closing the menu (next frame: the menu's scroll lock is off by then).
+  const handleLinkClick = (href: string) => {
+    onClose?.();
+    const { pathname, search } = window.location;
+    if (href === pathname + search) requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+  };
+
   const hasContact = Boolean(telHref || lineHref);
 
   return (
@@ -486,7 +494,7 @@ function MobileMenuBody({
                       <li key={option.label} className="min-w-0">
                         <Link
                           href={option.href}
-                          onClick={onClose}
+                          onClick={() => handleLinkClick(option.href)}
                           className="flex min-h-11 items-center rounded-lg px-3 py-2 leading-snug active:bg-slate-50 active:text-[#0053E0]"
                         >
                           {option.label}
@@ -512,7 +520,7 @@ function MobileMenuBody({
             return (
               <li key={category.key}>
                 {href?.startsWith("/") ? (
-                  <Link href={href} onClick={onClose} className={rowClass()}>
+                  <Link href={href} onClick={() => handleLinkClick(href)} className={rowClass()}>
                     <RowBar />
                     {category.display_name}
                   </Link>
@@ -527,7 +535,7 @@ function MobileMenuBody({
           })}
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={onClose} className={rowClass()}>
+              <Link href={item.href} onClick={() => handleLinkClick(item.href)} className={rowClass()}>
                 <RowBar />
                 {item.label}
               </Link>

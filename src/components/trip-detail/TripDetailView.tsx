@@ -11,7 +11,7 @@ import Highlights, { hasHighlights } from "./Highlights";
 import DailyArrangement from "./DailyArrangement";
 import BookingNotice, { hasNotice } from "./BookingNotice";
 import ServiceCta from "./ServiceCta";
-import StickySideAnchor, { MobileSectionNav, MobileTripActions } from "./StickySideAnchor";
+import StickySideAnchor, { MobileSectionNav } from "./StickySideAnchor";
 import MobileBookingBar from "./MobileBookingBar";
 import type { TripDetail } from "./types";
 
@@ -70,7 +70,6 @@ export default function TripDetailView({
             {trip.days.length > 0 && <DailyArrangement days={trip.days} />}
             <BookingNotice trip={trip} />
             <div className="flex flex-col gap-4 pt-10 max-md:px-5 max-md:pb-8 max-md:pt-0">
-              <MobileTripActions />
               <ServiceCta external={Boolean(trip.externalUrl)} />
             </div>
           </div>

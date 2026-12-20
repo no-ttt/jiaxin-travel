@@ -12,7 +12,7 @@ export default function GuaranteedHero({ collection }: { collection?: PublicColl
     // Phones: a full-width band (mobile design); from md up the rounded card beside the photo.
     <div className="flex flex-col items-start gap-4 bg-[#F3F6FB] px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-6 md:rounded-3xl md:bg-[#FAFAFA] md:px-10 md:py-10">
       <div className="flex max-w-[600px] flex-col gap-2 md:gap-3.5">
-        <span className="text-sm font-semibold uppercase tracking-[0.0857em] text-[#0053E0] max-md:text-xs max-md:tracking-[0.16em]">
+        <span className="text-sm font-semibold uppercase tracking-[0.0857em] text-[#0053E0] max-md:text-xs">
           GUARANTEED DEPARTURE ／ 保證出團
         </span>
         <h1 className="font-serif text-3xl font-bold leading-[1.3] tracking-[-0.005em] text-[#090909] max-md:text-[26px] max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[40px]">
@@ -37,7 +37,7 @@ export default function GuaranteedHero({ collection }: { collection?: PublicColl
             >
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
-            <span className="text-[13px] font-medium text-[#002366] max-md:text-xs max-md:font-bold max-md:text-[#0046BE]">{tag}</span>
+            <span className="text-[13px] font-medium text-[#002366] max-md:text-xs max-md:text-[#0046BE]">{tag}</span>
           </div>
         )}
       </div>

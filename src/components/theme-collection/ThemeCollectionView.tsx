@@ -116,7 +116,7 @@ export default function ThemeCollectionView({
                     data-floating-avoid
                     onClick={loadMore}
                     disabled={isLoadingMore}
-                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
+                    className="flex h-11 min-w-[132px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:px-[22px] max-md:text-[15px]"
                     style={{ backgroundColor: collection.button_color ?? DEFAULT_BUTTON_COLOR }}
                   >
                     {isLoadingMore ? <Spinner /> : "查看更多行程"}

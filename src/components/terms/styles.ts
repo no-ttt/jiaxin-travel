@@ -14,4 +14,4 @@ export const CONTENT_CARD_CLASS =
   "flex w-full flex-col gap-9 rounded-[22px] border border-[#E0E3E8] bg-white px-6 py-11 shadow-[0px_10px_28px_0px_rgba(5,20,41,0.05)] md:px-12 max-md:gap-5 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none";
 
 export const SECTION_TITLE_CLASS =
-  "text-xl font-medium text-[#090909] md:text-2xl max-md:text-base max-md:font-bold max-md:leading-[1.5] max-md:text-[#1C2433]";
+  "text-xl font-medium text-[#090909] md:text-2xl max-md:text-base max-md:leading-[1.5] max-md:text-[#1C2433]";

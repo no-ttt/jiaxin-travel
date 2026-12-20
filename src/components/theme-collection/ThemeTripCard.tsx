@@ -22,7 +22,7 @@ export default function ThemeTripCard({ trip }: { trip: PublicTripCard }) {
       </div>
       <div className="flex min-h-[200px] flex-1 flex-col px-6 py-5 max-md:min-h-0 max-md:px-4 max-md:pb-[18px] max-md:pt-4">
         <div className="flex flex-1 flex-col gap-3 pb-6 max-md:gap-2 max-md:pb-3.5">
-          <h3 className="text-lg font-medium leading-6 text-white max-md:line-clamp-2 max-md:text-[15px] max-md:font-bold max-md:leading-[1.5]">
+          <h3 className="text-lg font-medium leading-6 text-white max-md:line-clamp-2 max-md:text-[15px] max-md:leading-[1.5]">
             {trip.product_name}
           </h3>
           <p className="text-sm leading-[1.6] text-[#A29DB0] max-md:line-clamp-2 max-md:leading-[1.65] max-md:empty:hidden">
@@ -33,7 +33,7 @@ export default function ThemeTripCard({ trip }: { trip: PublicTripCard }) {
           <DepartureDate date={trip.departure_date} dark />
           <div className="flex items-baseline gap-1">
             <span className="text-[13px] leading-6 text-[#14D7B6] max-md:hidden">{prefix} </span>
-            <span className="text-[25px] font-semibold leading-8 text-white max-md:text-xl max-md:font-bold">
+            <span className="text-[25px] font-semibold leading-8 text-white max-md:text-xl">
               {trip.price_from != null ? trip.price_from.toLocaleString() : "—"}
             </span>
             <span className="text-[13px] leading-6 text-[#14D7B6] max-md:text-xs">{suffix}</span>

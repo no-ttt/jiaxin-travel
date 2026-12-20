@@ -47,7 +47,7 @@ export default function SearchSummary({
   return (
     <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center max-md:items-stretch max-md:gap-3">
       <div className="flex flex-col gap-1.5 max-md:gap-1">
-        <h1 className="text-[28px] font-bold text-[#090909] max-md:font-serif max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F]">
+        <h1 className="text-[28px] font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F]">
           搜尋結果：{destination}
         </h1>
         <p
@@ -57,7 +57,7 @@ export default function SearchSummary({
         >
           {/* Phones: with thousands separators, as on the filter sheet's 顯示 N 筆結果 (desktop unchanged). */}
           共找到{" "}
-          <span className="max-md:font-semibold max-md:text-[#1C2433]">
+          <span className="max-md:text-[#1C2433]">
             <span className="md:hidden">{resultCount.toLocaleString()}</span>
             <span className="max-md:hidden">{resultCount}</span>
           </span>{" "}
@@ -105,12 +105,12 @@ export default function SearchSummary({
               if (event.key === "Escape") setSortOpen(false);
             }}
             className="relative flex h-10 items-center gap-2 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-[10px] max-md:border max-md:border-[#DCE3EE] max-md:bg-white max-md:pl-3">
-            <span className="text-[13px] font-medium text-[#535F71] max-md:shrink-0 max-md:font-normal max-md:text-[#5B6577]">排序</span>
+            <span className="text-[13px] font-medium text-[#535F71] max-md:shrink-0 max-md:text-[#5B6577]">排序</span>
             <button
               type="button"
               onClick={() => setSortOpen((open) => !open)}
               aria-expanded={sortOpen}
-              className="flex h-10 w-36 cursor-pointer items-center justify-between rounded-[10px] border border-[#E0E3E8] bg-white px-[13px] text-sm text-[#090909] max-md:h-full max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:border-0 max-md:bg-transparent max-md:pl-0 max-md:pr-3 max-md:font-medium max-md:text-[#1C2433] max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']"
+              className="flex h-10 w-36 cursor-pointer items-center justify-between rounded-[10px] border border-[#E0E3E8] bg-white px-[13px] text-sm text-[#090909] max-md:h-full max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:border-0 max-md:bg-transparent max-md:pl-0 max-md:pr-3 max-md:text-[#1C2433] max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']"
             >
               <span className="max-md:truncate">{SORT_LABELS[sort]}</span>
               <span className="text-[#535F71] max-md:hidden">⌄</span>

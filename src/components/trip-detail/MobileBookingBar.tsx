@@ -1,19 +1,12 @@
-"use client";
-
-import { useFooter } from "@/lib/api/hooks/useCms";
 import { priceAffixes } from "@/lib/currency";
-import LineIcon from "@/components/ui/LineIcon";
 import type { TripDetail } from "./types";
 
 /**
- * Phones only (< 768px): bar fixed to the bottom with the price, LINE and 立即洽詢 (design「TripDetail」).
+ * Phones only (< 768px): bar fixed to the bottom with the price and 立即洽詢 (design「TripDetail」).
  * `data-mobile-bottom-bar` hides the floating 回到頂部 button on this page (globals.css). The page reserves the bar's 72px at its end (TripDetailView); the footer adds the
  * home-indicator inset.
  */
 export default function MobileBookingBar({ trip }: { trip: TripDetail }) {
-  // LINE is maintained in 網站頁尾設定 (same source as the header and menu buttons).
-  const { data: footer } = useFooter();
-  const lineHref = footer?.line_url ?? undefined;
   // Price written as on the search and home cards ("76,000 元起"); no suffix when there's no price.
   const { suffix } = priceAffixes(trip.currency);
   const hasPrice = trip.price !== "—";
@@ -29,30 +22,19 @@ export default function MobileBookingBar({ trip }: { trip: TripDetail }) {
             down to 360px wide, even with a 6-digit 訂金. */}
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-baseline gap-1 whitespace-nowrap">
-            <span className="text-xl font-bold leading-[1.3] text-[#0053E0]">{trip.price}</span>
+            <span className="text-xl font-semibold leading-[1.3] text-[#0053E0]">{trip.price}</span>
             {hasPrice && <span className="text-[13px] text-[#5B6577]">{suffix}</span>}
           </span>
           {trip.deposit !== "—" && (
             <span className="truncate text-[13px] leading-[1.5] text-[#3A4557]">訂金 {trip.deposit}/人</span>
           )}
         </div>
-        {lineHref && (
-          <a
-            href={lineHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LINE 線上諮詢"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#06C755] text-white transition hover:bg-[#05b34c]"
-          >
-            <LineIcon size={34} />
-          </a>
-        )}
         {/* Same target as the 立即洽詢 button in the trip summary (external trips open the partner site,
             marked with ↗). Narrow phones (< 375px): a little narrower, to leave the price room. */}
         <a
           href={trip.externalUrl ?? `/contact?tripId=${encodeURIComponent(trip.id)}`}
           {...(trip.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="flex h-11 w-[120px] shrink-0 max-[374px]:w-[108px] items-center justify-center gap-1 rounded-xl bg-[#0053E0] text-[15px] font-bold text-white transition hover:bg-[#0044b8]"
+          className="flex h-11 w-[120px] shrink-0 max-[374px]:w-[108px] items-center justify-center gap-1 rounded-xl bg-[#0053E0] text-[15px] font-medium text-white transition hover:bg-[#0044b8]"
         >
           立即洽詢
           {trip.externalUrl && (

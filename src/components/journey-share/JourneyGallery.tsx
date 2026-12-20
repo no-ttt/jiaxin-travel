@@ -71,7 +71,7 @@ export default function JourneyGallery({ stories }: { stories: JourneyStory[] })
             <span className="text-sm font-semibold tracking-[0.0357em] text-[#535F71] transition hover:text-[#0053E0] max-md:hidden">
               更多旅程故事 ↓
             </span>
-            <span className="text-[15px] font-bold md:hidden">查看更多旅程故事</span>
+            <span className="text-[15px] font-semibold tracking-[0.0357em] md:hidden">查看更多旅程故事</span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="md:hidden">
               <path d="M7 4V10M4.5 7.5L7 10L9.5 7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

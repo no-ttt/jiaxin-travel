@@ -2,7 +2,7 @@
 
 import PrivacyConsentCheckbox from "@/components/ui/PrivacyConsentCheckbox";
 import SubmittedDialog from "@/components/ui/SubmittedDialog";
-import { useCallback, useId, useState, useSyncExternalStore } from "react";
+import { useCallback, useId, useState } from "react";
 import Dropdown from "@/components/ui/Dropdown";
 import DatePicker, { formatIsoDate, toIsoDate } from "@/components/ui/DatePicker";
 import TurnstileWidget from "@/components/ui/TurnstileWidget";
@@ -23,7 +23,10 @@ const COMPANION_NEEDS: CompanionNeed[] = ["嬰幼兒", "銀髮長輩", "行動�
 const MOBILE_FIELD_CLASS =
   "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-sm max-md:placeholder:text-[#6B7588]";
 
-/** Phones: form labels at 15px (long-form reading size), dark ink. */
+/**
+ * Phones: form labels at 15px, dark ink. Everything else you read or pick (hints, placeholders,
+ * checkboxes, toggles) is 14px／1.6; rows are 22px apart.
+ */
 const MOBILE_LABEL_CLASS = "max-md:text-[#1C2433]";
 
 const PHONE_OR_LINE_ERROR = "聯絡電話與 Line ID 請至少填寫一項。";
@@ -32,18 +35,6 @@ const FLIGHT_OPTIONS = [
   { value: "with", label: "含機票" },
   { value: "without", label: "不含機票" },
 ] as const;
-
-const PHONE_QUERY = "(max-width: 767px)";
-const subscribeToPhone = (onChange: () => void) => {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-/** Phones write LINE in capitals (the brand's own spelling); md+ keeps its wording. */
-function useLineIdText() {
-  const isPhone = useSyncExternalStore(subscribeToPhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);
-  return isPhone ? "LINE ID" : "Line ID";
-}
 
 function ClipboardListIcon() {
   return (
@@ -86,7 +77,7 @@ function PhoneIcon() {
 
 function LightbulbIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 max-md:mt-px">
       <path
         d="M13.2656 11.0969C14.0312 10.2875 14.5 9.2 14.5 8C14.5 5.51562 12.4844 3.5 10 3.5C7.51562 3.5 5.5 5.51562 5.5 8C5.5 9.2 5.96875 10.2875 6.73438 11.0969C7.4 11.7969 8.1375 12.7844 8.4 14H11.6C11.8625 12.7812 12.6 11.7969 13.2656 11.0969ZM14.3531 12.1281C13.6156 12.9062 13 13.8563 13 14.9281V15.5C13 16.8813 11.8812 18 10.5 18H9.5C8.11875 18 7 16.8813 7 15.5V14.9281C7 13.8563 6.38437 12.9062 5.64687 12.1281C4.625 11.0531 4 9.6 4 8C4 4.6875 6.6875 2 10 2C13.3125 2 16 4.6875 16 8C16 9.6 15.375 11.0531 14.3531 12.1281ZM8.5 7.75C8.5 8.16563 8.16563 8.5 7.75 8.5C7.33437 8.5 7 8.16563 7 7.75C7 6.23125 8.23125 5 9.75 5C10.1656 5 10.5 5.33437 10.5 5.75C10.5 6.16563 10.1656 6.5 9.75 6.5C9.05937 6.5 8.5 7.05937 8.5 7.75Z"
         fill="#0053E0"
@@ -107,7 +98,7 @@ function CheckboxToggle({ checked, onChange }: { checked: boolean; onChange: () 
         onChange();
       }}
       className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border transition ${
-        checked ? "border-[#0053E0] bg-[#0053E0]" : "border-[#E0E3E8] bg-white"
+        checked ? "border-[#0053E0] bg-[#0053E0]" : "border-[#E0E3E8] bg-white max-md:border-[#C7CFD9]"
       }`}
     >
       {checked && (
@@ -129,13 +120,13 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-4 max-md:gap-3">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#DBE8FF] max-md:size-9 max-md:rounded-[10px] max-md:bg-[#E8F0FE] max-md:[&>svg]:size-[18px]">
+    <div className="flex items-start gap-4">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#DBE8FF]">
         {icon}
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold text-[#090909] max-md:text-base max-md:text-[#0B1E3F]">{title}</h2>
-        <p className="text-sm leading-[1.55] text-[#535F71] max-md:leading-[1.7] max-md:text-[#4A5568]">
+        <h2 className="text-xl font-bold text-[#090909] max-md:leading-[1.4] max-md:text-[#0B1E3F]">{title}</h2>
+        <p className="text-sm leading-[1.55] text-[#535F71] max-md:leading-[1.6] max-md:text-[#4A5568]">
           {description}
         </p>
       </div>
@@ -150,8 +141,7 @@ function Field({
   children,
 }: {
   label: React.ReactNode;
-  /** `"md"`: the star only shows from md up (phones mark the group instead, see PhoneOrLineGroup). */
-  required?: boolean | "md";
+  required?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -159,29 +149,8 @@ function Field({
     <div className={`flex min-w-0 flex-1 flex-col gap-2.5 max-md:gap-2 ${className}`}>
       <span className={`text-[15px] font-medium text-[#090909] max-md:leading-[1.5] ${MOBILE_LABEL_CLASS}`}>
         {label}{" "}
-        {required && (
-          // Phones: a red star reads as 「required」 at a glance.
-          <span className={`text-[#0053E0] ${required === "md" ? "max-md:hidden" : "max-md:text-[#D14343]"}`}>＊</span>
-        )}
+        {required && <span className="text-[#0053E0]">＊</span>}
       </span>
-      {children}
-    </div>
-  );
-}
-
-/** Phones: 聯絡電話 + LINE ID in one tinted box titled 「聯絡電話或 LINE ID ＊ 擇一必填」. md+: no box. */
-function PhoneOrLineGroup({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="max-md:flex max-md:flex-col max-md:gap-4 max-md:rounded-2xl max-md:border max-md:border-[#E3E8F0] max-md:bg-[#F7F9FC] max-md:p-4 max-md:[&_input]:bg-white">
-      <div className="flex flex-col gap-1 md:hidden">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-medium leading-[1.5] text-[#1C2433]">
-          <span>
-            聯絡電話或 LINE ID <span className="text-[#D14343]">＊</span>
-          </span>
-          <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-xs font-bold leading-[1.4] text-[#B42318]">擇一必填</span>
-        </p>
-        <p className="text-sm leading-[1.6] text-[#4A5568]">建議兩項都填，方便傳送行程企劃、快速確認細節。</p>
-      </div>
       {children}
     </div>
   );
@@ -239,7 +208,7 @@ function CompanionCheckbox({
       onClick={(e) => { e.preventDefault(); onToggle(); }}
     >
       <CheckboxToggle checked={checked} onChange={onToggle} />
-      <span className="text-[15px] text-[#535F71] max-md:text-[#3A4557]">{label}</span>
+      <span className="text-[15px] text-[#535F71] max-md:text-sm max-md:leading-[1.6] max-md:text-[#3A4557]">{label}</span>
     </label>
   );
 }
@@ -272,7 +241,6 @@ export default function CustomTripForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const handleToken = useCallback((token: string | null) => setTurnstileToken(token), []);
-  const lineIdText = useLineIdText();
   // Unique per form, so the phone option group's aria-labelledby can't point at another copy's label.
   const flightOptionLabelId = useId();
 
@@ -357,7 +325,7 @@ export default function CustomTripForm({
     >
       {showHeading && (
         <div className="flex w-full flex-col gap-2 max-md:gap-1 max-md:px-1">
-          <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
+          <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">
             {eyebrow}
           </span>
           <h2 className="font-serif text-[28px] font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">
@@ -371,11 +339,11 @@ export default function CustomTripForm({
           bottom of the screen, so they never sit on a field or the submit button. */}
       <div
         data-floating-avoid
-        className="w-full rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] max-md:rounded-2xl max-md:border max-md:border-[#E3E8F0] max-md:shadow-[0_8px_24px_rgba(15,40,90,0.06)]"
+        className="w-full rounded-[28px] bg-white shadow-[0px_18px_46px_0px_rgba(20,41,71,0.12)] max-md:rounded-[22px] max-md:shadow-[0_12px_32px_rgba(20,41,71,0.10)]"
       >
-        <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-0 px-4 md:px-8 md:py-2">
+        <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-0 px-5 md:px-8 md:py-2">
           {/* Section 01 需求概況 */}
-          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-4 max-md:pb-7 max-md:pt-5">
+          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-[22px] max-md:pb-8 max-md:pt-6">
             <SectionHeading
               icon={<ClipboardListIcon />}
               title="需求概況"
@@ -384,7 +352,7 @@ export default function CustomTripForm({
 
             {/* Row-major grid: md+ shows the same two columns as before; phones put destination and
                 trip nature on full rows, days + date side by side. */}
-            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4 md:items-stretch md:gap-x-6 md:gap-y-5">
+            <div className="grid grid-cols-2 items-end gap-x-3 gap-y-[22px] md:items-stretch md:gap-x-6 md:gap-y-5">
               <Field label="目的地" required className="max-md:col-span-2">
                 <TextInput name="destination" placeholder="輸入目的地（國家、地區或城市）" required />
               </Field>
@@ -425,7 +393,7 @@ export default function CustomTripForm({
           </div>
 
           {/* Section 02 參加成員 */}
-          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-4 max-md:py-7">
+          <div className="flex flex-col gap-6 border-b border-[#E0E3E8] py-8 max-md:gap-[22px]">
             <SectionHeading
               icon={<UsersIcon />}
               title="參加成員"
@@ -436,12 +404,18 @@ export default function CustomTripForm({
               <Field label="大人人數">
                 <TextInput name="adults" digitsOnly maxLength={3} placeholder="輸入人數" />
               </Field>
-              <Field label="小孩人數（12 歲以下）">
+              <Field
+                label={
+                  <>
+                    小孩人數<span className="max-md:inline-block">（12 歲以下）</span>
+                  </>
+                }
+              >
                 <TextInput name="children" digitsOnly maxLength={3} placeholder="輸入人數" />
               </Field>
             </div>
 
-            <div className="flex flex-col gap-3 max-md:gap-1">
+            <div className="flex flex-col gap-3 max-md:-mb-2.5 max-md:gap-0">
               <span className={`text-[15px] font-medium text-[#090909] max-md:leading-[1.5] ${MOBILE_LABEL_CLASS}`}>
                 同行成員需求
               </span>
@@ -457,7 +431,7 @@ export default function CustomTripForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+            <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2 md:gap-6">
               <Field label="每人預算">
                 <Dropdown
                   name="budget"
@@ -498,7 +472,7 @@ export default function CustomTripForm({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setIncludesFlight(selected ? null : option.value)}
-                        className={`flex h-12 max-md:h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-base max-md:text-[15px] transition ${
+                        className={`flex h-12 max-md:h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-sm transition ${
                           selected
                             ? "border-[1.5px] border-[#0053E0] bg-[#E8F0FE] font-bold text-[#0053E0]"
                             : "border-[#C9D2DF] bg-[#F7F9FC] text-[#1C2433]"
@@ -523,20 +497,20 @@ export default function CustomTripForm({
                 maxLength={300}
                 placeholder="其他需求說明，如：素食、五星住宿、避免紅眼班機（300 字以內）"
                 rows={5}
-                className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6]`}
+                className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6] max-md:placeholder:leading-[1.6]`}
               />
             </Field>
           </div>
 
           {/* Section 03 聯絡資訊 */}
-          <div className="flex flex-col gap-6 py-8 max-md:gap-4 max-md:pb-5 max-md:pt-7">
+          <div className="flex flex-col gap-6 py-8 max-md:gap-[22px] max-md:pb-6">
             <SectionHeading
               icon={<PhoneIcon />}
               title="聯絡資訊"
               description="留下方便聯絡的方式，顧問會先確認需求，再提供初步方向與後續建議。"
             />
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+            <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2 md:gap-6">
               <Field label="姓名" required>
                 <TextInput name="name" placeholder="輸入聯絡人姓名" required />
               </Field>
@@ -545,36 +519,24 @@ export default function CustomTripForm({
               </Field>
             </div>
 
-            {/* md+: a tip above the two fields, each marked required. */}
-            <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:hidden">
+            {/* A tip above the two fields, each marked required. */}
+            <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:items-start">
               <LightbulbIcon />
-              <span className="text-[13px] text-[#535F71]">
+              <span className="text-[13px] text-[#535F71] max-md:text-sm max-md:leading-[1.6] max-md:text-[#4A5568]">
                 請至少填寫下方一項（建議皆填，方便傳送行程企劃及快速確認細節）
               </span>
             </div>
 
-            {/* Phones: 電話 and LINE ID are one question (either will do), so they sit in one box under
-                a single required title instead of two required stars. md+: just the grid. */}
-            <PhoneOrLineGroup>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
-                <Field label="聯絡電話" required="md">
-                  <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
-                </Field>
-                <Field
-                  label={
-                    <>
-                      <span className="max-md:hidden">Line ID</span>
-                      <span className="md:hidden">LINE ID</span>
-                    </>
-                  }
-                  required="md"
-                >
-                  <TextInput name="lineId" placeholder={`輸入 ${lineIdText}`} />
-                </Field>
-              </div>
-            </PhoneOrLineGroup>
+            <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2 md:gap-6">
+              <Field label="聯絡電話" required>
+                <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
+              </Field>
+              <Field label="Line ID" required>
+                <TextInput name="lineId" placeholder="輸入 Line ID" />
+              </Field>
+            </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+            <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2 md:gap-6">
               <Field label="公司行號">
                 <TextInput name="company" placeholder="輸入公司行號" />
               </Field>
@@ -590,7 +552,10 @@ export default function CustomTripForm({
               </Field>
             </div>
 
-            <PrivacyConsentCheckbox checked={agreed} onChange={setAgreed} />
+            {/* Phones: the 44px tap row is taller than its text; pull it in so the gaps match the fields. */}
+            <div className="max-md:-my-2.5">
+              <PrivacyConsentCheckbox checked={agreed} onChange={setAgreed} />
+            </div>
 
             {/* Honeypot for bots: hidden from people, must stay empty. */}
             <input
@@ -604,21 +569,14 @@ export default function CustomTripForm({
             <TurnstileWidget onToken={handleToken} resetKey={turnstileResetKey} />
             {error && (
               <p className="text-sm font-medium text-[#C71A1A]">
-                {error === PHONE_OR_LINE_ERROR ? (
-                  <>
-                    <span className="max-md:hidden">{error}</span>
-                    <span className="md:hidden">請填寫聯絡電話或 LINE ID（至少一項）。</span>
-                  </>
-                ) : (
-                  error
-                )}
+                {error}
               </p>
             )}
             {/* Phones: the disabled button is a readable grey (not a faint blue). */}
             <button
               type="submit"
               disabled={!agreed || isSubmitting}
-              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:h-11 max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
+              className="flex h-14 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:h-11 max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
             >
               {isSubmitting ? "送出中…" : "立即送出需求單"}
             </button>

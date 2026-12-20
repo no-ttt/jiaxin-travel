@@ -6,7 +6,7 @@ export default function AboutHero() {
       <div className="relative mx-auto flex max-w-[1440px] flex-col gap-10 py-12 max-md:gap-6 max-md:pb-10 max-md:pt-8 md:py-16 lg:min-h-[760px] lg:flex-row lg:gap-0 lg:py-0">
         <div className="absolute -left-24 top-16 h-64 w-64 rounded-full bg-[#E0EDFF]/55 blur-[55px] max-md:hidden md:-left-32 md:h-80 md:w-80 lg:h-[560px] lg:w-[560px] lg:-left-[180px] lg:top-[120px]" />
         <div className="relative z-10 flex flex-col gap-5 px-4 max-md:gap-4 max-md:px-5 md:px-8 lg:flex-1 lg:pb-[100px] lg:pl-16 lg:pr-10 lg:pt-[120px] lg:[&>*]:max-w-[565px] xl:pl-[120px]">
-          <span className="text-xs font-semibold tracking-[0.1846em] text-[#0053E0] max-md:font-bold max-md:tracking-[0.16em] md:text-[13px]">
+          <span className="text-xs font-semibold tracking-[0.1846em] text-[#0053E0] md:text-[13px]">
             嘉新旅行社 Chia Hsin Travel
           </span>
           <h1 className="font-serif text-3xl font-bold text-[#090909] max-md:text-[26px] max-md:leading-[1.4] max-md:text-[#0B1E3F] md:text-4xl lg:text-[48px] lg:leading-[1.5]">

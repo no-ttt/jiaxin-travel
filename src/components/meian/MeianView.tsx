@@ -63,7 +63,7 @@ export default function MeianView({
                   data-floating-avoid
                   onClick={loadMore}
                   disabled={isLoadingMore}
-                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-0 max-md:px-[22px] max-md:text-[15px] max-md:font-bold"
+                  className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-0 max-md:px-[22px] max-md:text-[15px]"
                   style={{ backgroundColor: collection?.button_color ?? DEFAULT_BUTTON_COLOR }}
                 >
                   {isLoadingMore ? <Spinner /> : "查看更多行程"}

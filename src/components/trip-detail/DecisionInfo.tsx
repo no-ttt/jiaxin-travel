@@ -8,13 +8,24 @@ function trimTrailingEmptyParagraphs(html: string): string {
   return html.replace(/(?:<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>\s*)+$/i, "");
 }
 
+/**
+ * Admins type 「★ 」 at the start of a line. Marks the line and wraps its star, so phones can hang the
+ * star at the left with the text in its own column (globals.css). Elsewhere it looks as typed.
+ */
+function markStarLines(html: string): string {
+  return html.replace(
+    /<p([^>]*)>((?:\s*<(?!\/|p\b|br\b)[^>]*>)*)((?:\s|&nbsp;)*[★☆](?:\s|&nbsp;)*)/gi,
+    "<p data-star-line$1>$2<span data-star>$3</span>",
+  );
+}
+
 /** 特色景點: the admin's formatted text when present, else the plain list. */
 function HighlightsList({ trip, className = "" }: { trip: TripDetail; className?: string }) {
   if (trip.highlightsHtml && trip.highlights.length > 0) {
     return (
       <div
         className={`trip-highlights [overflow-wrap:anywhere] ${className}`}
-        dangerouslySetInnerHTML={{ __html: colorListMarkers(trimTrailingEmptyParagraphs(trip.highlightsHtml)) }}
+        dangerouslySetInnerHTML={{ __html: markStarLines(colorListMarkers(trimTrailingEmptyParagraphs(trip.highlightsHtml))) }}
       />
     );
   }
@@ -55,9 +66,9 @@ function MobileCover({ trip }: { trip: TripDetail }) {
         </span>
       </div>
       <div className="flex items-center justify-between gap-3 px-5 pt-5 md:hidden">
-        <span className="min-w-0 text-[13px] tracking-[0.04em] text-[#5B6577]">團號：{trip.groupCode}</span>
+        <span className="min-w-0 text-[13px] tracking-wide text-[#5B6577]">團號：{trip.groupCode}</span>
         {trip.status && (
-          <span className="flex h-6 shrink-0 items-center rounded-full bg-[#FFF1E8] px-2.5 text-xs font-bold text-[#B13C08]">
+          <span className="flex h-6 shrink-0 items-center rounded-full border border-[#E0E3E8] bg-[#ECF1FA] px-2.5 text-xs font-medium text-[#0053E0]">
             {trip.status}
           </span>
         )}
@@ -91,18 +102,18 @@ function MobileSummary({ trip }: { trip: TripDetail }) {
         </div>
       )}
 
-      <HighlightsList trip={trip} className="text-sm font-medium leading-[1.7] text-[#1C2433]" />
+      <HighlightsList trip={trip} className="text-sm leading-[1.7] text-[#1C2433]" />
 
       <div className="mt-0.5 flex items-end justify-between gap-3 rounded-xl bg-[#F3F6FB] px-4 py-3.5">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[13px] text-[#5B6577]">售價</span>
           <span className="flex items-baseline gap-1">
-            <span className="text-[26px] font-bold leading-[1.2] text-[#0053E0]">{trip.price}</span>
+            <span className="text-[26px] font-semibold leading-[1.2] text-[#0053E0]">{trip.price}</span>
             {trip.price !== "—" && <span className="text-sm text-[#3A4557]">{suffix}</span>}
           </span>
         </div>
         <span className="shrink-0 pb-1 text-sm text-[#3A4557]">
-          訂金 <span className="font-bold">{trip.deposit}</span>/人
+          訂金 {trip.deposit}/人
         </span>
       </div>
     </div>
@@ -113,7 +124,7 @@ export default function DecisionInfo({ trip }: { trip: TripDetail }) {
   return (
     <div className="flex break-inside-avoid flex-col gap-3 pb-10 max-md:gap-0 max-md:pb-0">
       <MobileCover trip={trip} />
-      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909] max-md:px-5 max-md:pt-3 max-md:text-xl max-md:font-bold max-md:text-[#0B1E3F]">
+      <h1 className="px-[5px] font-serif text-xl font-semibold leading-[1.45] text-[#090909] max-md:px-5 max-md:pt-3 max-md:text-justify max-md:text-xl max-md:text-[#0B1E3F] max-md:[text-spacing-trim:trim-start] max-md:[text-wrap-style:auto] max-md:[word-break:normal]">
         {trip.coverHeadline || trip.title}
       </h1>
       <MobileSummary trip={trip} />

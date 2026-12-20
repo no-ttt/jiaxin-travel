@@ -203,7 +203,7 @@ export default function TestimonialCarousel({ testimonials }: { testimonials: Te
     // Phones: transparent, so the page's own band shows (white on the home page, light blue on 關於我們).
     <section className="relative z-10 flex flex-col gap-8 bg-white py-12 max-md:gap-4 max-md:bg-transparent max-md:py-8 lg:py-24">
       <div className="flex flex-col gap-2 px-4 max-md:gap-1 max-md:px-5 md:px-8 lg:px-[120px]">
-        <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0] max-md:text-xs max-md:font-semibold max-md:tracking-[0.16em]">
+        <span className="text-[13px] font-bold uppercase tracking-[0.1692em] text-[#0053E0] max-md:text-xs">
           Client Testimonials
         </span>
         <h2 className="font-serif text-3xl font-bold text-[#121926] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[34px]">

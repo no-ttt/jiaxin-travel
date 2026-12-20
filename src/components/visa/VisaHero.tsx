@@ -1,57 +1,31 @@
-import { getImageProps } from "next/image";
-import { preload } from "react-dom";
+import Image from "next/image";
 
-// The photo is md+ only, so phones never request it (<picture> art direction + a media-scoped preload).
-const PHOTO_MEDIA = "(min-width: 768px)";
-const BLANK_GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
-/** Phones (< md) get the flat navy banner with a faint passport outline from the mobile design. */
 export default function VisaHero() {
-  // `preload: true` here only keeps the <img> eager; the <link rel="preload"> is the md+ one below.
-  const {
-    props: { src: photoSrc, srcSet: photoSrcSet, sizes: photoSizes, ...photoProps },
-  } = getImageProps({
-    src: "/images/visa-hero-bg.png",
-    alt: "",
-    fill: true,
-    preload: true,
-    className: "object-cover object-top",
-  });
-  preload(photoSrc, { as: "image", media: PHOTO_MEDIA });
-
   return (
-    <section className="relative flex h-[220px] items-end overflow-hidden px-4 pb-8 md:h-[280px] md:px-8 md:pb-10 lg:h-[360px] lg:px-[120px] lg:pb-20 max-md:h-[228px] max-md:bg-[#0B1E3F] max-md:px-5 max-md:pb-7">
-      <picture className="absolute inset-0 max-md:hidden">
-        {/* srcSet／sizes go on <source> only: an <img srcset> would make phones fetch the photo. */}
-        <source media={PHOTO_MEDIA} srcSet={photoSrcSet ?? photoSrc} sizes={photoSizes} />
-        <img {...photoProps} alt="" src={BLANK_GIF} />
-      </picture>
+    <section className="relative flex h-[220px] items-end overflow-hidden px-4 pb-8 md:h-[280px] md:px-8 md:pb-10 lg:h-[360px] lg:px-[120px] lg:pb-20 max-md:px-5 max-md:pb-6">
+      {/* Phones crop from the left edge, so the passport sits to the right of the title. */}
+      <Image
+        src="/images/visa-hero-bg.png"
+        alt=""
+        fill
+        preload
+        sizes="(max-width: 767px) 200vw, 100vw"
+        className="object-cover object-top max-md:object-left-top"
+      />
       <div
-        className="absolute inset-0 max-md:hidden"
+        className="absolute inset-0"
         style={{
           background:
             "linear-gradient(90deg, rgba(0, 0, 0, 0.4) 0%, rgba(226, 226, 226, 0.4) 100%)",
         }}
       />
-      <svg
-        aria-hidden="true"
-        width="190"
-        height="230"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="0.6"
-        className="absolute -right-7 -top-2.5 opacity-[0.12] md:hidden"
-      >
-        <rect x="5" y="2.5" width="14" height="19" rx="2" />
-        <circle cx="12" cy="10.5" r="3.2" />
-        <path d="M8.8 10.5h6.4M12 7.3c-1 .9-1.5 2-1.5 3.2s.5 2.3 1.5 3.2M12 7.3c1 .9 1.5 2 1.5 3.2s-.5 2.3-1.5 3.2M9 17h6" />
-      </svg>
+      {/* Phones: the text runs over the bright side of the photo too, so darken behind it. */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_25%,rgba(0,0,0,0.65)_100%)] md:hidden" />
       <div className="relative flex w-full max-w-[800px] flex-col gap-2 md:gap-4">
         <h1 className="font-serif text-3xl font-bold text-white md:text-4xl lg:text-[48px] lg:leading-[64px] max-md:text-[26px] max-md:leading-[1.35]">
           護照及簽證代辦服務
         </h1>
-        <p className="max-w-[620px] text-sm text-white/90 md:text-base lg:text-[17px] lg:leading-[30px] max-md:leading-[1.6] max-md:text-[#E3ECFA]">
+        <p className="max-w-[620px] text-sm max-md:text-[clamp(12px,calc((100vw-40px)/22.2),14px)] text-white/90 md:text-base lg:text-[17px] lg:leading-[30px] max-md:leading-[1.6] max-md:text-white">
           先查天數與費用，備妥文件後直接聯繫專員辦理。
         </p>
       </div>

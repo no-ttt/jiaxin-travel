@@ -177,7 +177,7 @@ export default function FilterPanel({
                         <Checkbox checked={checked} />
                         <span
                           className={`text-sm ${checked ? "text-[#090909]" : "text-[#535F71]"} max-md:min-w-0 max-md:leading-tight ${
-                            checked ? "max-md:font-medium max-md:text-[#0B3FA8]" : "max-md:text-[#1C2433]"
+                            checked ? "max-md:text-[#0B3FA8]" : "max-md:text-[#1C2433]"
                           }`}
                         >
                           {option}

@@ -30,8 +30,7 @@ export default function CustomTripPage() {
       />
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      {/* Phones: plain white page (the design drops the tinted gradient). */}
-      <main className="flex-1 max-md:bg-white">
+      <main className="flex-1">
         <CustomTripHero onCtaClick={scrollToForm} />
         <FeatureCards />
         <CustomTripForm />

@@ -279,24 +279,6 @@ export function MobileSectionNav({ ids }: { ids: string[] }) {
   );
 }
 
-/** Phones (< 768px): 分享行程 and 列印 PDF from the side rail, as two buttons above the service box. */
-export function MobileTripActions() {
-  const buttonClass =
-    "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#DCE3EE] bg-white text-sm text-[#1C2433] transition hover:bg-slate-50";
-  return (
-    <div className="grid grid-cols-2 gap-2.5 md:hidden print:hidden">
-      <button type="button" onClick={handleShare} className={buttonClass}>
-        <ShareIcon className="h-[18px] w-[18px]" />
-        分享行程
-      </button>
-      <button type="button" onClick={printWithAllImages} className={buttonClass}>
-        <PrintIcon className="h-[18px] w-[18px]" />
-        列印 PDF
-      </button>
-    </div>
-  );
-}
-
 export default function StickySideAnchor() {
   // Ctrl/⌘+P skips the button: at least start loading the lazy photos (the browser won't wait for them).
   useEffect(() => {

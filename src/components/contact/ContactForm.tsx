@@ -2,7 +2,7 @@
 
 import PrivacyConsentCheckbox from "@/components/ui/PrivacyConsentCheckbox";
 import SubmittedDialog from "@/components/ui/SubmittedDialog";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -25,18 +25,6 @@ const MOBILE_FIELD_CLASS =
   "max-md:border-[#C9D2DF] max-md:bg-[#F7F9FC] max-md:text-base max-md:text-[#1C2433] max-md:placeholder:text-sm max-md:placeholder:text-[#6B7588]";
 
 const PHONE_OR_LINE_ERROR = "聯絡電話與 Line ID 請至少填寫一項。";
-
-const PHONE_QUERY = "(max-width: 767px)";
-const subscribeToPhone = (onChange: () => void) => {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-/** Phones write LINE in capitals (the brand's own spelling); md+ keeps its wording. */
-function useLineIdText() {
-  const isPhone = useSyncExternalStore(subscribeToPhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);
-  return isPhone ? "LINE ID" : "Line ID";
-}
 
 function PhoneIcon() {
   return (
@@ -95,7 +83,6 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
   // The page loads the trip (?tripId=…); this reads the same query to know it is still on its way.
   const tripCode = useSearchParams().get("tripId");
   const { isLoading: isTripLoading } = usePublicTrip(tripCode);
-  const lineIdText = useLineIdText();
   const [agreed, setAgreed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const closeSubmitted = useCallback(() => setSubmitted(false), []);
@@ -244,7 +231,7 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-xl font-bold text-[#090909] max-md:leading-[1.4] max-md:text-[#0B1E3F]">聯絡資訊</h2>
-              <p className="text-sm leading-[1.55] text-[#535F71] max-md:text-[#4A5568]">
+              <p className="text-sm leading-[1.55] text-[#535F71] max-md:leading-[1.6] max-md:text-[#4A5568]">
                 留下方便聯絡的方式，顧問會先確認需求，再提供初步方向與後續建議。
               </p>
             </div>
@@ -259,36 +246,24 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
             </Field>
           </div>
 
-          {/* md+: a tip above the two fields, each marked required. */}
-          <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:hidden">
-            <span className="flex shrink-0">
+          {/* A tip above the two fields, each marked required. */}
+          <div className="flex items-center gap-1.5 rounded-lg bg-[#ECF1FA] px-3 py-2.5 max-md:items-start">
+            <span className="flex shrink-0 max-md:mt-[3px]">
               <LightbulbIcon />
             </span>
-            <span className="text-[13px] text-[#535F71]">
+            <span className="text-[13px] text-[#535F71] max-md:text-sm max-md:leading-[1.6] max-md:text-[#4A5568]">
               請至少填寫下方一項（建議皆填，方便傳送行程企劃及快速確認細節）
             </span>
           </div>
 
-          {/* Phones: 電話 and LINE ID are one question (either will do), so they sit in one box under a
-              single required title instead of two required stars. md+: just the grid. */}
-          <PhoneOrLineGroup>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-4">
-              <Field label="聯絡電話" required="md">
-                <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
-              </Field>
-              <Field
-                label={
-                  <>
-                    <span className="max-md:hidden">Line ID</span>
-                    <span className="md:hidden">LINE ID</span>
-                  </>
-                }
-                required="md"
-              >
-                <TextInput name="lineId" placeholder={`輸入 ${lineIdText}`} />
-              </Field>
-            </div>
-          </PhoneOrLineGroup>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-[22px]">
+            <Field label="聯絡電話" required>
+              <TextInput name="phone" type="tel" placeholder="輸入聯絡電話" />
+            </Field>
+            <Field label="Line ID" required>
+              <TextInput name="lineId" placeholder="輸入 Line ID" />
+            </Field>
+          </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-md:gap-[22px]">
             <Field label="公司行號">
@@ -312,11 +287,14 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
               maxLength={300}
               placeholder="其他備註（300 字以內）"
               rows={5}
-              className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6]`}
+              className={`w-full resize-none rounded-xl border border-[#E0E3E8] bg-[#FAFAFA] px-4 py-3 text-sm text-[#090909] placeholder:text-[#888888] focus:border-[#0053E0] focus:outline-none ${MOBILE_FIELD_CLASS} max-md:leading-[1.6] max-md:placeholder:leading-[1.6]`}
             />
           </Field>
 
-          <PrivacyConsentCheckbox checked={agreed} onChange={setAgreed} />
+          {/* Phones: the 44px tap row is taller than its text; pull it in so the gaps match the fields. */}
+          <div className="max-md:-my-2.5">
+            <PrivacyConsentCheckbox checked={agreed} onChange={setAgreed} />
+          </div>
 
           {/* Honeypot for bots: hidden from people, must stay empty. */}
           <input
@@ -330,21 +308,14 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
           <TurnstileWidget onToken={handleToken} resetKey={turnstileResetKey} />
           {error && (
             <p className="text-sm font-medium text-[#C71A1A]">
-              {error === PHONE_OR_LINE_ERROR ? (
-                <>
-                  <span className="max-md:hidden">{error}</span>
-                  <span className="md:hidden">請填寫聯絡電話或 LINE ID（至少一項）。</span>
-                </>
-              ) : (
-                error
-              )}
+              {error}
             </p>
           )}
           {/* Phones: the disabled button is a readable grey (not a faint blue). */}
           <button
             type="submit"
             disabled={!agreed || isSubmitting}
-            className="flex h-14 max-md:h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:font-bold max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
+            className="flex h-14 max-md:h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0053E0] text-[17px] max-md:text-[15px] font-medium text-white transition hover:bg-[#0044b8] disabled:cursor-not-allowed disabled:bg-[#B7CCF2] max-md:disabled:bg-[#E3E8F0] max-md:disabled:text-[#5B6577]"
           >
             {isSubmitting ? (
               "送出中…"
@@ -362,42 +333,20 @@ export default function ContactForm({ trip }: { trip: TripDetail | null }) {
   );
 }
 
-/** Phones: 聯絡電話 + LINE ID in one tinted box titled 「聯絡電話或 LINE ID ＊ 擇一必填」. md+: no box. */
-function PhoneOrLineGroup({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="max-md:flex max-md:flex-col max-md:gap-4 max-md:rounded-2xl max-md:border max-md:border-[#E3E8F0] max-md:bg-[#F7F9FC] max-md:p-4 max-md:[&_input]:bg-white">
-      <div className="flex flex-col gap-1 md:hidden">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-medium leading-[1.5] text-[#1C2433]">
-          <span>
-            聯絡電話或 LINE ID <span className="text-[#D14343]">＊</span>
-          </span>
-          <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-xs font-bold leading-[1.4] text-[#B42318]">擇一必填</span>
-        </p>
-        <p className="text-sm leading-[1.6] text-[#4A5568]">建議兩項都填，方便傳送行程企劃、快速確認細節。</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function Field({
   label,
   required,
   children,
 }: {
   label: React.ReactNode;
-  /** `"md"`: the star only shows from md up (phones mark the group instead, see PhoneOrLineGroup). */
-  required?: boolean | "md";
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-1 flex-col gap-2.5">
       <span className="text-[15px] font-medium text-[#090909] max-md:text-[#1C2433]">
         {label}{" "}
-        {required && (
-          // Phones: a red star reads as 「required」 at a glance.
-          <span className={`text-[#0053E0] ${required === "md" ? "max-md:hidden" : "max-md:text-[#D14343]"}`}>＊</span>
-        )}
+        {required && <span className="text-[#0053E0]">＊</span>}
       </span>
       {children}
     </div>

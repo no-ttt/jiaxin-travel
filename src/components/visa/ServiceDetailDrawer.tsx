@@ -57,7 +57,7 @@ export default function ServiceDetailDrawer({
           <div className="flex flex-col gap-5 px-6 pb-7 pt-8 md:px-10 md:pr-[max(40px,env(safe-area-inset-right))] md:pt-[100px] max-md:gap-4 max-md:px-5 max-md:pb-[calc(32px+env(safe-area-inset-bottom))] max-md:pr-[max(20px,env(safe-area-inset-right))] max-md:pt-0">
             <div className="flex items-start justify-between gap-4 max-md:sticky max-md:top-0 max-md:z-10 max-md:-mx-5 max-md:-mr-[max(20px,env(safe-area-inset-right))] max-md:items-center max-md:gap-3 max-md:border-b max-md:border-[#E6EBF2] max-md:bg-white max-md:px-5 max-md:py-3 max-md:pr-[max(20px,env(safe-area-inset-right))]">
               <div className="flex max-w-[500px] flex-col gap-1.5 max-md:min-w-0 max-md:gap-0.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0053E0] max-md:text-xs max-md:tracking-[0.16em]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0053E0] max-md:text-xs">
                   {row.kind === "passport" ? "PASSPORT SERVICE" : "VISA SERVICE"}
                 </span>
                 <h2 className="font-serif text-xl font-bold leading-[1.45] text-[#090909] md:text-[25px] max-md:text-lg max-md:leading-[1.4] max-md:text-[#0B1E3F]">
@@ -82,7 +82,7 @@ export default function ServiceDetailDrawer({
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-3 max-md:grid max-md:grid-cols-3 max-md:gap-2">
+            <div className="flex flex-wrap gap-3 max-md:grid max-md:grid-cols-3 max-md:gap-0 max-md:divide-x max-md:divide-[#E0E3E8] max-md:rounded-2xl max-md:border max-md:border-[#E0E3E8] max-md:py-3">
               <QuickFact label="辦理天數" value={row.duration} />
               <QuickFact label="代辦費用" value={row.fee} isAccent />
               <QuickFact label="證件效期" value={row.validity} />

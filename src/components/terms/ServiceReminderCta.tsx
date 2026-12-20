@@ -39,7 +39,7 @@ export default function ServiceReminderCta() {
           </svg>
         </span>
         <div className="flex flex-col gap-1">
-          <h3 className="font-serif text-xl font-bold text-[#090909] max-md:font-sans max-md:text-base max-md:text-[#0B1E3F]">
+          <h3 className="font-serif text-xl font-bold text-[#090909] max-md:text-base max-md:text-[#0B1E3F]">
             需要進一步協助？
           </h3>
           <p className="text-sm leading-[1.6] text-[#535F71] max-md:leading-[1.7] max-md:text-[#3A4557]">
@@ -51,7 +51,7 @@ export default function ServiceReminderCta() {
         {phone && (
           <a
             href={`tel:${phone}`}
-            className="text-[15px] font-semibold tracking-wide text-[#002366] max-md:flex max-md:min-h-11 max-md:items-center max-md:text-base max-md:font-bold max-md:tracking-normal max-md:text-[#0B1E3F]"
+            className="text-[15px] font-semibold tracking-wide text-[#002366] max-md:flex max-md:min-h-11 max-md:items-center max-md:text-base max-md:text-[#0B1E3F]"
           >
             {phone}
           </a>

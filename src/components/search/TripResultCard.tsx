@@ -37,11 +37,12 @@ export default function TripResultCard({ trip }: { trip: TripResult }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-5 p-5 md:gap-8 md:p-6 max-md:gap-2 max-md:p-3.5">
+        {/* Phones: title and description fill each line to both edges (no early wrap from globals.css's `pretty`). */}
         <div className="flex flex-1 flex-col gap-3 max-md:gap-1">
-          <h3 className="text-xl font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-[15px] max-md:font-bold max-md:leading-[1.5] max-md:text-[#1C2433]">
+          <h3 className="text-xl font-medium leading-6 text-[#1A1C1E] max-md:line-clamp-2 max-md:text-justify max-md:[text-wrap-style:auto] max-md:[text-spacing-trim:trim-start] max-md:text-[15px] max-md:leading-[1.5] max-md:text-[#1C2433]">
             {trip.title}
           </h3>
-          <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:text-[#5B6577] max-md:empty:hidden">
+          <p className="text-sm leading-[1.6] text-[#5B6574] max-md:line-clamp-2 max-md:text-justify max-md:[text-wrap-style:auto] max-md:[text-spacing-trim:trim-start] max-md:text-[#5B6577] max-md:empty:hidden">
             {trip.description}
           </p>
         </div>
@@ -50,7 +51,7 @@ export default function TripResultCard({ trip }: { trip: TripResult }) {
           <DepartureDate date={trip.departureDate} compactOnMobile />
           <div className="flex items-baseline gap-1">
             <span className="text-[13px] leading-6 text-[#002366] max-md:hidden">{prefix} </span>
-            <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:font-bold max-md:leading-7">
+            <span className="text-[25px] font-semibold leading-8 text-[#0053E0] max-md:text-xl max-md:leading-7">
               {trip.price}
             </span>
             <span className="text-[13px] max-md:text-xs leading-6 text-[#002366] max-md:text-[#5B6577]">{suffix}</span>

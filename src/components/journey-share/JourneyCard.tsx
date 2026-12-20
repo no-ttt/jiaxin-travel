@@ -82,7 +82,7 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         )}
 
         {isHero && (
-          <span className="absolute bottom-3 right-3 flex h-7 items-center rounded-full bg-[rgba(6,18,42,0.72)] px-2.5 text-xs font-medium text-white md:hidden">
+          <span className="absolute bottom-3 right-3 flex h-7 items-center rounded-full bg-[rgba(6,18,42,0.72)] px-2.5 text-xs font-medium tracking-[0.1231em] text-white md:hidden">
             開啟旅程相簿 →
           </span>
         )}
@@ -104,14 +104,14 @@ export default function JourneyCard({ story, onOpen }: { story: JourneyStory; on
         <span className="flex items-start justify-between gap-3 md:hidden">
           <span className="min-w-0 text-[15px] font-bold leading-[1.45] text-[#1C2433]">{story.title}</span>
           {story.rating && (
-            <span className="shrink-0 text-[13px] leading-[1.6] tracking-[1px] text-[#C98F00]">{story.rating}</span>
+            <span className="shrink-0 text-[13px] font-semibold leading-[1.6] tracking-[0.1231em] text-[#C98F00]">{story.rating}</span>
           )}
         </span>
       ) : (
         <>
           <span className="text-sm max-md:text-[15px] font-bold leading-[1.45] text-[#1C2433] md:hidden">{story.title}</span>
           {story.rating && (
-            <span className="text-[13px] tracking-[1px] text-[#C98F00] md:hidden">{story.rating}</span>
+            <span className="text-[13px] font-semibold tracking-[0.1231em] text-[#C98F00] md:hidden">{story.rating}</span>
           )}
         </>
       )}

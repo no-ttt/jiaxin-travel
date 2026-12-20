@@ -218,7 +218,7 @@ export default function PrivacyConsentCheckbox({ checked, onChange }: PrivacyCon
           </svg>
         )}
       </span>
-      <span className="text-[15px] leading-[1.45] text-[#535F71]">
+      <span className="text-[15px] leading-[1.45] text-[#535F71] max-md:text-sm max-md:leading-[1.6]">
         我已閱讀並同意
         <button
           type="button"

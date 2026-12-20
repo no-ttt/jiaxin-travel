@@ -308,10 +308,9 @@ export default function DatePicker(props: DatePickerProps) {
             ref={backdropRef}
             aria-hidden="true"
             onClick={isOpen ? dismiss : undefined}
-            // While it fades out, a tap on it must not pull focus off the field it just returned to.
-            onMouseDown={isOpen ? undefined : (e) => e.preventDefault()}
+            // While it fades out it lets taps through, so the page answers at once.
             className={`fixed inset-0 z-[69] bg-[rgba(11,30,63,0.45)] transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none md:hidden ${
-              isOpen ? "" : "opacity-0"
+              isOpen ? "" : "pointer-events-none opacity-0"
             }`}
           />,
           document.body,
@@ -475,7 +474,7 @@ export default function DatePicker(props: DatePickerProps) {
               <button
                 type="button"
                 onClick={() => closeWith({ from: "", to: "" })}
-                className="cursor-pointer rounded-md text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-xl max-md:border max-md:border-[#DCE3EE] max-md:text-[15px] max-md:font-medium max-md:text-[#1C2433] max-md:active:bg-[#F1F4F9]"
+                className="cursor-pointer rounded-md text-sm leading-[1.45] text-[#535F71] hover:text-[#090909] max-md:flex max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-xl max-md:border max-md:border-[#DCE3EE] max-md:text-[15px] max-md:text-[#1C2433] max-md:active:bg-[#F1F4F9]"
               >
                 清除
               </button>

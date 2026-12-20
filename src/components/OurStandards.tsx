@@ -17,7 +17,7 @@ function StandardCard({ standard }: { standard: Standard }) {
           {standard.icon && <Image src={standard.icon} alt="" fill className="object-contain" />}
         </div>
         <div className="flex flex-col items-center gap-2 text-center max-md:gap-1">
-          <h3 className="text-xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:text-[#1C2433]">
+          <h3 className="text-xl font-medium text-[#090909] max-md:text-base max-md:text-[#1C2433]">
             {standard.title}
           </h3>
           <p className="text-base leading-relaxed text-[#535F71] max-md:text-sm max-md:leading-[1.75] max-md:text-[#4A5568]">

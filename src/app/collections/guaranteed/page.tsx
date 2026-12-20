@@ -296,7 +296,7 @@ export default function GuaranteedDeparturePage() {
                     data-floating-avoid
                     onClick={() => fetchNextPage()}
                     disabled={isFetchingNextPage}
-                    className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-white disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:text-[15px] max-md:font-bold max-md:text-[#0053E0] max-md:active:bg-[#EEF4FF]"
+                    className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E3E8] px-[18px] text-sm font-medium text-[#002366] transition hover:bg-white disabled:cursor-wait disabled:opacity-60 max-md:h-11 max-md:w-full max-md:border-[1.5px] max-md:border-[#0053E0] max-md:bg-white max-md:text-[15px] max-md:text-[#0053E0] max-md:active:bg-[#EEF4FF]"
                   >
                     {isFetchingNextPage ? <Spinner /> : "查看更多行程"}
                     {!isFetchingNextPage && (

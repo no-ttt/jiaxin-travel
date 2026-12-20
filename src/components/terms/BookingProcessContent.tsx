@@ -55,7 +55,7 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
             data-floating-avoid
             className="flex scroll-mt-28 flex-col gap-4 rounded-[20px] bg-[#EDF5FF]/60 px-5 py-5 md:px-6 max-md:scroll-mt-[calc(var(--header-height)+65px)] max-md:gap-3 max-md:rounded-[14px] max-md:bg-[#F3F6FB] max-md:p-4"
           >
-            <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:leading-[1.5] max-md:text-[#0B1E3F]">
+            <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:leading-[1.5] max-md:text-[#0B1E3F]">
               匯款資訊
             </h3>
             <div className="flex flex-col gap-2.5 max-md:gap-2 max-md:text-sm">
@@ -107,7 +107,7 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
                 <path d="M9 18h6M10 22h4" />
                 <path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z" />
               </svg>
-              <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:font-bold max-md:leading-[1.5] max-md:text-[#7A4B00]">
+              <h3 className="text-2xl font-medium text-[#090909] max-md:text-base max-md:leading-[1.5] max-md:text-[#7A4B00]">
                 溫馨提醒
               </h3>
             </div>
@@ -123,4 +123,4 @@ export default function BookingProcessContent({ page }: { page: PurchaseFlowPage
 }
 
 const PAYMENT_LABEL_CLASS = "w-14 shrink-0 text-sm text-[#535F71] max-md:w-11 max-md:text-[#5B6577]";
-const PAYMENT_TEXT_CLASS = "text-[15px] text-[#090909] max-md:text-sm max-md:font-medium max-md:text-[#1C2433]";
+const PAYMENT_TEXT_CLASS = "text-[15px] text-[#090909] max-md:text-sm max-md:text-[#1C2433]";

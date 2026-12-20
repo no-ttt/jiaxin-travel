@@ -69,27 +69,26 @@ const BOTTOM_ROW_FEATURES = FEATURES.slice(3);
 
 function FeatureCard({ feature }: { feature: Feature }) {
   return (
-    // Phones: a compact row (icon left, text right); the top row's wrapper dissolves so the icon
-    // box becomes the first item, and the decorative accent image／bar are hidden.
+    // Phones: the desktop card in one compact row (bar + text left, icon top right); the top row's
+    // wrapper dissolves so the icon box sits beside the text, and the accent dots are hidden.
     <div
-      className="flex w-[320px] shrink-0 flex-col gap-4 rounded-[48px_8px_48px_8px] px-6 py-8 shadow-[0px_9px_22px_0px_rgba(5,26,56,0.08)] max-md:w-full max-md:flex-row max-md:items-start max-md:gap-3.5 max-md:rounded-[24px_6px_24px_6px] max-md:p-4 max-md:shadow-none"
+      className="flex w-[320px] shrink-0 flex-col gap-4 rounded-[48px_8px_48px_8px] px-6 py-8 shadow-[0px_9px_22px_0px_rgba(5,26,56,0.08)] max-md:w-full max-md:flex-row max-md:items-start max-md:gap-3 max-md:rounded-[32px_8px_32px_8px] max-md:px-5 max-md:py-5 max-md:shadow-[0_6px_16px_rgba(5,26,56,0.06)]"
       style={{ backgroundColor: feature.bg }}
     >
       <div className="flex items-center justify-between max-md:contents">
         <Image src={feature.softAccent} alt="" width={56} height={28} className="max-md:hidden" />
-        <div className="flex h-[54px] w-[54px] items-center justify-center rounded-[18px] bg-white shadow-[0px_4px_10px_0px_rgba(5,26,56,0.07)] max-md:size-11 max-md:shrink-0 max-md:rounded-[14px] max-md:shadow-none">
+        <div className="flex h-[54px] w-[54px] items-center justify-center rounded-[18px] bg-white shadow-[0px_4px_10px_0px_rgba(5,26,56,0.07)] max-md:order-last max-md:size-11 max-md:shrink-0 max-md:rounded-[14px]">
           <Image src={feature.icon} alt="" width={24} height={24} className="max-md:size-[22px]" />
         </div>
       </div>
       <div className="flex gap-3 max-md:min-w-0 max-md:flex-1">
         <span
-          className="h-12 w-[3px] shrink-0 rounded-sm max-md:hidden"
+          className="h-12 w-[3px] shrink-0 rounded-sm max-md:h-11"
           style={{ backgroundColor: feature.accent }}
         />
         <div className="flex flex-col gap-2 max-md:gap-0.5">
-          {/* Phones: the 10px English eyebrow is dropped (too small to read, and the title says it). */}
           <span
-            className="text-[10px] font-semibold tracking-[0.16em] text-(--accent) max-md:hidden"
+            className="text-[10px] font-semibold tracking-[0.16em] text-(--accent) max-md:text-[11px] max-md:leading-[1.4]"
             style={{ "--accent": feature.accent } as React.CSSProperties}
           >
             {feature.eyebrow}
@@ -109,9 +108,9 @@ function FeatureCard({ feature }: { feature: Feature }) {
 
 export default function FeatureCards() {
   return (
-    <section className="flex flex-col items-center gap-16 px-4 pb-10 pt-0 max-md:items-stretch max-md:gap-5 max-md:px-5 max-md:py-9 md:px-8 lg:-mt-40 lg:px-[120px] lg:pb-10 lg:pt-0">
-      <div className="flex max-w-[760px] flex-col items-center gap-2 text-center max-md:items-start max-md:gap-1 max-md:text-left">
-        <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0] max-md:tracking-[0.16em]">
+    <section className="flex flex-col items-center gap-16 px-4 pb-10 pt-0 max-md:relative max-md:items-stretch max-md:gap-6 max-md:px-5 max-md:pb-8 md:px-8 lg:-mt-40 lg:px-[120px] lg:pb-10 lg:pt-0">
+      <div className="flex max-w-[760px] flex-col items-center gap-2 text-center max-md:gap-1">
+        <span className="text-xs font-semibold tracking-[0.1833em] text-[#0053E0]">
           WHY TRAVEL WITH US
         </span>
         <h2 className="font-serif text-2xl font-bold text-[#090909] max-md:text-xl max-md:leading-[1.35] max-md:text-[#0B1E3F] md:text-[32px]">

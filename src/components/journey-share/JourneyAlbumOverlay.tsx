@@ -213,7 +213,7 @@ export default function JourneyAlbumOverlay({
           <span className="text-[11px] font-semibold tracking-[0.1818em] text-[#99C2FF] max-md:hidden">
             JOURNEY ALBUM
           </span>
-          <h2 className="font-serif text-xl font-bold text-white max-md:truncate max-md:font-sans max-md:text-[15px] max-md:leading-[1.45] md:text-[27px]">
+          <h2 className="font-serif text-xl font-bold text-white max-md:truncate max-md:text-[15px] max-md:leading-[1.45] md:text-[27px]">
             {title}
           </h2>
           {album.length > 1 && (
@@ -317,7 +317,7 @@ export default function JourneyAlbumOverlay({
           }`}
         >
           {current?.caption ? (
-            <p className="line-clamp-2 text-base font-bold leading-[1.65] text-white max-md:text-[15px] max-md:font-normal max-md:leading-[1.6] max-md:text-[#E8EDF5]">
+            <p className="line-clamp-2 text-base font-bold leading-[1.65] text-white max-md:text-[15px] max-md:leading-[1.6] max-md:text-[#E8EDF5]">
               {current.caption}
             </p>
           ) : (

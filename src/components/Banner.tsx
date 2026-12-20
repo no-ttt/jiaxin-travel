@@ -296,7 +296,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                     {pad2(index + 1)} / {pad2(slides.length)}
                   </p>
                 )}
-                <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white max-md:line-clamp-3 max-md:break-keep max-md:text-[26px] max-md:leading-[1.35] max-md:tracking-normal max-md:[text-wrap:balance] max-md:[@container(max-height:299px)]:line-clamp-2 md:text-4xl lg:text-[52px]">
+                <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white max-md:line-clamp-3 max-md:break-keep max-md:text-[26px] max-md:leading-[1.35] max-md:[text-wrap:balance] max-md:[@container(max-height:299px)]:line-clamp-2 md:text-4xl lg:text-[52px]">
                   {slide.title}
                 </h1>
                 {/* Phones: when the subtitle runs to two lines it breaks between phrases (keep-all: at
@@ -401,7 +401,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
                 type="button"
                 onClick={() => handleTabClick(tab.id)}
                 aria-pressed={isActive}
-                className={`min-w-0 cursor-pointer whitespace-nowrap px-2 py-3 text-center text-sm font-medium tracking-[0.0938em] max-md:h-[42px] max-md:px-0 max-md:py-0 max-md:text-[15px] max-md:tracking-[0.04em] md:py-4 md:text-base ${
+                className={`min-w-0 cursor-pointer whitespace-nowrap px-2 py-3 text-center text-sm font-medium tracking-[0.0938em] max-md:h-[42px] max-md:px-0 max-md:py-0 max-md:text-[15px] md:py-4 md:text-base ${
                   isActive
                     ? "border-b-[3px] border-[#0053E0] bg-[#ECF1FA] font-bold text-[#002366]"
                     : "text-slate-500 hover:text-slate-700 max-md:nth-[-n+3]:border-b max-md:nth-[-n+3]:border-slate-200"
@@ -545,7 +545,7 @@ function SearchPanel({
       <button
         type="button"
         onClick={handleSearch}
-        className="flex h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] text-lg font-bold uppercase tracking-wide text-white transition hover:bg-[#0044b8] max-md:h-11 max-md:gap-2 max-md:text-[15px] max-md:tracking-normal"
+        className="flex h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#0053E0] text-lg font-bold uppercase tracking-wide text-white transition hover:bg-[#0044b8] max-md:h-11 max-md:gap-2 max-md:text-[15px]"
       >
         <Image src="/images/search-icon.svg" alt="" width={24} height={24} className="max-md:h-[18px] max-md:w-[18px]" />
         搜尋行程
@@ -604,7 +604,7 @@ function ServicePanel({
 const SEARCH_ROW_CLASS = "flex items-center gap-4 max-md:flex-col max-md:items-stretch max-md:gap-[3px]";
 
 const SEARCH_LABEL_CLASS =
-  "w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 max-md:w-auto max-md:text-[13px] max-md:leading-4 max-md:tracking-normal max-md:text-[#4A5568] md:w-28";
+  "w-24 shrink-0 text-sm font-medium uppercase tracking-wide text-slate-600 max-md:w-auto max-md:text-[13px] max-md:leading-4 max-md:text-[#4A5568] md:w-28";
 
 /** Wraps a Dropdown; on phones its button matches the 44px, 16px-text fields. */
 const DROPDOWN_BOX_CLASS =
