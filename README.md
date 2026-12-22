@@ -78,3 +78,29 @@ Mutation 成功後會自動 `invalidateQueries` 讓相關的 list/detail 重新�
 - 目前所有 admin 頁面（trips、journey-share 等）仍使用各自 `data.ts` 內的假資料，尚未替換成上述 hook——這是刻意分階段進行，架構已就緒可隨時串接
 - `types/` 中標註「Provisional read model」的型別是根據後端 request schema 推測的回傳形狀（後端 OpenAPI 目前對 GET 端點沒有宣告明確的 `response_model`），實際串接該資源時應以真實回傳資料校正
 - 環境變數範例見 `.env.local.example`（`NEXT_PUBLIC_API_URL`、`NEXT_PUBLIC_TURNSTILE_SITE_KEY`）
+
+## 環境切換（正式機／staging）
+
+本機開發可連兩個後端，各自的設定分開存在兩個檔案（都不進 git，請向專案負責人索取）：
+
+| 檔案 | 後端 |
+|---|---|
+| `.env.prod` | 正式機 `https://www.chtravels.com` |
+| `.env.staging` | 測試機 `https://staging.chtravels.com` |
+
+切換指令（把對應檔案複製成 `.env.local`，切完要重啟 `npm run dev`）：
+
+```bash
+npm run env:staging   # 改連 staging
+npm run env:prod      # 改連正式機
+```
+
+注意事項：
+
+- `.env.local` 每次切換都會被整個覆蓋，要改設定請改 `.env.prod` 或 `.env.staging`
+- 檔名刻意不用 `.env.production`／`.env.development`：Next.js 會依 `NODE_ENV` 自動讀取這兩個檔名，會影響 `next build` 的結果
+- 每個檔案內含的變數：
+  - `NEXT_PUBLIC_API_URL`：後端位址
+  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`：Cloudflare Turnstile 金鑰
+  - `DEV_API_TOKEN`：後端核發的開發權杖，用來在本機自動登入後台（只在 `npm run dev` 生效），兩個環境各用各的權杖
+  - 不放後台帳號密碼：正式機和 staging 的登入 API 都在 Cloudflare 驗證後面，本機打不到，一律用 `DEV_API_TOKEN` 登入

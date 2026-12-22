@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "env:staging": "cp .env.staging .env.local",
+    "env:prod": "cp .env.prod .env.local"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.103.2",
