@@ -24,8 +24,6 @@ const TAB_TRANSITION_DURATION = 400;
 /** Horizontal travel (px) that counts as a swipe on the hero (phones have no arrow buttons). */
 const SWIPE_THRESHOLD = 40;
 
-/** 1 → "01" for the phone hero's 「01 / 04」 counter. */
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 type SearchTab = {
   id: string;
@@ -291,11 +289,6 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
               }`}
             >
               <div className="max-w-[840px]">
-                {slides.length > 1 && (
-                  <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-white md:hidden">
-                    {pad2(index + 1)} / {pad2(slides.length)}
-                  </p>
-                )}
                 <h1 className="font-serif text-2xl font-bold leading-[1.45] tracking-[-0.023em] text-white max-md:line-clamp-3 max-md:break-keep max-md:text-[26px] max-md:leading-[1.35] max-md:[text-wrap:balance] max-md:[@container(max-height:299px)]:line-clamp-2 md:text-4xl lg:text-[52px]">
                   {slide.title}
                 </h1>
@@ -365,7 +358,7 @@ export default function Banner({ slides }: { slides: BannerSlide[] }) {
               </svg>
             </button>
 
-            {/* Phones: no dots; the 「01 / 04」 counter shows the position and a swipe changes slides. */}
+            {/* Phones: no dots; a swipe changes slides. */}
             <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2 max-md:hidden">
               {slides.map((slide, index) => (
                 <button
