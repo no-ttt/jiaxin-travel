@@ -108,10 +108,13 @@ html:has([data-scroll-lock]) {
  * 放在 base layer，元件自己的 Tailwind 設定（truncate、text-balance…）優先；用 text-wrap-style
  * 而不是 text-wrap 簡寫，免得把 whitespace-nowrap／truncate 改回換行。有行數限制（line-clamp）的標題
  * 不做平均分配（會讓看得到的那幾行變短），只避免孤字。
+ * 例外：data-text-fill 區塊裡的段落與清單每行排滿（關於我們、旅客須知的內文）。Safari 的 pretty 會把整段
+ * 各行排得一樣短，右邊空一截；用元件上的 Tailwind 覆蓋在 Safari 上蓋不掉，所以直接在這裡排除。
  */
 @layer base {
   @media (max-width: 767px) {
-    main :is(p, li, h1, h2, h3, h4, h5, h6) {
+    main :is(p, li):not([data-text-fill] *),
+    main :is(h1, h2, h3, h4, h5, h6) {
       text-wrap-style: pretty;
     }
     main :is(h1, h2):not([class*="line-clamp"]) {

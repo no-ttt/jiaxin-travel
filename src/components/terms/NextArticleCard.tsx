@@ -5,13 +5,12 @@ type NextArticleCardProps = {
   onClick: () => void;
 };
 
-/** Desktop/tablet only: phones list every other tab under 其他須知 instead (see TermsView). */
 export default function NextArticleCard({ label, onClick }: NextArticleCardProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex h-[140px] w-full shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4 text-left shadow-[0px_6px_16px_0px_rgba(0,0,0,0.05)] hover:bg-white sm:w-[320px] max-md:hidden"
+      className="flex h-[140px] w-full shrink-0 cursor-pointer items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4 text-left shadow-[0px_6px_16px_0px_rgba(0,0,0,0.05)] hover:bg-white sm:w-[320px] max-md:h-auto max-md:py-5"
     >
       <div className="flex flex-1 flex-col items-stretch gap-1.5">
         <span className="text-[10px] font-semibold tracking-[0.2em] text-[#535F71]">

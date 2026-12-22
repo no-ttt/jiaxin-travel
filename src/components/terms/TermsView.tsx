@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
@@ -77,15 +77,8 @@ export default function TermsView({
     if (content.getBoundingClientRect().top < offset) content.scrollIntoView({ block: "start", behavior: "instant" });
   };
 
-  // 其他須知 (phones): real links, so a long-press can still open a tab in a new window.
-  const openOtherTab = (event: MouseEvent<HTMLAnchorElement>, id: TermsTabId) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    goToNextTab(id);
-  };
-
   return (
-    <div className="flex flex-1 flex-col bg-[#FAFAFA] max-md:bg-white">
+    <div className="flex flex-1 flex-col bg-[#FAFAFA]">
       <Header
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
@@ -96,9 +89,11 @@ export default function TermsView({
         <TermsHero />
         <TermsTabs activeTab={activeTab} onChange={switchTab} />
 
+        {/* data-text-fill: phones fill every line of the text (no 孤字 balancing, see globals.css). */}
         <section
           ref={contentRef}
-          className="flex scroll-mt-[var(--header-height)] flex-col items-center gap-9 px-4 py-14 md:px-8 lg:px-[120px] lg:py-16 max-md:scroll-mt-[calc(var(--header-height)+53px)] max-md:gap-5 max-md:px-5 max-md:pb-8 max-md:pt-6"
+          data-text-fill
+          className="flex scroll-mt-[var(--header-height)] flex-col items-center gap-9 px-4 py-14 md:px-8 lg:px-[120px] lg:py-16 max-md:scroll-mt-[calc(var(--header-height)+64px)] max-md:gap-6 max-md:py-8"
         >
           {activeTab === "purchase-flow" && purchaseFlow && <BookingProcessContent page={purchaseFlow} />}
           {activeTab === "cancellation-policy" && cancellationPolicy && (
@@ -107,37 +102,6 @@ export default function TermsView({
           {activeTab === "contract" && contract && <TravelContractContent page={contract} />}
           {activeTab === "fraud-notice" && fraudNotice && <SectionsContent page={fraudNotice} />}
           {activeTab === "announcements" && announcements && <SectionsContent page={announcements} />}
-
-          {/* Phones: the other tabs as a list (replaces the 下一篇 card, which is hidden there). */}
-          <nav aria-labelledby="terms-other-tabs" className="flex w-full flex-col md:hidden">
-            <h2 id="terms-other-tabs" className="mb-1 text-[15px] font-bold text-[#0B1E3F]">
-              其他須知
-            </h2>
-            {TERMS_TABS.filter((tab) => tab.id !== activeTab).map((tab) => (
-              <a
-                key={tab.id}
-                href={termsTabHref(tab.id)}
-                onClick={(event) => openOtherTab(event, tab.id)}
-                className="flex h-[57px] items-center justify-between gap-3 border-b border-[#E6EBF2] text-[15px] text-[#1C2433]"
-              >
-                {tab.label}
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#5B6577"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="shrink-0"
-                >
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </a>
-            ))}
-          </nav>
 
           <div className="flex w-full max-w-[1200px] flex-col items-stretch gap-6 md:flex-row">
             <ServiceReminderCta />

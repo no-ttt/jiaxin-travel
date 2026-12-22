@@ -4,16 +4,14 @@ export type TermsTabId = "purchase-flow" | "cancellation-policy" | "contract" | 
 export type TermsTab = {
   id: TermsTabId;
   label: string;
-  /** The phone tab bar's label: four characters each, so all five tabs fit across a 320px screen. */
-  shortLabel: string;
 };
 
 export const TERMS_TABS: TermsTab[] = [
-  { id: "purchase-flow", label: "訂購流程", shortLabel: "訂購流程" },
-  { id: "cancellation-policy", label: "取消／退訂規定", shortLabel: "退訂規定" },
-  { id: "contract", label: "旅遊契約書", shortLabel: "旅遊契約" },
-  { id: "fraud-notice", label: "防詐騙提醒說明", shortLabel: "防詐提醒" },
-  { id: "announcements", label: "聲明公告專區", shortLabel: "聲明公告" },
+  { id: "purchase-flow", label: "訂購流程" },
+  { id: "cancellation-policy", label: "取消／退訂規定" },
+  { id: "contract", label: "旅遊契約書" },
+  { id: "fraud-notice", label: "防詐騙提醒說明" },
+  { id: "announcements", label: "聲明公告專區" },
 ];
 
 /** The 匯款資訊 block in 訂購流程; /pages/payment-info opens that tab and scrolls to it. */

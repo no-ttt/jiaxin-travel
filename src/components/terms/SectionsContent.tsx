@@ -23,8 +23,8 @@ export default function SectionsContent({
       {sections.length > 0 && (
         <div className={CONTENT_CARD_CLASS}>
           {sections.map((section, index) => (
-            <div key={index} className="flex flex-col gap-3.5 max-md:gap-1.5">
-              {index > 0 && <div className="h-px w-full bg-[#E0E3E8] max-md:mb-3.5 max-md:bg-[#E6EBF2]" />}
+            <div key={index} className="flex flex-col gap-3.5 max-md:gap-2.5">
+              {index > 0 && <div className="h-px w-full bg-[#E0E3E8]" />}
               <h3 className={SECTION_TITLE_CLASS}>{section.title}</h3>
               <div className={BODY_HTML_CLASS} dangerouslySetInnerHTML={{ __html: formatContentHtml(section.body_html) }} />
             </div>

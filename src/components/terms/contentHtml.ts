@@ -2,7 +2,7 @@ import { colorListMarkers } from "@/lib/listMarkerColor";
 
 /*
  * Styles for the admin's rich-text HTML on the 旅客須知 tabs (paragraphs, lists, links).
- * Phones: long text is 14px with a 1.75 line height, for readers who go through the terms word by word.
+ * Phones: long text is 14px with a 1.75 line height; each line fills the width (data-text-fill in TermsView).
  * Phones also ignore a font-size pasted into the editor's HTML (inline `style`), so one article keeps one size;
  * larger screens still show it as before.
  * Phone numbers become tap-to-call links on phones (see formatNumbers); they and long numbers such as
@@ -13,15 +13,12 @@ export const PHONE_LINK_CLASS =
 
 const INLINE_SIZE_CLASS = "max-md:[&_[style*=font-size]]:text-[length:inherit]!";
 
-export const INTRO_HTML_CLASS = `flex flex-col gap-2 text-sm leading-[1.65] text-[#535F71] md:text-base max-md:gap-1.5 max-md:[&_a]:text-[#0053E0] max-md:[&_a]:underline max-md:text-sm max-md:leading-[1.75] max-md:text-[#5B6577] ${PHONE_LINK_CLASS} ${INLINE_SIZE_CLASS}`;
+export const INTRO_HTML_CLASS = `flex flex-col gap-2 text-sm leading-[1.65] text-[#535F71] md:text-base max-md:gap-1.5 max-md:leading-[1.75] ${PHONE_LINK_CLASS} ${INLINE_SIZE_CLASS}`;
 
 /** Layout shared by the body styles below. */
-const BODY_HTML_BASE = `flex flex-col gap-4 text-[15px] leading-[1.85] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:gap-2 max-md:text-sm max-md:leading-[1.75] max-md:[&_li+li]:mt-1.5 max-md:[&_ol]:pl-4 max-md:[&_p:empty]:hidden max-md:[&_ul]:pl-4 ${PHONE_LINK_CLASS} ${INLINE_SIZE_CLASS}`;
+const BODY_HTML_BASE = `flex flex-col gap-4 text-[15px] leading-[1.85] [&_a]:text-[#0053E0] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 max-md:gap-2 max-md:text-sm max-md:leading-[1.75] max-md:[&_ol]:pl-4 max-md:[&_p:empty]:hidden max-md:[&_ul]:pl-4 ${PHONE_LINK_CLASS} ${INLINE_SIZE_CLASS}`;
 
-export const BODY_HTML_CLASS = `${BODY_HTML_BASE} text-[#535F71] max-md:text-[#4A5568]`;
-
-/** 溫馨提醒 sits on a yellow card on phones, so its text is a warm brown there. */
-export const REMINDER_HTML_CLASS = `${BODY_HTML_BASE} text-[#535F71] max-md:text-[#5A4520]`;
+export const BODY_HTML_CLASS = `${BODY_HTML_BASE} text-[#535F71]`;
 
 /**
  * Taiwanese phone numbers as written in the admin's text: 03-3373577, (03)337-3577, 0912-345-678,

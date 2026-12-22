@@ -13,7 +13,7 @@ export default function AboutHero() {
             品牌故事與初心
           </h1>
 
-          <div className="flex flex-col gap-5 max-md:gap-3.5 lg:gap-6">
+          <div data-text-fill className="flex flex-col gap-5 max-md:gap-3.5 max-md:*:text-justify lg:gap-6">
             <p className="text-base leading-[1.75] text-[#535F71] max-md:text-sm max-md:text-[#4A5568] lg:text-[17px]">
               深耕旅遊產業 30 年，我們用豐富的在地經驗與扎實的專業，為每位旅客把關旅程中的所有細節。
             </p>

@@ -39,7 +39,7 @@ export default function CorePillars() {
         </p>
       </div>
 
-      <div className="grid w-full max-w-[1200px] grid-cols-1 gap-6 max-md:gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div data-text-fill className="grid w-full max-w-[1200px] grid-cols-1 gap-6 max-md:gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PILLARS.map((pillar) => (
           <div
             key={pillar.label}
@@ -65,7 +65,7 @@ export default function CorePillars() {
 
             <div className="relative flex flex-col gap-4 max-md:gap-3">
               <span className="h-0.5 w-20 bg-[#0053E0] max-md:w-16" />
-              <p className="text-[15px] leading-[1.65] text-[#535F71] max-md:text-sm max-md:leading-[1.7] max-md:text-[#4A5568]">
+              <p className="text-[15px] leading-[1.65] text-[#535F71] max-md:text-sm max-md:text-justify max-md:leading-[1.7] max-md:text-[#4A5568]">
                 {pillar.description}
               </p>
             </div>

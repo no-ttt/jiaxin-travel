@@ -38,25 +38,6 @@ function slideStyle(offset: number): React.CSSProperties {
   };
 }
 
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#0B1E3F"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="md:hidden"
-    >
-      <path d={direction === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
-    </svg>
-  );
-}
-
 /** Horizontal swipe shorter than this (px) counts as a tap. */
 const SWIPE_THRESHOLD = 40;
 
@@ -158,15 +139,6 @@ export default function JourneyAlbumOverlay({
     else goPrev();
   };
 
-  // Phone thumbnail strip: keep the active thumbnail in view.
-  const thumbsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const strip = thumbsRef.current;
-    const thumb = strip?.children[activeIndex] as HTMLElement | undefined;
-    if (!strip || !thumb) return;
-    strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" });
-  }, [activeIndex, isOpen]);
-
   // Phones: the full-screen album reads as a page of its own, so Back closes it (not the whole page).
   // The X and Esc go through the same history step.
   const requestClose = useBackToClose(isOpen, onClose);
@@ -192,11 +164,6 @@ export default function JourneyAlbumOverlay({
 
   const current: JourneyAlbumPhoto | undefined = album[activeIndex];
   const title = albumData?.album_title || story.albumTitle || story.title;
-  // Phones: reserve caption room only when this album has captions, so the photo doesn't jump.
-  const hasCaptions = album.some((photo) => photo.caption);
-  // Phones (design): a photo without a caption shows the story's rating and quote instead.
-  const showStory = !current?.caption && Boolean(story.rating || story.quote);
-
   return (
     <div
       ref={dialogRef}
@@ -206,26 +173,17 @@ export default function JourneyAlbumOverlay({
       aria-modal="true"
       aria-label={title}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-gradient-to-r from-[#060d17] via-[#0b131f] to-[#0e1114] animate-[journey-album-fade-in_0.25s_ease] max-md:bg-[#0A0F1A] max-md:bg-none max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-[env(safe-area-inset-top)] focus:outline-none"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden overscroll-contain bg-gradient-to-r from-[#060d17] via-[#0b131f] to-[#0e1114] animate-[journey-album-fade-in_0.25s_ease] max-md:justify-center max-md:pb-[env(safe-area-inset-bottom)] max-md:pt-[env(safe-area-inset-top)] focus:outline-none"
     >
-      <div className="flex shrink-0 items-center justify-between px-4 pt-6 max-md:h-16 max-md:gap-3 max-md:pl-5 max-md:pr-2 max-md:pt-0 md:px-8 lg:px-[120px] lg:pt-[26px]">
-        <div className="flex flex-col gap-[5px] max-md:min-w-0 max-md:gap-0.5">
-          <span className="text-[11px] font-semibold tracking-[0.1818em] text-[#99C2FF] max-md:hidden">
-            JOURNEY ALBUM
-          </span>
-          <h2 className="font-serif text-xl font-bold text-white max-md:truncate max-md:text-[15px] max-md:leading-[1.45] md:text-[27px]">
-            {title}
-          </h2>
-          {album.length > 1 && (
-            <span className="text-[13px] text-[#AEB8C8] md:hidden">
-              {activeIndex + 1} / {album.length}
-            </span>
-          )}
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-6 md:px-8 lg:px-[120px] lg:pt-[26px]">
+        <div className="flex min-w-0 flex-col gap-[5px]">
+          <span className="text-[11px] font-semibold tracking-[0.1818em] text-[#99C2FF]">JOURNEY ALBUM</span>
+          <h2 className="font-serif text-xl font-bold text-white max-md:truncate md:text-[27px]">{title}</h2>
         </div>
 
-        <div className="flex items-center gap-3.5 max-md:shrink-0">
+        <div className="flex shrink-0 items-center gap-3.5 max-md:gap-2.5">
           {album.length > 1 && (
-            <div className="flex h-10 w-[102px] items-center justify-center rounded-full border border-white/[0.16] bg-[rgba(137,165,250,0.2)] max-md:hidden">
+            <div className="flex h-10 w-[102px] items-center justify-center rounded-full border border-white/[0.16] bg-[rgba(137,165,250,0.2)] max-md:h-9 max-md:w-[84px]">
               <span
                 key={activeIndex}
                 className="text-xs font-semibold tracking-[0.0667em] text-white animate-[journey-album-fade-in_0.2s_ease]"
@@ -239,16 +197,18 @@ export default function JourneyAlbumOverlay({
             type="button"
             onClick={requestClose}
             aria-label="關閉"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/[0.18] bg-[rgba(137,165,250,0.2)] transition hover:bg-[rgba(137,165,250,0.32)] max-md:border-0 max-md:bg-white/[0.12]"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/[0.18] bg-[rgba(137,165,250,0.2)] transition hover:bg-[rgba(137,165,250,0.32)]"
           >
             <Image src="/images/journey-album-close.svg" alt="" width={20} height={20} />
           </button>
         </div>
       </div>
 
-      {/* pan-y: horizontal swipes belong to the album (not the browser's swipe-to-go-back). */}
+      {/* pan-y: horizontal swipes belong to the album (not the browser's swipe-to-go-back).
+          Phones: only as tall as the 3:2 photo (plus 24px, and 32px above and below), so the title, photo and caption sit together
+          in the middle of the screen instead of the photo floating in a tall empty area. */}
       <div
-        className="relative flex min-h-0 flex-1 touch-pan-y touch-pinch-zoom items-center justify-center overflow-hidden"
+        className="relative flex min-h-0 flex-1 touch-pan-y max-md:my-8 max-md:h-[calc((100vw-2rem)*2/3+1.5rem)] max-md:max-h-full max-md:flex-none touch-pinch-zoom items-center justify-center overflow-hidden"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -267,15 +227,15 @@ export default function JourneyAlbumOverlay({
                 position: "absolute",
                 left: "50%",
                 top: "50%",
-                width: isCenter ? "min(100%, 780px)" : "min(23.6%, 340px)",
+                // Phones keep 16px of the backdrop on each side, like the header.
+                width: isCenter ? "min(calc(100% - 2rem), 780px)" : "min(23.6%, 340px)",
                 aspectRatio: isCenter ? "780 / 520" : "340 / 388",
                 transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease",
                 ...style,
               }}
               className={`overflow-hidden rounded-[26px] border ${
                 isCenter
-                  ? // Phones: full-bleed photo, up to 440px tall.
-                    "border-white/50 shadow-[0px_24px_48px_0px_rgba(3,10,23,0.28)] max-md:aspect-auto! max-md:h-[min(440px,100%)] max-md:rounded-none max-md:border-0 max-md:shadow-none"
+                  ? "border-white/50 shadow-[0px_24px_48px_0px_rgba(3,10,23,0.28)] max-md:rounded-[20px]"
                   : "pointer-events-none hidden border-white/[0.16] lg:block"
               }`}
             >
@@ -290,94 +250,43 @@ export default function JourneyAlbumOverlay({
               type="button"
               onClick={goPrev}
               aria-label="上一張"
-              className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.22] bg-[rgba(137,165,250,0.5)] transition hover:bg-[rgba(137,165,250,0.65)] max-md:border-0 max-md:bg-white/90 md:left-[7%] md:h-[52px] md:w-[52px] lg:left-[102px]"
+              className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.22] bg-[rgba(137,165,250,0.5)] transition hover:bg-[rgba(137,165,250,0.65)] max-md:h-10 max-md:w-10 md:left-[7%] md:h-[52px] md:w-[52px] lg:left-[102px]"
             >
-              <Image src="/images/journey-album-arrow-left.svg" alt="" width={22} height={22} className="max-md:hidden" />
-              <Chevron direction="left" />
+              <Image src="/images/journey-album-arrow-left.svg" alt="" width={22} height={22} className="max-md:size-5" />
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="下一張"
-              className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.22] bg-[rgba(137,165,250,0.5)] transition hover:bg-[rgba(137,165,250,0.65)] max-md:border-0 max-md:bg-white/90 md:right-[7%] md:h-[52px] md:w-[52px] lg:right-[102px]"
+              className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.22] bg-[rgba(137,165,250,0.5)] transition hover:bg-[rgba(137,165,250,0.65)] max-md:h-10 max-md:w-10 md:right-[7%] md:h-[52px] md:w-[52px] lg:right-[102px]"
             >
-              <Image src="/images/journey-album-arrow-right.svg" alt="" width={22} height={22} className="max-md:hidden" />
-              <Chevron direction="right" />
+              <Image src="/images/journey-album-arrow-right.svg" alt="" width={22} height={22} className="max-md:size-5" />
             </button>
           </>
         )}
       </div>
 
-      <div className="mx-4 mb-6 flex h-[118px] w-[calc(100%-2rem)] max-w-[780px] shrink-0 flex-col justify-center gap-4 self-center overflow-hidden rounded-[20px] border border-white/[0.15] bg-[rgba(137,165,250,0.2)] px-5 py-[18px] max-md:m-0 max-md:h-auto max-md:w-full max-md:max-w-none max-md:justify-start max-md:gap-2 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-5 max-md:pb-4 max-md:pt-5 md:flex-row md:items-center md:justify-between md:px-[24px] md:py-[18px]">
+      {/* Phones: a fixed height (two caption lines + the hint), so swiping between photos with and without
+          captions never moves the title or this box. */}
+      <div className="mx-4 mb-6 flex h-[118px] w-[calc(100%-2rem)] max-w-[780px] shrink-0 flex-col justify-center gap-4 self-center overflow-hidden rounded-[20px] border border-white/[0.15] bg-[rgba(137,165,250,0.2)] px-5 py-[18px] max-md:mb-5 max-md:h-[104px] max-md:gap-2 max-md:px-4 max-md:py-3.5 md:flex-row md:items-center md:justify-between md:px-[24px] md:py-[18px]">
         <div
-          // Photos without captions share one key, so the rating／quote doesn't fade again on every swipe.
-          key={current?.caption ? `caption-${activeIndex}` : "story"}
-          className={`flex max-w-[565px] flex-col gap-[5px] overflow-hidden animate-[journey-album-fade-in_0.3s_ease] ${
-            hasCaptions ? "max-md:min-h-12" : ""
-          }`}
+          key={activeIndex}
+          className="flex max-w-[565px] flex-col gap-[5px] overflow-hidden animate-[journey-album-fade-in_0.3s_ease]"
         >
-          {current?.caption ? (
-            <p className="line-clamp-2 text-base font-bold leading-[1.65] text-white max-md:text-[15px] max-md:leading-[1.6] max-md:text-[#E8EDF5]">
+          {current?.caption && (
+            <p className="line-clamp-2 text-base font-bold leading-[1.65] text-white max-md:text-[15px] max-md:leading-[1.6]">
               {current.caption}
             </p>
-          ) : (
-            showStory && (
-              <div className="flex flex-col gap-2 md:hidden">
-                {story.rating && (
-                  <span className="text-[13px] tracking-[1px] text-[#F2C230]">{story.rating}</span>
-                )}
-                {story.quote && (
-                  <p className="line-clamp-4 text-[15px] leading-[1.6] text-[#E8EDF5]">{story.quote}</p>
-                )}
-              </div>
-            )
           )}
         </div>
         {album.length > 1 && (
           <>
             <span className="text-[11px] text-[#ABCCFF] max-md:hidden md:shrink-0 md:text-right">左右鍵或 Swipe 滑動</span>
-            {/* Phones: no arrow keys, and plain words instead of 「Swipe」. */}
-            <span className="text-[13px] text-[#AEB8C8] md:hidden">左右滑動，或點下方小圖切換</span>
+            {/* Phones: no arrow keys. */}
+            <span className="text-[11px] text-[#ABCCFF] md:hidden">左右滑動切換照片</span>
           </>
         )}
       </div>
-
-      {/* Phones: thumbnail strip; tap to jump to a photo. */}
-      {album.length > 1 && (
-        <div
-          ref={thumbsRef}
-          className="relative flex shrink-0 gap-2 overflow-x-auto overscroll-x-contain px-5 pb-7 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
-        >
-          {album.map((photo, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <button
-                key={photo.key}
-                type="button"
-                onClick={() => setPickedIndex(index)}
-                aria-label={`第 ${index + 1} 張`}
-                aria-current={isActive}
-                className={`relative size-[60px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-white/10 ${
-                  isActive ? "border-2 border-white" : "opacity-50"
-                }`}
-              >
-                {photo.thumbUrl && (
-                  <Image src={photo.thumbUrl} alt="" fill sizes="60px" className="object-cover" />
-                )}
-                {photo.isVideo && (
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-white/90">
-                      <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="#0053E0">
-                        <path d="M7 4v16l13-8z" />
-                      </svg>
-                    </span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
